@@ -280,7 +280,7 @@ class CashRegisterTests(TransactionTestCase):
             before = (list(Account.objects.order_by("code").values()), list(JournalEntry.objects.values()), list(JournalLine.objects.order_by("position").values()))
             MigrationExecutor(connection).migrate([("sales", None)])
             executor = MigrationExecutor(connection)
-            executor.migrate(executor.loader.graph.leaf_nodes("sales"))
+            executor.migrate(executor.loader.graph.leaf_nodes())
             period.refresh_from_db()
             self.assertEqual(before, (list(Account.objects.order_by("code").values()), list(JournalEntry.objects.values()), list(JournalLine.objects.order_by("position").values())))
             self.assertEqual(entry.period_id, period.pk)

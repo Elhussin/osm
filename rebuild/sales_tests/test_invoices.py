@@ -19,6 +19,7 @@ from finance.setup_services import change_period, create_period, change_account
 from inventory.models import StockBalance, StockMovement
 from sales.models import Invoice, InvoiceCounter, InvoiceReversal, SaleOrder
 from sales.invoices import post_invoice, reverse_invoice_posting, invoices_for
+from sales.documents import prepare_invoice_document
 from sales_tests import test_billing as fixtures
 
 
@@ -42,13 +43,17 @@ class InvoiceCoreTests(TransactionTestCase):
         with tenant_context(self.a):
             self.mapping()
             self.order = self.confirmed()
+            self.document = self.prepare_document(self.order)
 
     def tearDown(self):
         connection.set_schema_to_public()
         super().tearDown()
 
     def values(self, **changes):
-        return dict(order_id=self.order.pk, expected_version=self.order.version, operation_key=uuid.uuid4(), reason="Synthetic invoice core") | changes
+        return dict(order_id=self.order.pk, expected_version=self.order.version, document_revision_id=self.document.pk, operation_key=uuid.uuid4(), reason="Synthetic invoice core") | changes
+
+    def prepare_document(self, order):
+        return prepare_invoice_document(self.cashier.pk, order_id=order.pk, expected_version=0, expected_order_version=order.version, kind="simplified", buyer={}, operation_key=uuid.uuid4(), reason="Synthetic document")
 
     def issue_core(self, **changes):
         # Isolates the currently closed fiscal boundary, not an SDK/compliance proof.
@@ -135,6 +140,7 @@ class InvoiceCoreTests(TransactionTestCase):
         self.assertEqual(result[0], result[1])
         with tenant_context(self.a):
             self.order = self.confirmed()
+            self.document = self.prepare_document(self.order)
         with patch("sales.invoices._require_activation"):
             result = self.parallel([lambda: post_invoice(self.cashier.pk, **self.values())]*2)
         self.assertEqual(sum(item is not None for item in result), 1)
@@ -198,9 +204,10 @@ class InvoiceCoreTests(TransactionTestCase):
                 SaleOrder.objects.filter(pk=self.order.pk).update(state="cancelled", version=self.order.version+1)
             # A new valid invoice header without its JE must fail at outer commit.
             second = self.confirmed()
+            second_document = self.prepare_document(second)
             with self.assertRaises(IntegrityError), transaction.atomic():
                 fields = {field.attname: getattr(invoice, field.attname) for field in Invoice._meta.fields if field.name not in {"id", "number", "created_at"}}
-                fields.update(order_id=second.pk, order_revision_id=second.current_revision_id, order_version=second.version, quote_id=second.confirmed_quote_id, operation_key=uuid.uuid4())
+                fields.update(order_id=second.pk, order_revision_id=second.current_revision_id, order_version=second.version, document_revision_id=second_document.pk, quote_id=second.confirmed_quote_id, operation_key=uuid.uuid4())
                 Invoice.objects.create(number=2, **fields)
 
     def test_restricted_runtime_posts_and_reverses_but_cannot_edit_or_delete(self):
@@ -262,7 +269,8 @@ class InvoiceCoreTests(TransactionTestCase):
             original_rows = list(old.lines.order_by("position").values_list("account_id", "debit", "credit", "account_snapshot"))
             MigrationExecutor(connection).migrate([("finance", "0004_journal_balance_triggers")])
             executor = MigrationExecutor(connection)
-            executor.migrate(executor.loader.graph.leaf_nodes("finance"))
+            executor.migrate(executor.loader.graph.leaf_nodes())
+            self.document = self.prepare_document(self.order)
             old.refresh_from_db()
             self.assertIsNone(old.invoice_id)
             self.assertEqual(list(old.lines.order_by("position").values_list("account_id", "debit", "credit", "account_snapshot")), original_rows)

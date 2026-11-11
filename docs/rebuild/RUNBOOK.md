@@ -187,3 +187,6 @@ Chromium معزول، والصور الصناعية في rebuild/.tools/ui-artif
 
 ## الورديات والعهدة R10-M02
 /sales/shifts/ للقراءة ضمن payment.read، وفتح وردية للنفس وجرد/تسليم مع payment.record. فرق الجرد يدخل review حتى اعتماد مشرف payment.reverse؛ لا يسوى الدفتر تلقائيًا. عند تعطيل الحائز يلغي المشرف الطلب المعلق ثم يقدم الجرد بحسابه. لا تحصيل بيع بعد، والمتوقع العهدة الافتتاحية فقط. طبق migrate-all ثم configure-runtime وverify-runtime؛ تحقق الجزء: pdm run test -k ShiftWorkflowTests -k ShiftHttpTests، ثم pdm run test-browser -k CashShiftBrowserTests. لا تعطيل لصندوق ذي وردية غير مغلقة.
+# تحقق المستند وSDK المحلي
+
+من معاينة الطلب المؤكد افتح «بيانات الفاتورة والمشتري»، ثم اختر الأفراد أو المنشأة المسجلة صراحة. إعداد البيانات ليس إصدار فاتورة أو تحصيلًا. أمر التطوير verify_fiscal_xml ومساراته ونتائجه المتعذرة موثقة في zatca/SDK_COMPATIBILITY.md؛ لا تستخدم مفاتيح عينات الحزمة. flag التوافق خاص بعينة QA ولا يغير XML القياسي أو يجيز تشغيل الإصدار.

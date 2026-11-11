@@ -10,6 +10,7 @@ from playwright.async_api import async_playwright, expect
 from sales.models import SaleOrder
 from sales.billing_setup import revise_posting_profile
 from sales.invoices import post_invoice
+from sales.documents import prepare_invoice_document
 from . import test_billing_browser as fixtures
 from . import test_workspace_browser as workspace_fixture
 
@@ -25,9 +26,10 @@ class InvoiceRecordBrowserTests(StaticLiveServerTestCase):
             revise_posting_profile(owner.pk, branch_id=self.branch_id, expected_version=0, valid_from=timezone.localdate(), state="enabled",
                 receivable_code="1200", revenue_code="4000", vat_payable_code="2100", rounding_code="5900", operation_key=uuid.uuid4(), reason="Synthetic setup")
             order = SaleOrder.objects.get(pk=self.order_id)
+            document = prepare_invoice_document(owner.pk, order_id=order.pk, expected_version=0, expected_order_version=order.version, kind="simplified", buyer={}, operation_key=uuid.uuid4(), reason="Synthetic document")
             # Test fixture for the financial core; production fiscal gate stays closed.
             with patch("sales.invoices._require_activation"):
-                self.invoice = post_invoice(owner.pk, order_id=order.pk, expected_version=order.version, operation_key=uuid.uuid4(), reason="Synthetic browser core")
+                self.invoice = post_invoice(owner.pk, order_id=order.pk, expected_version=order.version, document_revision_id=document.pk, operation_key=uuid.uuid4(), reason="Synthetic browser core")
 
     def tearDown(self):
         connection.set_schema_to_public()

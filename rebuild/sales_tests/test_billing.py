@@ -215,7 +215,7 @@ class BillingPreparationTests(TransactionTestCase):
             executor = MigrationExecutor(connection)
             executor.migrate([("sales", "0007_alter_saleorder_state")])
             executor = MigrationExecutor(connection)
-            executor.migrate(executor.loader.graph.leaf_nodes("sales"))
+            executor.migrate(executor.loader.graph.leaf_nodes())
             order.refresh_from_db()
             self.assertEqual(order.state, "confirmed")
             role = "billing_test_"+uuid.uuid4().hex[:16]

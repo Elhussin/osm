@@ -253,7 +253,7 @@ class CashOrderTests(TransactionTestCase):
             original = quote.payload
             MigrationExecutor(connection).migrate([("sales", "0004_taxquote_taxtreatmentrevision")])
             executor = MigrationExecutor(connection)
-            executor.migrate(executor.loader.graph.leaf_nodes("sales"))
+            executor.migrate(executor.loader.graph.leaf_nodes())
             quote.refresh_from_db()
             self.assertEqual(quote.payload, original)
             self.assertFalse(SaleOrder.objects.exists())

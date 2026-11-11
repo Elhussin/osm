@@ -223,12 +223,35 @@ class InvoiceCounter(models.Model):
         constraints = [models.CheckConstraint(condition=Q(id=1, next_number__gte=1), name="sales_invoice_counter_valid")]
 
 
+class InvoiceDocumentRevision(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    order = models.ForeignKey(SaleOrder, on_delete=models.PROTECT, related_name="document_revisions")
+    version = models.PositiveIntegerField()
+    order_version = models.PositiveIntegerField()
+    kind = models.CharField(max_length=10, choices=[("simplified", "مبسطة للأفراد"), ("standard", "ضريبية لمنشأة مسجلة")])
+    buyer = models.JSONField(default=dict)
+    supply_date = models.DateField(null=True)
+    payment_means = models.CharField(max_length=2, blank=True)
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["order", "version"], name="sales_document_revision_version"),
+            models.CheckConstraint(condition=Q(version__gte=1, order_version__gte=1, payment_means__in=["", "1", "10", "30", "42", "48"]) & (
+                Q(kind="simplified", buyer={}, supply_date__isnull=True) |
+                (Q(kind="standard", supply_date__isnull=False) & ~Q(buyer={}) & ~Q(payment_means=""))), name="sales_document_revision_shape")]
+
+
 class Invoice(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     number = models.BigIntegerField(unique=True)
     order = models.OneToOneField(SaleOrder, on_delete=models.PROTECT, related_name="invoice")
     order_revision = models.OneToOneField(OrderRevision, on_delete=models.PROTECT, related_name="invoice")
     order_version = models.PositiveIntegerField()
+    document_revision = models.OneToOneField(InvoiceDocumentRevision, null=True, on_delete=models.PROTECT, related_name="invoice")
     quote = models.OneToOneField(TaxQuote, on_delete=models.PROTECT, related_name="invoice")
     branch = models.ForeignKey("access.Branch", on_delete=models.PROTECT)
     customer = models.ForeignKey("clinical.Customer", on_delete=models.PROTECT)

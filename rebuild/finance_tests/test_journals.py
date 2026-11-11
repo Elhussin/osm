@@ -432,7 +432,7 @@ class JournalTests(TransactionTestCase):
             before = (list(Account.objects.values("id", "code", "name", "version")), list(AccountingPeriod.objects.values("id", "code", "starts_on", "ends_on", "state", "version")))
             MigrationExecutor(connection).migrate([("finance", "0002_account_accountingperiod_setupoperation_and_more")])
             executor = MigrationExecutor(connection)
-            executor.migrate(executor.loader.graph.leaf_nodes("finance"))
+            executor.migrate(executor.loader.graph.leaf_nodes())
             profile.refresh_from_db()
             self.assertEqual(profile.version, 1)
             self.assertEqual((list(Account.objects.values("id", "code", "name", "version")), list(AccountingPeriod.objects.values("id", "code", "starts_on", "ends_on", "state", "version"))), before)

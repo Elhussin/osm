@@ -1,5 +1,61 @@
 # سجل الاختبارات
 
+## T068 | passed
+Task: R10
+Step: R10-M05 (document contract and XML candidates only)
+Date: 2026-11-11
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k InvoiceCoreTests -k InvoiceDocumentTests -k FiscalXmlTests -k SdkProtocolTests -k test_additive_migration_preserves_tax_quote -k test_postgresql_constraints_runtime_and_additive_migration -k test_migration_preserves_chart_period_and_fiscal_profile_history -k test_migration_preserves_existing_fiscal_revision -k test_migration_preserves_existing_chart_period_and_ledger_history -k test_additive_migration_preserves_existing_catalog -k test_additive_shift_migration_preserves_register_configuration --failfast
+
+45/45 passed in736.866s:31 PostgreSQL/Django (16 invoice core,8 new document,7 migration regressions) and14 pure XML/parser cases. Isolated test_optics_rebuild_dev, not SQLite. Covers both explicit buyer types, version history/replay, invalid/stale/foreign source, same-key concurrency and audit rollback, tenant/branch/client/role restrictions and CSRF, immutable runtime grants, deferred source binding, no financial/stock side effects, canonical UTC date handling, deterministic amounts/discount/base quantity, corrupt snapshots/control characters, unsupported fiscal contexts, semantic SDK parser false-success/duplicate-stage/redaction and missing-runtime/DTD/UTF8 boundaries. No Java under DB transactions. Existing migration tests restore all dependency graph leaves after cross-app additions; legacy migrations unchanged.
+
+Earlier related runs passed: invoice core16 in316.795s; document/pure20 in140.852s; targeted HTTP/pure13 in21.983s; final pure14 in0.073s. These reruns do not increase unique counts. The closed issue/correction boundary remains isolated only in synthetic accounting-core tests, not bypassed in the application.
+
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test-policy
+48/48 passed in0.006s, immutable role policy unchanged.
+
+Command: $env:PLAYWRIGHT_BROWSERS_PATH=Join-Path (Resolve-Path rebuild/.tools).Path 'browsers'
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test-browser -k InvoiceDocumentBrowserTests -k InvoiceRecordBrowserTests -k BillingPreparationBrowserTests -k CashOrderBrowserTests -k JournalBrowserTests --failfast
+11/11 Chromium passed in157.975s. Includes two new document workflows: explicit registered-business fields and switching to consumer without changing history; consumer phone390 without JavaScript or buyer identifier. Nine regression cases cover invoice read, preparation, cash order and manual journal. Visually inspected ignored invoice-document-business-desktop.png and invoice-document-consumer-phone.png; responsive RTL form and bounded scrolling history table. No production data.
+
+Unique relevant application cases104 =45+48+11, including24 new (8 PostgreSQL,14 pure,2 browser). This is a local related-suite result, not full CI or SDK acceptance. Real SDK controls remain blocked in T069 and are excluded from this count.
+
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 lock --check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrate-all
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run configure-runtime
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run verify-runtime
+All exited0. Additive sales0010/finance0008 applied to isolated rebuild dev database; restricted runtime grants verified. No dependency/lock or legacy changes. Deleted only two ignored synthetic probe private-key files, recorded in CLEANUP.md. No SDK sample keys used, no push/CI/merge/deployment. M05 remains in_progress; official_validation blocked by T069. Next work and unresolved blockers retained in STATUS.json.
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+All passed2026-11-11 after documentation updates; discovery781 tracked legacy files,10 source-linked specifications,6 boundaries. Initial whitespace check flagged trailing blank lines in appended documentation, corrected before final pass. No inventory refresh or unexplained legacy deletions. Static governance is supplementary to executed tests.
+
+## T067 | failed
+Task: R10
+Step: R10-M05 (exploratory local SDK controls)
+Date: 2026-11-11
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python .tools/fiscal_probe.py
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python .tools/sign_fiscal_probe.py
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python manage.py verify_fiscal_xml --sdk-root zatca-envoice-sdk-203/zatca-envoice-sdk-203 --java rebuild/.tools/java11/jdk-11.0.33+10-jre/bin/java.exe --openssl 'C:/Program Files/Git/usr/bin/openssl.exe' --legacy-signer-control --report .tools/fiscal-xml-qa/compat-control-report.json
+
+Exploratory helper paths ran from rebuild with resolved absolute SDK/Java paths; they are ignored local probes, not repeatable acceptance commands. Java exit0 and helper completion did not imply validation success. Initial XML passed XSD/EN but failed KSA for missing address/payment/security fields and net-price representation. Completed explicit buyer/address/supply/payment fields, used documented price base quantity, isolated PIH configuration with the documented initial hash, and official English reason text in XML while retaining Arabic saved classifications. No source amounts, VAT, quantity or units changed to satisfy the tool. Ordinary VAT candidates now explicitly reject O/export and unsupported buyer-dependent contexts rather than fabricate contracts.
+
+The first 13-control compatibility deck had four unmet positive expectations: negative rounding, Z/E reason text, and O. Corrected Z/E text; O is explicitly outside the supported contract, with rejection tests. The negative-rounding failure remains. The signer also rejected UTC Z; only a separately flagged synthetic QA specimen removes Z. Final canonical output retains Z. No sample credentials/certificates/keys used; temporary synthetic keys only. Failed probes remain failed evidence; final bounded SDK outcome is T069, application acceptance T068.
+
+## T069 | blocked
+Task: R10
+Step: R10-M05 (official_validation)
+Date: 2026-11-11
+Command: $sdk=(Resolve-Path 'zatca-envoice-sdk-203/zatca-envoice-sdk-203').Path; $java=(Get-ChildItem 'rebuild/.tools/java11/*/bin/java.exe' | Select-Object -First 1).FullName
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python manage.py verify_fiscal_xml --sdk-root $sdk --java $java --openssl 'C:/Program Files/Git/usr/bin/openssl.exe' --report .tools/fiscal-xml-qa/strict-control-report.json
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python manage.py verify_fiscal_xml --sdk-root $sdk --java $java --openssl 'C:/Program Files/Git/usr/bin/openssl.exe' --legacy-signer-control --report .tools/fiscal-xml-qa/final-compat-control-report.json
+
+Both commands exited1. Strict mode status=blocked: seven ordinary standard examples passed XSD/EN/KSA/PIH; negative rounding failed BR-KSA-F-04; unsigned simplified failed as expected; signer could not sign canonical UTC-Z XML. Compatibility mode status=failed: 13 controls,12 expectations met, negative rounding still unmet. Its separately modified synthetic simplified specimen passed XSD/EN/KSA/QR/SIGNATURE/PIH using a freshly generated temporary self-signed certificate, not a ZATCA certificate. canonical_simplified_signature_verified=false, production_ready=false, can_issue_invoice=false, can_submit_to_zatca=false. Invalid schema, inconsistent totals, unsigned simplified and altered signature were rejected semantically despite Java exit0. No API/sandbox/clearance/reporting/onboarding verified.
+
+Actual sanitized reports copied unchanged to zatca/SDK_308_STRICT.json and SDK_308_CONTROLS.json; latter timestamp2026-11-11T16:15:15UTC. SDK3.0.8 CLI SHA256 e0a250bf8871d085ef616ad9865dae70a19c2d3a83d40517a8808561bf403bf2; component and XSD-tree hashes retained in the report. SDK_COMPATIBILITY.md compares the local20210819 rule with official2023 XML Standard sections. User confirms no newer local package and asks to continue documenting the gap. official_validation remains blocked, M05 in_progress, issuance/correction closed; compatibility specimen is not canonical-signature evidence. No passing-test count includes these incomplete SDK controls.
+
 ## T061 | passed
 Task: R10
 Step: R10-M04

@@ -2,7 +2,7 @@
   "checked_on": "2026-11-11",
   "source_page": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/Pages/E-Invoice-specifications.aspx",
   "page_update_displayed": "2026-01-12",
-  "scope": "Selected retail amount/category rules mapped for M03; local user-supplied SDK negative XSD control documented separately in SDK_LOCAL_REVIEW.md (T062). No complete valid XML, signature/QR, sandbox connection or compliance evidence.",
+  "scope": "Selected XML1.2 type, buyer, amount, unit and temporal rules reviewed for M05. Deterministic candidates and explicit document definitions implemented. Real local SDK3.0.8 controls include successful standard cases and a signed noncanonical legacy-time QA specimen; canonical simplified UTC signing and negative rounding remain unverified/rejected. No provider or compliance evidence.",
   "files": [
     {
       "id": "ZS06",
@@ -41,7 +41,9 @@
     "report": "SDK_LOCAL_REVIEW.md",
     "raw_files_committed": false,
     "sample_keys_used": false,
-    "validation_scope": "Negative XSD control only; CLI exit0 with GLOBAL VALIDATION RESULT=FAILED"
+    "validation_scope": "See SDK_COMPATIBILITY.md, SDK_308_CONTROLS.json and SDK_308_STRICT.json. Strict command blocked; compatibility controls12/13 expectations met, negative rounding rejected; canonical_simplified_signature_verified=false. User confirmed no newer SDK available and asked to proceed documenting gap.",
+    "controls_report": "SDK_308_CONTROLS.json",
+    "strict_report": "SDK_308_STRICT.json"
   },
   "integration_sandbox": {
     "url": "https://sandbox.zatca.gov.sa/IntegrationSandbox",

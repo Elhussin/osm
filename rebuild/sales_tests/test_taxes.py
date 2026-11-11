@@ -260,7 +260,7 @@ class RetailTaxTests(TransactionTestCase):
             before = list(Variant.objects.values())
             MigrationExecutor(connection).migrate([("sales", "0003_shift_guards")])
             executor = MigrationExecutor(connection)
-            executor.migrate(executor.loader.graph.leaf_nodes("sales"))
+            executor.migrate(executor.loader.graph.leaf_nodes())
             self.assertEqual(list(Variant.objects.values()), before)
             self.assertFalse(TaxQuote.objects.exists())
 

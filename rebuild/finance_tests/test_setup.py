@@ -309,7 +309,7 @@ class AccountingSetupTests(TransactionTestCase):
         with tenant_context(self.a):
             revision = save_fiscal_profile(self.owner.pk, data=data(), expected_version=0, operation_key=uuid.uuid4(), reason="Synthetic existing fiscal profile")
             MigrationExecutor(connection).migrate([("finance", "0001_initial")])
-            MigrationExecutor(connection).migrate(MigrationExecutor(connection).loader.graph.leaf_nodes("finance"))
+            MigrationExecutor(connection).migrate(MigrationExecutor(connection).loader.graph.leaf_nodes())
             revision.refresh_from_db()
             self.assertEqual((revision.version, revision.legal_name), (1, "Synthetic fiscal seller"))
             self.assertFalse(Account.objects.exists())

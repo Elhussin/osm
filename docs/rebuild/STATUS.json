@@ -7,7 +7,7 @@
     "R10: device choices Q03-Q04 deferred by user. Q05 register shifts, custody, handover and count review verified in M02; payment-derived cash and reconciliation remain M06. First release is online-only.",
     "R10/R13 ZATCA: Z01-Z06 in docs/rebuild/zatca/REVIEW.md require official XML/data dictionary/API/SDK review, tax classification and provider-environment evidence before invoicing/integration activation; local fiscal profile does not prove compliance.",
     "R10-M03 technical previews verified by T057/T058. Approve the real tax matrix and complete XML/SDK verification before invoicing activation; rounding differences beyond one halala remain outside the supported preview scope. Existing catalog prices remain tax-exclusive.",
-    "R10-M05: user supplied local SDK 3.0.8; CLI negative XSD control executed (T062). Acquisition resolved. Provenance/currentness, positive complete XML, signature/QR and provider verification remain open; invoicing disabled. See zatca/SDK_LOCAL_REVIEW.md. IntegrationSandbox URL supplied; web fetch HTTP403, current Swagger/environment verification pending. See zatca/SANDBOX_PLAN.md."
+    "R10-M05 T069: real SDK3.0.8 controls executed; strict blocked and compatibility12/13 expectations met (overall failed). Negative rounding and canonical UTC-Z signing remain unverified. User confirms no newer local package. See zatca/SDK_COMPATIBILITY.md; no issuance/correction/submission enabled. Sandbox current contract, EGS and provider evidence remain R13 gates."
   ],
   "tasks": [
     {
@@ -332,7 +332,8 @@
           "id": "R10-M05",
           "evidence": [
             "T064",
-            "T066"
+            "T066",
+            "T068"
           ],
           "milestones": [
             {
@@ -358,8 +359,26 @@
               "scope": "Internal accounting core verified using an isolated fiscal activation boundary in tests; live issuance and correction remain closed. Not XML/SDK or compliance evidence."
             },
             {
-              "status": "pending",
-              "id": "official_validation"
+              "id": "document_contract",
+              "status": "done",
+              "evidence": [
+                "T068"
+              ],
+              "scope": "Internal document contract or unsigned deterministic XML only; SDK acceptance and live issuance remain blocked by T069."
+            },
+            {
+              "id": "xml_candidates",
+              "status": "done",
+              "evidence": [
+                "T068"
+              ],
+              "scope": "Internal document contract or unsigned deterministic XML only; SDK acceptance and live issuance remain blocked by T069."
+            },
+            {
+              "status": "blocked",
+              "id": "official_validation",
+              "verification_log": "T069",
+              "reason": "Local SDK3.0.8 rejects negative payable rounding and cannot sign canonical UTC-Z issue time. User has no newer package and requests documenting gap. Compatibility QA specimen is not canonical verification; issuance remains disabled."
             }
           ]
         },
@@ -423,5 +442,5 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "R10-M05: finish invoice document/type/buyer-data contract, deterministic XML and real positive/negative SDK verification. Internal immutable invoice/atomic journal/reversal core passed T066; public issuance/correction remain disabled. Sandbox current OpenAPI, real tax matrix, EGS/QR/signature/certificates and provider evidence remain separate production gates in R13."
+  "next_work": "R10-M05: obtain compatible SDK/canonical UTC-Z and negative-rounding verification, then bind per-document verification evidence before issuance activation. Document contract and deterministic XML are implemented; local tests T068. official_validation blocked by T069; M05 remains in_progress and M06 pending. No production bypass; EGS/certificates, real tax matrix, current Sandbox API and provider evidence remain R13 gates."
 }

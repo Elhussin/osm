@@ -16,7 +16,8 @@ from finance.models import JournalOperation
 from .billing_preview import _posting_plan, billing_orders_for
 from .orders import _shift
 from .taxes import _request
-from .models import Invoice, InvoiceCounter, InvoiceReversal, SaleOrder
+from .models import Invoice, InvoiceCounter, InvoiceReversal, SaleOrder, InvoiceDocumentRevision
+from .documents import document_snapshot
 
 
 def invoices_for(actor_id):
@@ -57,12 +58,12 @@ def _prior(model, request):
 def _check_complete():
     journals._check_balance()
     with connection.cursor() as cursor:
-        cursor.execute("SET CONSTRAINTS sales_invoice_complete, sales_invoice_reversal_complete IMMEDIATE")
-        cursor.execute("SET CONSTRAINTS sales_invoice_complete, sales_invoice_reversal_complete DEFERRED")
+        cursor.execute("SET CONSTRAINTS sales_invoice_complete, sales_invoice_reversal_complete, sales_invoice_document_complete IMMEDIATE")
+        cursor.execute("SET CONSTRAINTS sales_invoice_complete, sales_invoice_reversal_complete, sales_invoice_document_complete DEFERRED")
 
 
 @transaction.atomic
-def post_invoice(actor_id, *, order_id, expected_version, operation_key, reason):
+def post_invoice(actor_id, *, order_id, expected_version, operation_key, reason, document_revision_id=None):
     lock_access()
     try:
         order = billing_orders_for(actor_id).get(pk=order_id)
@@ -71,7 +72,10 @@ def post_invoice(actor_id, *, order_id, expected_version, operation_key, reason)
     for action in ("invoice.confirm", "payment.read", "payment.record"):
         require(actor_id, action, [order.branch_id])
     version = _version(expected_version)
-    request = _request(actor_id, operation_key, reason, kind="invoice", order_id=str(order.pk), expected_version=version)
+    source = dict(kind="invoice", order_id=str(order.pk), expected_version=version)
+    if document_revision_id is not None:
+        source["document_revision_id"] = str(document_revision_id)
+    request = _request(actor_id, operation_key, reason, **source)
     prior = _prior(Invoice, request)
     if prior:
         return prior
@@ -80,6 +84,9 @@ def post_invoice(actor_id, *, order_id, expected_version, operation_key, reason)
     _shift(actor_id, order.shift_id, order.branch_id)
     plan = _posting_plan(actor_id, order_id=order.pk)
     _require_activation()
+    document = InvoiceDocumentRevision.objects.filter(order=order).order_by("-version").first()
+    if not document or str(document.pk) != str(document_revision_id) or document.order_version != version:
+        raise ValidationError("حدد أحدث إعداد لنوع المستند وبيانات مشتريه بعد مراجعة الطلب.")
     entry_key = uuid.uuid5(request[0], "invoice-journal")
     if JournalOperation.objects.filter(operation_key=entry_key).exists():
         raise ValidationError("مفتاح القيد التابع مستخدم؛ لا تبني لعملية قديمة.")
@@ -87,9 +94,10 @@ def post_invoice(actor_id, *, order_id, expected_version, operation_key, reason)
     snapshot = dict(version=1, order_id=str(order.pk), order_version=version, order_revision_id=str(order.current_revision_id),
         quote=deepcopy(quote.payload), seller={field: getattr(quote.fiscal_profile, field) for field in PROFILE_FIELDS},
         branch={"id": str(order.branch_id), "code": order.branch.code, "name": order.branch.name},
+        document=document_snapshot(document),
         issued_on=plan["day"].isoformat(), currency="SAR")
     digest = hashlib.sha256(json.dumps(snapshot, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-    invoice = Invoice.objects.create(number=_number(), order=order, order_revision_id=order.current_revision_id, order_version=version,
+    invoice = Invoice.objects.create(number=_number(), order=order, order_revision_id=order.current_revision_id, order_version=version, document_revision=document,
         quote=quote, branch_id=order.branch_id, customer_id=order.customer_id, fiscal_profile_id=quote.fiscal_profile_id,
         posting_profile=plan["mapping"], period=plan["period"], issued_on=plan["day"],
         **{field: Decimal(plan["totals"][field]) for field in ("net", "vat", "tax_inclusive", "payable_rounding", "payable")},

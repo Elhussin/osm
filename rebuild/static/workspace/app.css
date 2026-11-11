@@ -16,3 +16,5 @@
 
 /* Keep the three-column posting preview readable on narrow screens. */
 table.billing-journal{min-width:0;table-layout:fixed}.billing-journal th,.billing-journal td{padding:12px 8px;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.billing-journal th:first-child{width:46%}
+
+.document-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}.document-fields>.notice{grid-column:1/-1}@media(max-width:600px){.document-fields{grid-template-columns:1fr}}

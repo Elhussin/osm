@@ -424,6 +424,6 @@ class ShiftHttpTests(TransactionTestCase):
             before = (list(CashRegister.objects.values()), list(self.register.operations.values()))
             MigrationExecutor(connection).migrate([("sales", "0001_initial")])
             executor = MigrationExecutor(connection)
-            executor.migrate(executor.loader.graph.leaf_nodes("sales"))
+            executor.migrate(executor.loader.graph.leaf_nodes())
             self.assertEqual(before, (list(CashRegister.objects.values()), list(self.register.operations.values())))
             self.assertEqual(self.open().shift.register_id, self.register.pk)

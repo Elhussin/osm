@@ -16,8 +16,10 @@ from sales import tax_views as taxes
 from sales import order_views as orders
 from sales import billing_views as billing
 from sales import invoice_views as invoices
+from sales import document_views as documents
 
 urlpatterns = [
+    path("sales/billing/<uuid:order_id>/document/", documents.document_setup, name="sales-document"),
     path("sales/invoices/", invoices.invoice_list, name="sales-invoices"),
     path("sales/invoices/<uuid:invoice_id>/", invoices.invoice_detail, name="sales-invoice"),
     path("sales/posting-setup/", billing.posting_setup, name="sales-posting-setup"),
