@@ -6,7 +6,8 @@
     "R13: supplied Waseel v2 docs reviewed locally; resolve W01-W07 in docs/rebuild/waseel/REVIEW.md, including claims/customer endpoints, auth response and sandbox activation. Sample credentials have not been used or validated.",
     "R10: device choices Q03-Q04 deferred by user. Q05 register shifts, custody, handover and count review verified in M02; payment-derived cash and reconciliation remain M06. First release is online-only.",
     "R10/R13 ZATCA: Z01-Z06 in docs/rebuild/zatca/REVIEW.md require official XML/data dictionary/API/SDK review, tax classification and provider-environment evidence before invoicing/integration activation; local fiscal profile does not prove compliance.",
-    "R10-M03 technical previews verified by T057/T058. Approve the real tax matrix and complete XML/SDK verification before invoicing activation; rounding differences beyond one halala remain outside the supported preview scope. Existing catalog prices remain tax-exclusive."
+    "R10-M03 technical previews verified by T057/T058. Approve the real tax matrix and complete XML/SDK verification before invoicing activation; rounding differences beyond one halala remain outside the supported preview scope. Existing catalog prices remain tax-exclusive.",
+    "R10-M05: user supplied local SDK 3.0.8; CLI negative XSD control executed (T062). Acquisition resolved. Provenance/currentness, positive complete XML, signature/QR and provider verification remain open; invoicing disabled. See zatca/SDK_LOCAL_REVIEW.md. IntegrationSandbox URL supplied; web fetch HTTP403, current Swagger/environment verification pending. See zatca/SANDBOX_PLAN.md."
   ],
   "tasks": [
     {
@@ -323,12 +324,39 @@
           "verified_code_commit": "266bbebcd46114f605d84dd947a9ba2270ff14cd"
         },
         {
-          "status": "pending",
+          "status": "in_progress",
           "title": "Immutable invoices and atomic accounting posting",
           "depends_on_steps": [
             "R10-M04"
           ],
-          "id": "R10-M05"
+          "id": "R10-M05",
+          "evidence": [
+            "T064"
+          ],
+          "milestones": [
+            {
+              "status": "done",
+              "id": "posting_setup",
+              "evidence": [
+                "T064"
+              ]
+            },
+            {
+              "status": "done",
+              "id": "posting_preview",
+              "evidence": [
+                "T064"
+              ]
+            },
+            {
+              "status": "pending",
+              "id": "immutable_invoice_and_posting"
+            },
+            {
+              "status": "pending",
+              "id": "official_validation"
+            }
+          ]
         },
         {
           "status": "pending",
@@ -389,5 +417,6 @@
       "evidence": []
     }
   ],
-  "next_step": "R10-M05"
+  "next_step": "R10-M05",
+  "next_work": "R10-M05: immutable invoice identity/snapshot, one-to-one atomic journal source, numbering and auditable reversal; complete XML and positive/negative official SDK checks before invoice activation. Posting setup and preview passed locally in T064; whole M05 remains in_progress. Sandbox/OpenAPI/environment, real tax matrix and provider evidence remain open."
 }

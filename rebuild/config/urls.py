@@ -14,8 +14,12 @@ from sales import views as sales
 from sales import shift_views as shifts
 from sales import tax_views as taxes
 from sales import order_views as orders
+from sales import billing_views as billing
 
 urlpatterns = [
+    path("sales/posting-setup/", billing.posting_setup, name="sales-posting-setup"),
+    path("sales/billing/", billing.billing_list, name="sales-billing-list"),
+    path("sales/billing/<uuid:order_id>/", billing.billing_detail, name="sales-billing"),
     path("sales/orders/", orders.order_list, name="sales-orders"),
     path("sales/orders/new/<uuid:quote_id>/", orders.order_save, name="sales-order-new"),
     path("sales/orders/<uuid:order_id>/review/<uuid:quote_id>/", orders.order_save, name="sales-order-save"),

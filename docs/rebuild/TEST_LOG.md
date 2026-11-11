@@ -853,3 +853,67 @@ Command: git diff --check
 إغلاق توثيقي دون تغيير الكود الوظيفي المثبت على CI؛ تسجل نتيجة فحوص الإغلاق التالية بعد تنفيذها. لا تعاد المجموعة الوظيفية بسبب الوثائق وحدها.
 
 نجحت فحوص الإغلاق: check-rebuild بكل حالات حماية التبعيات والأدلة وإغلاق parent، وcheck-discovery مع781 ملف legacy و10 مواصفات و6 حدود تصنيف، وgit diff --check دون أخطاء مسافات. سجل مصادر الهيئة يثبت إتاحة ونطاق قراءة محدودًا، وليس امتثالًا أو اختبار SDK.
+
+
+## T062 | passed
+Task: R10
+Step: R10-M05 (SDK negative control only)
+Date: 2026-11-11
+Command: python rebuild/.tools/sdk_probe.py
+Outcome: CLI3.0.8 executed with portable Java11. Help exit1. Deliberately invalid synthetic UBL returned exit0 with XSD FAILED and GLOBAL VALIDATION RESULT = FAILED, as expected. This is a negative control only, not a valid invoice pass. No sample keys used. See zatca/SDK_LOCAL_REVIEW.md. Posting setup/model changes remain untested drafts; no functional task completed.
+
+Governance checks 2026-11-11: pwsh -NoProfile -File scripts/check-rebuild.ps1 PASS; pwsh -NoProfile -File scripts/check-discovery.ps1 PASS (781 legacy files, 10 specifications, 6 boundaries); git diff --check exit0 (line-ending warnings only). These checks do not test the unfinished posting application changes.
+
+
+## 2026-11-11 — Sandbox source review (no functional completion)
+Web open https://sandbox.zatca.gov.sa/IntegrationSandbox: HTTP403. Official developer manual indexed API descriptions reviewed; no Swagger contract downloaded, login, CSID issuance or invoice API request executed. Sandbox connectivity verification remains pending. Documentation-only update; prior posting drafts remain untested.
+
+2026-11-11 documentation verification: pwsh -NoProfile -File scripts/check-rebuild.ps1 PASS; pwsh -NoProfile -File scripts/check-discovery.ps1 PASS (781 files, 10 specifications, 6 boundaries); git diff --check exit0, line-ending warnings only. No application or provider connectivity test performed in this source-review update.
+
+
+## T063 | failed
+Task: R10
+Step: R10-M05
+Date: 2026-11-11
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k BillingPreparationTests
+PostgreSQL test_optics_rebuild_dev; 11 tests in101.244s, 1 failure and6 errors. Financial projection incorrectly required branch-scoped invoice.read without a branch, rejecting legitimate readers; corrected to scoped visible branches. Prescription fixture used unsupported arguments; corrected to the established measurement service contract. Failed evidence retained; no functional milestone closed. check and migrations-check separately passed.
+
+T063 retry: same command, 11 tests in107.346s, FAILED (1 failure,1 error). Authorization and prescription fixture corrections passed. Remaining fixture issues: direct inconsistent TaxQuote header rejected by PostgreSQL check; catalog update audit included in no-preview-write baseline. Corrected fixtures without weakening database constraints or assertions.
+
+T063 third run: same command, 14 tests in142.718s, FAILED (1 error). Added rounding, zero, nonregistered service, holds and HTML tests passed; ancestor fixture attempted an operation correctly rejected by finance setup. Test now asserts that rejection and uses migration-role corruption to verify preview also fails closed. Application constraint unchanged.
+
+## T064 | passed
+Task: R10
+Step: R10-M05 (posting setup and preview only)
+Date: 2026-11-11
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k BillingPreparationTests -k CashOrderTests
+
+33/33 PostgreSQL/Django tests passed in335.471s on isolated test_optics_rebuild_dev:14 new billing preparation cases plus19 order regression cases. Covers profile history/effective blocking, replay/revocation, stale/concurrent revisions, rollback, account classification and cash-account rejection, inactive ancestors, VAT setup, closed periods, saved amount/header mismatch, changed seller/tax, missing reservations, both rounding directions, zero/nonregistered services, no posting side effects, redacted cashier results, accountant without medical/catalog grants, query inspection excluding clinical snapshot/image loads, tenant/branch/client isolation, additive migration preservation, runtime immutability, HTTP/CSRF and forged fields. Includes prior-day confirmed order reviewed today without repricing and malformed branch GET. No SQLite.
+
+Earlier14/14 preparation tests passed in142.031s before final current-day source review/branch-input refinement; not counted twice. T063 retains failed runs and their corrections.
+
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test-policy
+48/48 passed in0.005s; existing immutable role policy unchanged.
+
+Command: $env:PLAYWRIGHT_BROWSERS_PATH=Join-Path (Resolve-Path rebuild/.tools).Path 'browsers'; pwsh -NoProfile -File rebuild/pdm.ps1 run test-browser -k BillingPreparationBrowserTests -k CashOrderBrowserTests -k WorkspaceBrowserTests
+8/8 Chromium tests passed in71.108s:2 new posting setup/financial preview workflows,2 order regressions and4 workspace regressions, including keyboard/mobile/HTMX/no-JavaScript behavior.
+
+Command: $env:PLAYWRIGHT_BROWSERS_PATH=Join-Path (Resolve-Path rebuild/.tools).Path 'browsers'; pwsh -NoProfile -File rebuild/pdm.ps1 run test-browser -k BillingPreparationBrowserTests
+2/2 passed in15.548s after scoped CSS refinement. Visual review of ignored billing-preview-desktop.png and billing-preview-phone.png showed mobile journal columns initially required horizontal scroll; scoped billing-journal layout now displays all three columns at390px. Added table-width assertion; final phone/desktop screenshots re-inspected. This rerun does not increase the unique count.
+
+Unique relevant local cases:89 (33 PostgreSQL/Django,48 policy,8 browser), including16 new cases. Not a full-suite CI run.
+
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 lock --check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrate-all
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run configure-runtime
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run verify-runtime
+All exited0; sales.0008 applied to isolated rebuild dev configuration; restricted runtime validation passed. No dependency/lock change. No legacy DB, files or migrations changed or deleted. No network calls in business transactions, no SDK sample credentials used.
+
+Only posting_setup and posting_preview milestones are complete locally. R10-M05 and R10 remain in_progress; immutable invoice, atomic invoice posting/reversal, XML/QR/positive SDK and provider-environment verification remain outstanding. No invoice issue, journal creation, payment, stock issue or ZATCA submission is activated by this preparation. SDK negative control T062 and source review are separate evidence, not compliance proof. Next work and blockers saved in STATUS.json.
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Final governance checks passed2026-11-11; discovery781 tracked legacy files,10 source specifications,6 classification boundaries. git diff --check exit0 with line-ending warnings only. These static checks supplement the executed tests above.

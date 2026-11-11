@@ -189,3 +189,27 @@ class OrderHold(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["revision", "position"], name="sales_order_hold_line"), models.CheckConstraint(condition=Q(position__gte=1, position__lte=40), name="sales_order_hold_position")]
+
+
+class PostingProfileRevision(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    branch = models.ForeignKey("access.Branch", on_delete=models.PROTECT, related_name="sales_posting_revisions")
+    version = models.PositiveIntegerField()
+    valid_from = models.DateField()
+    state = models.CharField(max_length=8, choices=[("enabled", "مهيأ للمراجعة"), ("blocked", "محظور")])
+    receivable = models.ForeignKey("finance.Account", null=True, on_delete=models.PROTECT, related_name="sales_receivable_profiles")
+    revenue = models.ForeignKey("finance.Account", null=True, on_delete=models.PROTECT, related_name="sales_revenue_profiles")
+    vat_payable = models.ForeignKey("finance.Account", null=True, on_delete=models.PROTECT, related_name="sales_vat_profiles")
+    rounding = models.ForeignKey("finance.Account", null=True, on_delete=models.PROTECT, related_name="sales_rounding_profiles")
+    snapshot = models.JSONField()
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["branch", "version"], name="sales_posting_profile_version"),
+            models.CheckConstraint(condition=Q(version__gte=1, valid_from__gte="2020-07-01") & (
+                Q(state="blocked", receivable__isnull=True, revenue__isnull=True, vat_payable__isnull=True, rounding__isnull=True) |
+                Q(state="enabled", receivable__isnull=False, revenue__isnull=False, rounding__isnull=False)), name="sales_posting_profile_shape")]
