@@ -331,7 +331,8 @@
           ],
           "id": "R10-M05",
           "evidence": [
-            "T064"
+            "T064",
+            "T066"
           ],
           "milestones": [
             {
@@ -349,8 +350,12 @@
               ]
             },
             {
-              "status": "pending",
-              "id": "immutable_invoice_and_posting"
+              "status": "done",
+              "id": "immutable_invoice_and_posting",
+              "evidence": [
+                "T066"
+              ],
+              "scope": "Internal accounting core verified using an isolated fiscal activation boundary in tests; live issuance and correction remain closed. Not XML/SDK or compliance evidence."
             },
             {
               "status": "pending",
@@ -418,5 +423,5 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "R10-M05: immutable invoice identity/snapshot, one-to-one atomic journal source, numbering and auditable reversal; complete XML and positive/negative official SDK checks before invoice activation. Posting setup and preview passed locally in T064; whole M05 remains in_progress. Sandbox/OpenAPI/environment, real tax matrix and provider evidence remain open."
+  "next_work": "R10-M05: finish invoice document/type/buyer-data contract, deterministic XML and real positive/negative SDK verification. Internal immutable invoice/atomic journal/reversal core passed T066; public issuance/correction remain disabled. Sandbox current OpenAPI, real tax matrix, EGS/QR/signature/certificates and provider evidence remain separate production gates in R13."
 }

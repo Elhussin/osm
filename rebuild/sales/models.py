@@ -213,3 +213,60 @@ class PostingProfileRevision(models.Model):
             models.CheckConstraint(condition=Q(version__gte=1, valid_from__gte="2020-07-01") & (
                 Q(state="blocked", receivable__isnull=True, revenue__isnull=True, vat_payable__isnull=True, rounding__isnull=True) |
                 Q(state="enabled", receivable__isnull=False, revenue__isnull=False, rounding__isnull=False)), name="sales_posting_profile_shape")]
+
+
+class InvoiceCounter(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1)
+    next_number = models.BigIntegerField(default=1)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=Q(id=1, next_number__gte=1), name="sales_invoice_counter_valid")]
+
+
+class Invoice(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    number = models.BigIntegerField(unique=True)
+    order = models.OneToOneField(SaleOrder, on_delete=models.PROTECT, related_name="invoice")
+    order_revision = models.OneToOneField(OrderRevision, on_delete=models.PROTECT, related_name="invoice")
+    order_version = models.PositiveIntegerField()
+    quote = models.OneToOneField(TaxQuote, on_delete=models.PROTECT, related_name="invoice")
+    branch = models.ForeignKey("access.Branch", on_delete=models.PROTECT)
+    customer = models.ForeignKey("clinical.Customer", on_delete=models.PROTECT)
+    fiscal_profile = models.ForeignKey("finance.FiscalProfileRevision", on_delete=models.PROTECT)
+    posting_profile = models.ForeignKey(PostingProfileRevision, on_delete=models.PROTECT)
+    period = models.ForeignKey("finance.AccountingPeriod", on_delete=models.PROTECT)
+    issued_on = models.DateField()
+    currency = models.CharField(max_length=3, default="SAR")
+    net = models.DecimalField(max_digits=18, decimal_places=2)
+    vat = models.DecimalField(max_digits=18, decimal_places=2)
+    tax_inclusive = models.DecimalField(max_digits=18, decimal_places=2)
+    payable_rounding = models.DecimalField(max_digits=18, decimal_places=2)
+    payable = models.DecimalField(max_digits=18, decimal_places=2)
+    snapshot = models.JSONField()
+    snapshot_digest = models.CharField(max_length=64)
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def display_number(self):
+        return f"INV-{self.number:08d}"
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=Q(number__gte=1, order_version__gte=1, currency="SAR", issued_on__gte="2020-07-01",
+            net__gte=0, vat__gte=0, tax_inclusive=F("net")+F("vat"), payable=F("tax_inclusive")+F("payable_rounding"),
+            payable__gt=0, payable_rounding__gte="-0.01", payable_rounding__lte="0.01"), name="sales_invoice_totals")]
+
+
+class InvoiceReversal(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    invoice = models.OneToOneField(Invoice, on_delete=models.PROTECT, related_name="reversal")
+    entry = models.OneToOneField("finance.JournalEntry", on_delete=models.PROTECT, related_name="invoice_reversal")
+    entry_date = models.DateField()
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)

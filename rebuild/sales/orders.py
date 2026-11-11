@@ -190,6 +190,15 @@ def act_on_order(actor_id, *, order_id, action, expected_version, operation_key,
         order.confirmed_quote = quote
         order.state = "confirmed"
     else:
+        # Older additive-migration tests run before the invoice table exists.
+        from django.db import connection
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT to_regclass(%s)", [connection.schema_name + ".sales_invoice"])
+            has_invoices = cursor.fetchone()[0] is not None
+        if has_invoices:
+            from .models import Invoice
+            if Invoice.objects.filter(order=order).exists():
+                raise ValidationError("الطلب مرتبط بفاتورة؛ التصحيح من مسار المستند، لا إلغاء الحجز.")
         for hold in revision.holds.select_related("reservation").order_by("position"):
             reservation = hold.reservation
             if reservation.issued or reservation.released or reservation.cancelled or reservation.held != reservation.quantity:

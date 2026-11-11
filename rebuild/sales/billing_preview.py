@@ -61,7 +61,7 @@ def _financial_source(quote, today):
 
 
 @transaction.atomic
-def preview_invoice_posting(actor_id, *, order_id):
+def _posting_plan(actor_id, *, order_id):
     lock_access()
     try:
         order = billing_orders_for(actor_id).select_related("confirmed_quote").get(pk=order_id)
@@ -116,11 +116,19 @@ def preview_invoice_posting(actor_id, *, order_id):
         lines, debit, credit = normalize_lines(lines)
     if debit != credit:
         raise ValidationError("القيد المقترح غير متوازن.")
+    return dict(order=order, quote=quote, mapping=mapping, period=period, accounts=accounts, day=today, totals=totals, lines=lines, debit=debit, credit=credit)
+
+
+@transaction.atomic
+def preview_invoice_posting(actor_id, *, order_id):
+    plan = _posting_plan(actor_id, order_id=order_id)
+    order, mapping, period = plan["order"], plan["mapping"], plan["period"]
+    lines, accounts = plan["lines"], plan["accounts"]
     can_read_ledger = allowed(actor_id, "ledger.read", [order.branch_id])
     if can_read_ledger:
         for row in lines:
             row["account_name"] = next(account.name for account in accounts.values() if account and account.code == row["account_code"])
-    return dict(order_id=str(order.pk), branch_id=str(order.branch_id), as_of=today.isoformat(), totals=totals,
+    return dict(order_id=str(order.pk), branch_id=str(order.branch_id), as_of=plan["day"].isoformat(), totals=plan["totals"],
         mapping_version=mapping.version, period_name=period.name if can_read_ledger else None,
-        lines=lines if can_read_ledger else None, debit=format(debit, ".2f") if can_read_ledger else None,
-        credit=format(credit, ".2f") if can_read_ledger else None, can_issue_invoice=False, can_submit_to_zatca=False)
+        lines=lines if can_read_ledger else None, debit=format(plan["debit"], ".2f") if can_read_ledger else None,
+        credit=format(plan["credit"], ".2f") if can_read_ledger else None, can_issue_invoice=False, can_submit_to_zatca=False)

@@ -9,7 +9,7 @@ from access.models import Branch
 from workspace.forms import StyledForm
 from workspace.views import secured, page, listing
 from finance.setup_views import attempt
-from .models import PostingProfileRevision
+from .models import PostingProfileRevision, Invoice
 from .billing_setup import setup_branches, profiles_for, revise_posting_profile
 from .billing_preview import billing_orders_for, preview_invoice_posting
 
@@ -64,7 +64,7 @@ def posting_setup(request):
 @require_http_methods(["GET"])
 @secured()
 def billing_list(request):
-    rows = billing_orders_for(request.user.pk).select_related("branch", "confirmed_quote").order_by("-created_at", "id")
+    rows = billing_orders_for(request.user.pk).filter(invoice__isnull=True).select_related("branch", "confirmed_quote").order_by("-created_at", "id")
     return page(request, "sales/billing_list.html", title="مراجعة الفوترة", active_page="billing", **listing(request, rows))
 
 
@@ -72,6 +72,9 @@ def billing_list(request):
 @secured()
 def billing_detail(request, order_id):
     order = get_object_or_404(billing_orders_for(request.user.pk).only("id", "branch_id"), pk=order_id)
+    invoice = Invoice.objects.filter(order=order).only("id").first()
+    if invoice:
+        return redirect("sales-invoice", invoice_id=invoice.pk)
     result, errors = None, []
     try:
         result = preview_invoice_posting(request.user.pk, order_id=order.pk)

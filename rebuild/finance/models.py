@@ -140,6 +140,7 @@ class JournalEntry(models.Model):
     draft = models.OneToOneField(JournalDraft, null=True, on_delete=models.PROTECT, related_name="posted_entry")
     revision = models.OneToOneField(JournalRevision, null=True, on_delete=models.PROTECT, related_name="posted_entry")
     reverses = models.OneToOneField("self", null=True, on_delete=models.PROTECT, related_name="reversal")
+    invoice = models.OneToOneField("sales.Invoice", null=True, on_delete=models.PROTECT, related_name="posted_entry")
     reference = models.CharField(max_length=100, blank=True)
     description = models.CharField(max_length=300)
     total_debit = models.DecimalField(max_digits=18, decimal_places=2)
@@ -149,7 +150,10 @@ class JournalEntry(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        constraints = [models.CheckConstraint(condition=Q(number__gte=1, total_debit__gt=0, total_credit=F("total_debit"), currency="SAR") & (Q(draft__isnull=False, revision__isnull=False, reverses__isnull=True) | Q(draft__isnull=True, revision__isnull=True, reverses__isnull=False)) & (Q(reverses__isnull=True) | ~Q(reverses=F("id"))), name="finance_posted_entry_valid")]
+        constraints = [models.CheckConstraint(condition=Q(number__gte=1, total_debit__gt=0, total_credit=F("total_debit"), currency="SAR") & (
+            Q(draft__isnull=False, revision__isnull=False, reverses__isnull=True, invoice__isnull=True) |
+            Q(draft__isnull=True, revision__isnull=True, reverses__isnull=False, invoice__isnull=True) |
+            Q(draft__isnull=True, revision__isnull=True, reverses__isnull=True, invoice__isnull=False)) & (Q(reverses__isnull=True) | ~Q(reverses=F("id"))), name="finance_posted_entry_valid")]
 
     @property
     def display_number(self):
@@ -171,7 +175,7 @@ class JournalLine(models.Model):
 
 
 class JournalOperation(models.Model):
-    KINDS = [("draft_created", "إنشاء مسودة"), ("draft_revised", "حفظ إصدار مسودة"), ("draft_cancelled", "إلغاء مسودة"), ("journal_posted", "ترحيل قيد"), ("journal_reversed", "عكس قيد")]
+    KINDS = [("draft_created", "إنشاء مسودة"), ("draft_revised", "حفظ إصدار مسودة"), ("draft_cancelled", "إلغاء مسودة"), ("journal_posted", "ترحيل قيد"), ("journal_reversed", "عكس قيد"), ("invoice_posted", "ترحيل فاتورة")]
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     draft = models.ForeignKey(JournalDraft, null=True, on_delete=models.PROTECT, related_name="operations")
     entry = models.ForeignKey(JournalEntry, null=True, on_delete=models.PROTECT, related_name="operations")
@@ -184,4 +188,4 @@ class JournalOperation(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        constraints = [models.UniqueConstraint(fields=["draft", "draft_version"], name="finance_journal_operation_version"), models.CheckConstraint(condition=Q(draft__isnull=False, entry__isnull=True, kind__in=["draft_created", "draft_revised", "draft_cancelled"], draft_version__isnull=False, draft_version__gte=1) | Q(draft__isnull=False, entry__isnull=False, kind="journal_posted", draft_version__isnull=False, draft_version__gte=1) | Q(draft__isnull=True, entry__isnull=False, kind="journal_reversed", draft_version__isnull=True), name="finance_journal_operation_target")]
+        constraints = [models.UniqueConstraint(fields=["draft", "draft_version"], name="finance_journal_operation_version"), models.CheckConstraint(condition=Q(draft__isnull=False, entry__isnull=True, kind__in=["draft_created", "draft_revised", "draft_cancelled"], draft_version__isnull=False, draft_version__gte=1) | Q(draft__isnull=False, entry__isnull=False, kind="journal_posted", draft_version__isnull=False, draft_version__gte=1) | Q(draft__isnull=True, entry__isnull=False, kind__in=["journal_reversed", "invoice_posted"], draft_version__isnull=True), name="finance_journal_operation_target")]

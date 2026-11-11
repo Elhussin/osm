@@ -917,3 +917,44 @@ Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
 Command: pwsh -NoProfile -File scripts/check-discovery.ps1
 Command: git diff --check
 Final governance checks passed2026-11-11; discovery781 tracked legacy files,10 source specifications,6 classification boundaries. git diff --check exit0 with line-ending warnings only. These static checks supplement the executed tests above.
+
+## T065 | failed
+Task: R10
+Step: R10-M05
+Date: 2026-11-11
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k InvoiceCoreTests --failfast
+Expanded16-case suite stopped after6 tests in59.417s with1 failure: Arabic locale formatted model Decimal totals with a comma, unlike the fixed two-decimal SAR snapshots used by the financial view/test. New invoice templates now explicitly unlocalize amounts; no arithmetic or test assertion weakened. Initial12 accounting-core cases had passed in122.785s before read-only HTTP coverage was added; that is not a full acceptance result. Failed evidence retained. Fiscal issue/reversal boundaries remain closed; tests isolate only those boundaries and do not prove SDK/compliance.
+
+## T066 | passed
+Task: R10
+Step: R10-M05 (internal invoice accounting core only)
+Date: 2026-11-11
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k InvoiceCoreTests -k BillingPreparationTests -k CashOrderTests -k JournalTests --failfast
+
+66/66 passed in742.218s on isolated PostgreSQL test_optics_rebuild_dev:16 new invoice-core cases,14 preparation regressions,19 order regressions and17 manual-journal regressions. Covers default activation rejection without writes/counters; immutable financial snapshot; explicit one-to-one invoice JE source; separate numbering; same/different-key concurrency and replay/withdrawal; stale order, shift and period rejection; audit/line failure rollback of both counters and all records; preclaimed child keys; full reversal/rollback/replay and permissions; later-period reversal with disabled original accounts; SQL rejection of orphan headers, wrong source, late line mutation and order cancellation; restricted-runtime complete post/reverse and immutable grants; additive migration preserving manual JE data and independent counter values; historical financial read without clinical/contact snapshots; tenant/branch/client boundaries and public-schema absence; GET-only HTTP/CSRF/privacy and generic reversal denial. Earlier manual-journal and order migration/regression tests passed with the new source guards. No SQLite.
+
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k InvoiceCoreTests.test_http_read_only_scope_privacy_and_generic_reverse_block -k InvoiceCoreTests.test_atomic_invoice_explicit_source_amounts_and_financial_snapshot --failfast
+2/2 passed in20.559s after freezing branch name/code in the financial snapshot, showing original branch labels, excluding invoiced orders from pending review and redirecting their review to the fixed record. Verifies branch rename does not replace the saved document header. No new amount calculation or SQL changes in this refinement. These two reruns do not increase the unique count.
+
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test-policy
+48/48 passed in0.005s; immutable role templates unchanged.
+
+Command: $env:PLAYWRIGHT_BROWSERS_PATH=Join-Path (Resolve-Path rebuild/.tools).Path 'browsers'; pwsh -NoProfile -File rebuild/pdm.ps1 run test-browser -k InvoiceRecordBrowserTests -k BillingPreparationBrowserTests -k CashOrderBrowserTests -k JournalBrowserTests --failfast
+9/9 Chromium cases passed in84.651s, including2 new read-only financial invoice cases and7 previous preparation/order/manual-journal cases. Phone390 without JavaScript and desktop1440: saved SKU/product/unit/net/totals, no customer name/contact/clinical data or account names in invoice view, ledger link permission, no invoice write form and no generic reverse button on invoice JE. All three table columns fit the phone width. Visually inspected ignored invoice-record-desktop.png and invoice-record-phone.png after tests; no body overflow.
+
+Unique relevant local cases:123 (66 PostgreSQL/Django,48 policy,9 browser), including18 new cases. Initial12-case core pass122.785s and reruns are not counted twice. T065 retains the earlier locale display failure; explicit unlocalize fixed the SAR display without changing arithmetic.
+
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 lock --check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrate-all
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run configure-runtime
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run verify-runtime
+All exited0. Applied sales.0009 and finance.0005–0007 to the isolated rebuild dev configuration; runtime validation passed. No dependency/lock change, legacy files/DB/migrations, media, secrets, resets or deletions touched.
+
+Limits: post_invoice activation and correction activation remain closed; tests isolate those boundary functions in synthetic PostgreSQL fixtures to exercise the accounting core. Default denial is tested separately. This is not a positive XML/SDK test, ZATCA approval, sandbox connection or production activation. No UI/HTTP write endpoint or environment bypass added. Financial reversal is not a fiscal credit note, stock release, refund or return. Internal core milestone only is verified; R10-M05 and R10 remain in_progress. Next: document/type/buyer contract, XML and real SDK controls, with EGS/signing/QR/provider/production gates retained for their stages. No new CI run, push, merge or deployment.
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Final checks passed2026-11-11. Discovery:781 tracked legacy files,10 source-linked acceptance specifications,6 classification boundaries. git diff --check exit0 (line-ending warnings only); migrations-check repeated with no changes. These static checks supplement the executed tests; they do not validate SDK or compliance.

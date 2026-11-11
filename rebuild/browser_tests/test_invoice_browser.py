@@ -1,0 +1,66 @@
+import uuid
+from unittest.mock import patch
+from django.contrib.auth import get_user_model
+from django.contrib.staticfiles.testing import StaticLiveServerTestCase
+from django.db import connection
+from django.test import override_settings
+from django.utils import timezone
+from django_tenants.utils import tenant_context
+from playwright.async_api import async_playwright, expect
+from sales.models import SaleOrder
+from sales.billing_setup import revise_posting_profile
+from sales.invoices import post_invoice
+from . import test_billing_browser as fixtures
+from . import test_workspace_browser as workspace_fixture
+
+
+@override_settings(ALLOWED_HOSTS=["localhost", "127.0.0.1", "testserver"], SECURE_SSL_REDIRECT=False, DEBUG=False, PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
+class InvoiceRecordBrowserTests(StaticLiveServerTestCase):
+    sign_in = fixtures.BillingPreparationBrowserTests.sign_in
+
+    def setUp(self):
+        fixtures.BillingPreparationBrowserTests.setUp(self)
+        with tenant_context(self.company):
+            owner = get_user_model().objects.get(username="owner")
+            revise_posting_profile(owner.pk, branch_id=self.branch_id, expected_version=0, valid_from=timezone.localdate(), state="enabled",
+                receivable_code="1200", revenue_code="4000", vat_payable_code="2100", rounding_code="5900", operation_key=uuid.uuid4(), reason="Synthetic setup")
+            order = SaleOrder.objects.get(pk=self.order_id)
+            # Test fixture for the financial core; production fiscal gate stays closed.
+            with patch("sales.invoices._require_activation"):
+                self.invoice = post_invoice(owner.pk, order_id=order.pk, expected_version=order.version, operation_key=uuid.uuid4(), reason="Synthetic browser core")
+
+    def tearDown(self):
+        connection.set_schema_to_public()
+        super().tearDown()
+
+    async def review(self, page, suffix):
+        await self.sign_in(page)
+        await page.goto(self.live_server_url + "/sales/invoices/")
+        await page.get_by_role("link", name=self.invoice.display_number, exact=True).click()
+        await expect(page.get_by_role("heading", name=self.invoice.display_number, exact=True)).to_be_visible()
+        await expect(page.get_by_role("table")).to_contain_text("TAX-BROWSER")
+        await expect(page.get_by_role("main")).to_contain_text("115.00")
+        await expect(page.get_by_role("main")).not_to_contain_text("عميل طلب تجريبي")
+        await expect(page.get_by_role("main")).not_to_contain_text("Synthetic billing 1200")
+        await expect(page.get_by_role("link", name="عرض القيد المحاسبي", exact=True)).to_be_visible()
+        self.assertEqual(await page.locator("#main-content form[method='post']").count(), 0)
+        self.assertLessEqual(await page.locator(".billing-journal").evaluate("el => el.scrollWidth"), await page.locator(".billing-journal").evaluate("el => el.clientWidth"))
+        await page.screenshot(path=str(workspace_fixture.ARTIFACTS / f"invoice-record-{suffix}.png"), full_page=True)
+
+    async def test_desktop_read_only_financial_record(self):
+        async with async_playwright() as p:
+            browser = await p.chromium.launch()
+            page = await browser.new_page(viewport={"width": 1440, "height": 1000})
+            await self.review(page, "desktop")
+            await page.get_by_role("link", name="عرض القيد المحاسبي", exact=True).click()
+            await expect(page.get_by_role("heading", name="JE-00000001", exact=True)).to_be_visible()
+            self.assertEqual(await page.get_by_role("button", name="اعتماد العكس", exact=True).count(), 0)
+            await browser.close()
+
+    async def test_phone_without_javascript(self):
+        async with async_playwright() as p:
+            browser = await p.chromium.launch()
+            page = await browser.new_page(viewport={"width": 390, "height": 844}, java_script_enabled=False)
+            await self.review(page, "phone")
+            self.assertLessEqual(await page.locator("body").evaluate("el => el.scrollWidth"), 390)
+            await browser.close()

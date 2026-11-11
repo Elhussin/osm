@@ -183,7 +183,7 @@ def entry_detail(request, entry_id):
     entry = get_object_or_404(entries_for(request.user.pk).select_related("branch", "period", "reverses"), pk=entry_id)
     reversal = entries_for(request.user.pk).filter(reverses=entry).first()
     form = ReverseForm(initial={"operation_key": uuid.uuid4()})
-    can_reverse = not entry.reverses_id and reversal is None and allowed(request.user.pk, "ledger.post", [entry.branch_id])
+    can_reverse = not entry.invoice_id and not entry.reverses_id and reversal is None and allowed(request.user.pk, "ledger.post", [entry.branch_id])
     return page(request, "finance/journal_entry.html", title=entry.display_number, active_page="ledger", entry=entry, rows=entry.lines.order_by("position"), form=form, reversal=reversal, can_reverse=can_reverse, operation_page=operation_history(request, entry.operations.all()))
 
 
@@ -192,6 +192,8 @@ def entry_detail(request, entry_id):
 def entry_reverse(request, entry_id):
     entry = get_object_or_404(entries_for(request.user.pk).select_related("branch", "period"), pk=entry_id)
     require(request.user.pk, "ledger.post", [entry.branch_id])
+    if entry.invoice_id:
+        raise PermissionDenied
     form = ReverseForm(request.POST)
     if form.is_valid():
         result = attempt(form, lambda: reverse_journal(request.user.pk, entry_id=entry.pk, **form.cleaned_data))
