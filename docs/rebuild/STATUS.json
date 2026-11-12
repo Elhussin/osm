@@ -8,7 +8,8 @@
     "R10/R13 ZATCA: Z01-Z06 in docs/rebuild/zatca/REVIEW.md require official XML/data dictionary/API/SDK review, tax classification and provider-environment evidence before invoicing/integration activation; local fiscal profile does not prove compliance.",
     "R10-M03 technical previews verified by T057/T058. Approve the real tax matrix and complete XML/SDK verification before invoicing activation; rounding differences beyond one halala remain outside the supported preview scope. Existing catalog prices remain tax-exclusive.",
     "R10-M05 T069: real SDK3.0.8 controls executed; strict blocked and compatibility12/13 expectations met (overall failed). Negative rounding and canonical UTC-Z signing remain unverified. User confirms no newer local package. See zatca/SDK_COMPATIBILITY.md; no issuance/correction/submission enabled. Sandbox current contract, EGS and provider evidence remain R13 gates.",
-    "R10-M05 EGS: ADR0028 contract reviewed and pure tests passed T075; registry, fiscal-generation UUID persistence separate from Invoice, single-chain concurrency/recovery, C14N1.1 hash verification and protected signing-key storage are not implemented. No diagnostic raw-byte SHA256 or prior Invoice UUID may be treated as production EGS evidence."
+    "R10-M05 EGS: ADR0028 contract reviewed and pure tests passed T075; fiscal-generation UUID persistence separate from Invoice, single-chain concurrency/recovery, C14N1.1 hash verification and protected signing-key storage are not implemented. No diagnostic raw-byte SHA256 or prior Invoice UUID may be treated as production EGS evidence.",
+    "Verification: T077 collided with an independently running full suite on test_optics_rebuild_dev. T078 passed on dedicated test_optics_rebuild_egs_registry; shared-suite results affected by collision require clean rerun and are not claimed as current acceptance. Do not run concurrent tests on the same database."
   ],
   "tasks": [
     {
@@ -339,7 +340,8 @@
             "T072",
             "T074",
             "T075",
-            "T076"
+            "T076",
+            "T078"
           ],
           "milestones": [
             {
@@ -425,6 +427,14 @@
               "evidence": [
                 "T076"
               ]
+            },
+            {
+              "id": "egs_preparation_registry",
+              "status": "done",
+              "scope": "Tenant-local immutable preparation identities only; no onboarding, credentials, active state or sequence allocation.",
+              "evidence": [
+                "T078"
+              ]
             }
           ]
         },
@@ -488,12 +498,12 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "R10-M05: implement tenant-scoped internal EGS unit preparation registry with explicit company/branch authorization and PostgreSQL immutability, idempotency and concurrency evidence; no certificates or issuance activation. Then implement distinct fiscal generation records and sequence/recovery contract per ADR0028/EGS_CONTRACT.md. Pure identity/routing plans passed T075, not DB or actor isolation. Compatible SDK canonical UTC-Z/negative rounding remains blocked by T069; M05 in_progress, M06 pending. No issuance/correction/submission enabled.",
+  "next_work": "R10-M05: implement distinct persisted electronic-generation records with explicit source/preparation binding, separate document UUID and immutable history/replacement-state validation under ADR0028. EGS preparation registry passed isolated T078; it is not a certificate, active unit or sequence allocation. Then design serialized sequence/recovery and canonical hash verification before production issuance binding. T069 SDK gap remains blocked; M05 in_progress and M06 pending. Shared full-suite collision T077 requires a clean independent rerun; no full-suite pass claimed.",
   "manual_testing": {
     "checked_on": "2026-11-12",
-    "docker_web": "running healthy, loopback8100",
+    "docker_web": "Updated image running healthy, loopback8100; sales0013/0014 applied",
     "database": "existing independent PostgreSQL volume retained",
-    "tenant_login": "No ready local tenant; user must provision interactively and choose owner password. No default password or successful login claimed.",
+    "tenant_login": "Ready tenant login page returned200 in container smoke. No authenticated user workflow or credentials claimed.",
     "runbook": "docs/rebuild/RUNBOOK.md"
   }
 }

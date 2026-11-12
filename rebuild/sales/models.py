@@ -304,3 +304,25 @@ class InvoiceValidationAttempt(models.Model):
     reason = models.CharField(max_length=300)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class EgsUnitPreparation(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    company_id = models.UUIDField(editable=False)
+    branch = models.ForeignKey("access.Branch", on_delete=models.PROTECT)
+    code = models.CharField(max_length=40)
+    deployment_scope = models.CharField(max_length=10)
+    manufacturer = models.CharField(max_length=64)
+    model = models.CharField(max_length=64)
+    serial_id = models.UUIDField(unique=True, editable=False)
+    vat_number = models.CharField(max_length=15)
+    fiscal_profile = models.ForeignKey("finance.FiscalProfileRevision", on_delete=models.PROTECT)
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["branch", "deployment_scope", "code"], name="sales_egs_preparation_code"),
+            models.CheckConstraint(condition=Q(deployment_scope__in=["test", "production"], code__regex=r"^[A-Z0-9][A-Z0-9_-]{0,39}$", vat_number__regex=r"^3[0-9]{13}3$"), name="sales_egs_preparation_shape")]

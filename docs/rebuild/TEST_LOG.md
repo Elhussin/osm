@@ -1,5 +1,38 @@
 # سجل الاختبارات
 
+## T078 | passed
+Task: R10
+Step: R10-M05 (tenant EGS preparation registry)
+Date: 2026-11-12
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python scripts/run_isolated_tests.py --database test_optics_rebuild_egs_registry sales_tests.test_egs_registry sales_tests.test_egs_contract sales_tests.test_isolated_runner
+14/14 passed in115.499s:6 new PostgreSQL registry cases,7 prior pure EGS contract cases,1 new isolated-runner guard case. Actual isolated test_optics_rebuild_egs_registry created and destroyed by Django, not SQLite or shared test database. Covers preparation in both scopes and multiple units, generated distinct IDs/serials, source fiscal revision/VAT and historical replay after source changes, missing/unregistered/stale/malformed input rejection, compound permissions without superuser bypass, company/foreign branch/public scope and revoked provider grant before replay; audit rollback, same-key concurrency and different-key code collision; SQL source/shape/nil serial/company checks and immutable update/delete, complete creation under independently restricted runtime role with denied modification; additive migration preserving fiscal history and no public table. Pure helper test rejects shared/development/legacy/malformed/overlength database names. No live SDK/provider or credential/chain proof.
+
+T077 retains the failed shared test-DB collision. The independent full-suite process was not stopped or its result claimed. Broader shared-suite verification affected by that collision remains unresolved and requires a clean rerun; these14 passing cases prove only their bounded isolated scope. No default shared test command was rerun concurrently. No legacy/development reset or file deletion.
+
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Both exited0 (no issues/no changes detected).
+
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run migrate-all
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run configure-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+All exited0. sales0013/0014 applied to rebuild dev schemas, runtime grants refreshed, existing database container/volume retained and web recreated healthy from updated image. PostgreSQL runtime directory read/create/write denial checks passed. Container non-root/secret exclusion/health/Host checks passed; a ready tenant now exists and its login page returned200. No credentials printed or account/password/business data created by this session, and no authenticated user workflow claimed from login-page availability. No UI change/browser run, dependency/lock change, push/CI or production deployment. Only egs_preparation_registry complete under ADR0030; M05 in_progress, T069 blocked, M06 pending. Next work and verification limits retained in STATUS.json.
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Passed2026-11-12 after status updates; discovery781 tracked legacy files,10 source-linked specifications,6 boundaries. No inventory refresh or file deletion. Trailing documentation whitespace removed before final check. Static checks supplement the isolated PostgreSQL and live container checks, not the unresolved full-suite rerun.
+
+## T077 | failed
+Task: R10
+Step: R10-M05 (EGS preparation registry)
+Date: 2026-11-12
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k EgsRegistryTests -k EgsContractTests --failfast
+Test setup failed before application cases: existing shared test_optics_rebuild_dev was recreated by Django --noinput, then migration reported duplicate finance_journalentry.invoice_id. Inspection found an independently started full-suite process (parent/child Python processes, started09:41 local) using the same shared test database. No deliberate legacy/development database deletion or reset command executed. This run is not acceptance evidence; shared-suite results affected by the collision require a clean rerun. Do not stop the independently owned process. Added a bounded isolated test-runner helper selecting a distinct test_optics_rebuild_* database; it rejects the shared name and any development/legacy/malformed name. Verification now proceeds on test_optics_rebuild_egs_registry. Runtime Docker and development data remain separate and unchanged.
+
 ## T076 | passed
 Task: R10
 Step: R10-M05 (user-requested local container runtime support)
