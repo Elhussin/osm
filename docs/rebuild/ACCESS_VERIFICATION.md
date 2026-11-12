@@ -1,5 +1,7 @@
 # R02 — التهديدات وخطة إثبات العزل
 
+ADR0038: sales_tests.test_stamp_crypto اختبارات primitive خالصة وOpenSSL CLI فعلي بمفاتيح صناعية مؤقتة؛ لا تعد إثبات عزل PostgreSQL أو صلاحيات توقيع ERP أو ثقة شهادة. لا استدعاء من views/services الحالية، وبوابات الاعتماد النهائية false؛ التحقق من التفويض يظل مطلوبًا عند ربط عامل الأعمال لاحقًا.
+
 ADR0037: sales_tests.test_artifact_validation يختبر SDK فعليًا على مرشح قياسي محفوظ ومبسّط غير موقع، والتفويض بعد SDK وسحب الدور/التعافي والتكرار/التنافس/rollback وحراس التقرير والمنح والترحيل. يثبت رفض غياب QR/SIGNATURE في التشخيص المبسّط، وإبقاء بوابات الثقة/finalization false. النتائج الفعلية وحدودها في TEST_LOG؛ لا SDK approval أو provider compliance من stubs.
 
 ADR0036: sales_tests.test_artifact_candidates يختبر حفظ bytes متعددة دون محوها، والتكرار/rollback/التنافس/التعافي ورفض المطالبة القديمة وسحب الدور أثناء المحرك والعزل والمنح وحراس PostgreSQL والترحيل. حالة فعلية بمحرك Docker تحفظ QR اصطناعيًا غير صالح بوصف unverified بعد تطابق البصمة، وترفض UUID متغيرًا وXML محظورًا؛ ذلك لا يثبت صلاحية توقيع أو مخطط. النتائج الفعلية في TEST_LOG.

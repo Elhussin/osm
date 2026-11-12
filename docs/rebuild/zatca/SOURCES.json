@@ -92,5 +92,16 @@
       "https://gnome.pages.gitlab.gnome.org/libxml2/xmllint.html",
       "https://github.com/tiran/defusedxml/blob/main/defusedxml/minidom.py"
     ]
+  },
+  "stamp_primitive_review": {
+    "date": "2026-11-12",
+    "decision": "ADR0038",
+    "evidence": "T089",
+    "scope": "ZS03 p13 ECDSA256/SHA256 and p14 P-256 certificate table. Explicit curve subset and preflight are application restrictions, not full provider certificate profile. No XAdES/PKIX/revocation evidence.",
+    "references": [
+      "https://cryptography.io/en/48.0.1/hazmat/primitives/asymmetric/ec/",
+      "https://cryptography.io/en/48.0.1/x509/reference/",
+      "https://docs.openssl.org/3.0/man1/openssl-pkeyutl/"
+    ]
   }
 }

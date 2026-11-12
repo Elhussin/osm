@@ -1,5 +1,33 @@
 # سجل الاختبارات
 
+## T089 | passed
+Task: R10
+Step: R10-M05 detached digest crypto primitive (ADR0038)
+Date: 2026-11-12
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 add 'cryptography>=46,<49'
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 add 'cryptography>=48.0.1,<49'
+PDM generated/tested lock; final floor matches tested version48.0.1. Added cryptography48.0.1/cffi2.1.1/pycparser3.12, no unrelated package updates/removals. No hand-edited lock.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k StampCryptoTests -k CanonicalHashBoundaryTests -k FiscalXmlTests -k SdkProtocolTests --failfast
+32/32 passed in0.862s:8 new primitive cases and24 XML/hash/SDK-parser regressions, no database setup. Actual crypto operations, not mocks. Both explicit secp256k1/secp256r1 roundtrips, frozen public-only result/permanent false trust/finalization flags, digest/raw-vs-hex and DER/PKCS8 bounds, wrong/mismatched keys/curves/passwords/encryption, multiple PEM blocks, trailing DER, RSA/CA/non-signing/missing extensions, expired/not-yet-valid/naive times and offset equivalence/inclusive validity boundaries, changed signatures/digests/certificates and accidental double hashing rejected. Certificates and keys freshly generated in each test.
+Actual OpenSSL CLI at C:/Program Files/Git/usr/bin/openssl.exe verified library-produced signatures and produced signatures verified by the primitive for BOTH curves, via pkeyutl -sign/-verify with digest:sha256 and32-byte prehashed input. Own ephemeral synthetic key files only in TemporaryDirectory; no sample/user keys, raw key/certificate/password or subprocess output logged/committed. CLI version3.5.7 and cryptography backend OpenSSL4.0.1, both9 Jun2026. Cross-control is independent execution/packaging, not algorithmic independence or certification.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 lock --check
+All exited0; no issues/migration changes. No new DB behavior/ERP authorization entrypoint, PostgreSQL isolation/role tests not claimed from pure primitive controls. No full-suite/CI rerun; T077 outstanding.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Final build passed from lock; manifest f89fb57924b8193d05b82fde4824d072d3bde832c5f2e1cdc318c7da5831c801. Docker reported a long provenance-output duration (2023.9s); not interpreted as application benchmark/failure or silently counted before completion. First image primitive roundtrip also passed on both curves via synthetic stdin probe; then added reproducible control to scripts.container_smoke and rebuilt.
+Command: $env:OSM_REBUILD_WEB_PORT='8101'; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+Command: (Invoke-WebRequest -Uri http://127.0.0.1:8101/health/ready/).StatusCode
+All passed: runtime denial, non-root/secret exclusion, live/ready/invalidHost, new two-curve in-memory crypto sign/verify with false trust/finalization flags, existing tenant login page; readiness200. PostgreSQL volume retained, no migrations/admin/business writes. Port override restored. No authenticated workflow claimed.
+Limits: detached primitive only, not XAdES/SignedInfo/SignedProperties/QR/PKIX/revocation/profile validity. Explicit caller time and curve do not establish issuer trust or real signing time. No protected key store or business-worker/claim binding yet; no private-key endpoint. No native Python memory-zeroization guarantee. T069 remains unresolved, M05 in_progress/M06 pending; no chain release/finalization/next document or production issuance. No deletion/push/remotes/legacy files/DB or production deployment.
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Final checks passed2026-11-12: dependency/completion evidence checks;781 legacy files/10 specifications/6 boundaries, diff exit0 with line-ending warnings only.
+
+
 ## T088 | passed
 Task: R10
 Step: R10-M05 persisted exact-artifact SDK diagnostics (ADR0037)
