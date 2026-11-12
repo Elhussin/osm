@@ -397,3 +397,21 @@ class FiscalGenerationInput(models.Model):
     reason = models.CharField(max_length=300)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class FiscalGenerationHash(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    generation_input = models.OneToOneField(FiscalGenerationInput, on_delete=models.PROTECT, related_name="canonical_result")
+    recorded_claim = models.ForeignKey(FiscalGenerationClaim, on_delete=models.PROTECT)
+    source_sha256 = models.CharField(max_length=64)
+    canonical_sha256 = models.CharField(max_length=64)
+    invoice_hash = models.CharField(max_length=44)
+    canonical_size = models.PositiveIntegerField()
+    engine_version = models.CharField(max_length=8)
+    engine_sha256 = models.CharField(max_length=64)
+    algorithm = models.CharField(max_length=80)
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)

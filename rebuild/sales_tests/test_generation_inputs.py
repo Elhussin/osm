@@ -13,10 +13,10 @@ from sales.models import FiscalGenerationInput, FiscalGenerationReservation
 from sales.generation_inputs import allocate_generation_input, load_generation_input
 from sales.generation_reservations import reserve_generation_work
 from sales.fiscal_xml import FIRST_PIH, NS
-from .test_generation_reservations import GenerationReservationTests as ReservationFixtures
+from . import test_generation_reservations as reservation_fixtures
 
 
-class GenerationInputTests(ReservationFixtures):
+class GenerationInputTests(reservation_fixtures.GenerationReservationTests):
     """Retains the reservation regression contract as well as new input cases."""
 
     def slot(self):

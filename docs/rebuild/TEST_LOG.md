@@ -1,5 +1,42 @@
 # سجل الاختبارات
 
+## T086 | passed
+Task: R10
+Step: R10-M05 persisted canonical generation hash (ADR0035)
+Date: 2026-11-12
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python manage.py makemigrations sales --name fiscalgenerationhash
+Generated0021 followed by additive0022 SQL guard; no legacy migration modification/deletion.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python scripts/run_isolated_tests.py --database test_optics_rebuild_generation_hash sales_tests.test_generation_hashes.GenerationHashTests
+17/17 PostgreSQL cases passed in273.333s:5 new result cases and12 inherited input/reservation regressions. Dedicated database created/destroyed, no shared-test/legacy/SQLite use. New cases cover real Docker C14N result stored for exact immutable input and additive migration preservation/public absence; engine execution outside atomic, missing/invalid engine result rejection, source/digest/encoding/metadata mismatch, audit rollback, same-key replay without rerunning engine, recovery read under current claim; concurrent same-key recording, conflict denial; recovery and role revocation during engine preventing insert; revoked actor prevented from starting engine and cross-tenant denial; SQL source/format/algorithm/size/stale-claim guards, immutable update/delete, independently restricted PostgreSQL role creation/read and delete denial. Storage stubs are not engine verification; actual-engine case invokes Docker CLI with byte-identical stored XML and no skip/fallback. No finalization authority.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k CanonicalHashBoundaryTests -k FiscalXmlTests -k SdkProtocolTests --failfast
+24/24 pure cases passed in0.068s. Total41 unique relevant local cases; no full-suite/CI claim, T077 remains unresolved.
+
+After successful run, changed fixture imports in test_generation_inputs/test_generation_hashes from imported TestCase aliases to module imports, retaining the same base classes and preventing accidental discovery of imported fixture classes. Executed unittest.defaultTestLoader.loadTestsFromModule for both modules: counts12/17, previously19/29. This corrects discovery duplication, not business behavior.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python scripts/run_isolated_tests.py --database test_optics_rebuild_hash_actual_repeat sales_tests.test_generation_hashes.GenerationHashTests.test_hash_actual_docker_engine_and_additive_migration
+1/1 passed in15.820s after import cleanup, using updated running Docker image and a separate database; actual engine + storage/migration integration repeated, not added twice to unique case count.
+
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 lock --check
+All exited0, no issues or missing migrations/dependency changes.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm -T web pdm run python manage.py canonical_invoice_hash --controls
+Build and8/8 actual canonical controls passed. Build manifest9b0fd6375f04a95c5951bf5d3691a0f2e76c49ca24be40113bdf0ee94df6c32d. Existing SDK comparison evidence remains T084; SDK not rerun and T069 not resolved.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm -T admin pdm run migrate-all
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm -T admin pdm run configure-runtime
+Both exited0; applied sales0021/0022 and runtime grants to rebuild dev schemas. Existing PostgreSQL volume retained; no business-record or credential changes.
+Command: $env:OSM_REBUILD_WEB_PORT='8101'; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+Command: (Invoke-WebRequest -Uri http://127.0.0.1:8101/health/ready/).StatusCode
+All passed, readiness200; runtime restrictions/non-root/secrets exclusion/live/ready/invalidHost/existing tenant login checks. Port override restored. No authenticated workflow claim.
+Limits: immutable canonical result for unsigned first test input only. SQL verifies binding/format/digest representations, not C14N calculation. No caller-supplied report, HTTP API, key/certificate, signature, provider call, artifact finalization, chain release or second document. M05 in_progress, M06 pending, T069 blocked. No deletions/push/remote/legacy DB changes or production deployment.
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Final checks passed2026-11-12: dependency/completion evidence checks; discovery781 files/10 specifications/6 boundaries. Diff check exit0, line-ending warnings only.
+
+
 ## T085 | passed
 Task: R10
 Step: R10-M05 immutable first test-generation input (ADR0034)
