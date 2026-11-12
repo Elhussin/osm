@@ -1,5 +1,24 @@
 # سجل الاختبارات
 
+## T070 | passed
+Task: R10
+Step: R10-M05 (read-only document validation report)
+Date: 2026-11-12
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k InvoiceDocumentTests -k FiscalXmlTests -k SdkProtocolTests --failfast
+
+25/25 passed, exit0:11 PostgreSQL/Django document cases (3 new report cases,8 regressions) and14 pure XML/parser regressions. Isolated test_optics_rebuild_dev; no SQLite. Runner reported37643.038s across2026-11-11/12 with prolonged tool-response interruptions. This is the actual recorded wall time, not a performance benchmark; cause of the interruption was not established.
+
+New cases verify exact bytes passed to the adapter and matching SHA256/size, changed counter changing the hash, immutable copied SDK stages/hashes, all production flags false, no invoice/journal/reserved-stock/audit changes; exit0 semantic failure distinct from missing SDK; redaction of unavailable-tool messages and propagation of unexpected programming errors; revoked branch access, unknown invoice and other tenant denied before adapter; transaction rejected before SDK. Adapter responses are synthetic service-contract fixtures, not new real SDK or compliance evidence. T069 remains blocked; no canonical signature success claimed. No UI changes, so browser workflows were not rerun. No new persistence or migrations.
+
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Both exited0 (no issues; no changes detected). No dependency/lock, legacy, role-template or cleanup changes. No push, remote changes or deployment. This completes only document_validation_report under ADR0025; M05 remains in_progress and M06 pending. Per-document trusted storage/issuance binding, compatible SDK and R13 environment/certification gates remain outstanding.
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Passed2026-11-12; discovery781 legacy files,10 source-linked specifications,6 boundaries. Whitespace-only trailing blank line found during preparation was removed before passing. No inventory refresh or deleted files. Static checks supplement executed tests, not SDK acceptance.
+
 ## T068 | passed
 Task: R10
 Step: R10-M05 (document contract and XML candidates only)

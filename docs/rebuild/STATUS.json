@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-11",
+  "updated": "2026-11-12",
   "current_task": "R10",
   "next_task": "R10",
   "blockers": [
@@ -333,7 +333,8 @@
           "evidence": [
             "T064",
             "T066",
-            "T068"
+            "T068",
+            "T070"
           ],
           "milestones": [
             {
@@ -379,6 +380,14 @@
               "id": "official_validation",
               "verification_log": "T069",
               "reason": "Local SDK3.0.8 rejects negative payable rounding and cannot sign canonical UTC-Z issue time. User has no newer package and requests documenting gap. Compatibility QA specimen is not canonical verification; issuance remains disabled."
+            },
+            {
+              "id": "document_validation_report",
+              "status": "done",
+              "scope": "Read-only authorized report bound to exact canonical XML bytes; no stored approval or issuance authority.",
+              "evidence": [
+                "T070"
+              ]
             }
           ]
         },
@@ -442,5 +451,5 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "R10-M05: obtain compatible SDK/canonical UTC-Z and negative-rounding verification, then bind per-document verification evidence before issuance activation. Document contract and deterministic XML are implemented; local tests T068. official_validation blocked by T069; M05 remains in_progress and M06 pending. No production bypass; EGS/certificates, real tax matrix, current Sandbox API and provider evidence remain R13 gates."
+  "next_work": "R10-M05: define trusted persisted per-document validation and EGS context lifecycle before issuance binding; read-only exact-byte diagnostic reports passed T070. Obtain compatible SDK verification for canonical UTC-Z and negative rounding (T069 blocked). No issuance/correction/submission enabled; M05 in_progress, M06 pending. Current Sandbox API, tax matrix, certificates/onboarding and provider evidence remain R13 gates."
 }

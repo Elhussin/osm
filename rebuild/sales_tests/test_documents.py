@@ -128,6 +128,78 @@ class InvoiceDocumentTests(TransactionTestCase):
             with self.assertRaises(IntegrityError), transaction.atomic():
                 Invoice.objects.filter(pk=invoice.pk).update(snapshot={})
 
+    def test_validation_report_binds_exact_bytes_context_and_has_no_write_authority(self):
+        import hashlib
+        from dataclasses import FrozenInstanceError
+        from sales.document_validation import verify_invoice_candidate
+        from sales.sdk_validation import SDKResult
+        from access.models import AuditEvent
+        with tenant_context(self.a):
+            invoice = self.issue(self.prepare())
+            before = (Invoice.objects.count(), JournalEntry.objects.count(), StockBalance.objects.get().reserved, AuditEvent.objects.count())
+            values = dict(invoice_id=invoice.pk, counter=1, previous_hash=FIRST_PIH, sdk_root="synthetic", java="synthetic")
+            result = SDKResult(0, "PASSED", dict.fromkeys(("XSD", "EN", "KSA", "PIH"), "PASSED"), (), True)
+            sdk = dict(version="synthetic", sha256={"cli": "a"*64})
+            with patch("sales.document_validation.validate_xml", return_value=(result, sdk)) as adapter:
+                report = verify_invoice_candidate(self.cashier.pk, **values)
+                xml = invoice_xml_candidate(self.cashier.pk, invoice_id=invoice.pk, counter=1, previous_hash=FIRST_PIH)
+                self.assertEqual(adapter.call_args.args, (xml,))
+                self.assertEqual((report.xml_sha256, report.xml_bytes, report.status), (hashlib.sha256(xml).hexdigest(), len(xml), "passed"))
+                changed = verify_invoice_candidate(self.cashier.pk, **(values | {"counter": 2}))
+                self.assertNotEqual(changed.xml_sha256, report.xml_sha256)
+            result.stages["XSD"] = "FAILED"
+            sdk["sha256"]["cli"] = "b"*64
+            exported = report.to_dict()
+            exported["stages"]["XSD"] = "FAILED"
+            self.assertEqual(dict(report.stages)["XSD"], "PASSED")
+            self.assertEqual(dict(report.sdk_hashes)["cli"], "a"*64)
+            with self.assertRaises(FrozenInstanceError):
+                report.status = "failed"
+            self.assertFalse(report.can_issue_invoice or report.can_submit_to_zatca or report.production_ready)
+            self.assertNotIn("Synthetic registered buyer", repr(report))
+            self.assertEqual(before, (Invoice.objects.count(), JournalEntry.objects.count(), StockBalance.objects.get().reserved, AuditEvent.objects.count()))
+
+    def test_validation_report_failed_blocked_and_unexpected_errors_are_distinct(self):
+        from sales.document_validation import verify_invoice_candidate
+        from sales.sdk_validation import SDKResult
+        with tenant_context(self.a):
+            invoice = self.issue(self.prepare())
+            values = dict(invoice_id=invoice.pk, counter=1, previous_hash=FIRST_PIH, sdk_root="private-path", java="private-path")
+            failed = SDKResult(0, "FAILED", {"XSD": "FAILED"}, ("BR-KSA-F-04",), True)
+            with patch("sales.document_validation.validate_xml", return_value=(failed, dict(version="synthetic", sha256={}))):
+                report = verify_invoice_candidate(self.cashier.pk, **values)
+                self.assertEqual((report.status, report.exit_code, report.codes), ("failed", 0, ("BR-KSA-F-04",)))
+            with patch("sales.document_validation.validate_xml", side_effect=SDKUnavailable("private-path certificate synthetic-data")):
+                blocked = verify_invoice_candidate(self.cashier.pk, **values)
+                self.assertEqual(blocked.status, "blocked")
+                self.assertEqual(blocked.xml_sha256, report.xml_sha256)
+                self.assertNotIn("private-path", repr(blocked.to_dict()))
+                self.assertNotIn("certificate", repr(blocked.to_dict()))
+                self.assertIsNone(blocked.exit_code)
+            with patch("sales.document_validation.validate_xml", side_effect=RuntimeError("synthetic programmer error")):
+                with self.assertRaises(RuntimeError):
+                    verify_invoice_candidate(self.cashier.pk, **values)
+
+    def test_validation_reauthorizes_and_rejects_tenant_branch_and_transaction_before_sdk(self):
+        from sales.document_validation import verify_invoice_candidate
+        from access.services import revoke_branch_access
+        with tenant_context(self.a):
+            invoice = self.issue(self.prepare())
+            values = dict(invoice_id=invoice.pk, counter=1, previous_hash=FIRST_PIH, sdk_root="missing", java="missing")
+            with patch("sales.document_validation.validate_xml") as adapter:
+                with transaction.atomic(), self.assertRaises(SDKUnavailable):
+                    verify_invoice_candidate(self.cashier.pk, **values)
+                with self.assertRaises(PermissionDenied):
+                    verify_invoice_candidate(self.cashier.pk, **(values | {"invoice_id": uuid.uuid4()}))
+                revoke_branch_access(self.owner.pk, user_id=self.cashier.pk, branch_id=self.branch.pk)
+                with self.assertRaises(PermissionDenied):
+                    verify_invoice_candidate(self.cashier.pk, **values)
+                adapter.assert_not_called()
+        with tenant_context(self.b), patch("sales.document_validation.validate_xml") as adapter:
+            with self.assertRaises(PermissionDenied):
+                verify_invoice_candidate(self.cashier.pk, **values)
+            adapter.assert_not_called()
+
     def test_live_permissions_branch_client_and_tenant_isolation(self):
         with tenant_context(self.a):
             values = self.values()
