@@ -124,11 +124,20 @@ def _canonical_bytes(xml, *, executable="/usr/bin/xmllint", timeout=10):
 
 def canonical_signed_info(xml, *, executable="/usr/bin/xmllint", timeout=10):
     """C14N1.1 for a bounded standalone, context-bound ds:SignedInfo only."""
+    return _canonical_signature_element(xml, executable=executable, timeout=timeout,
+        root_name=("http://www.w3.org/2000/09/xmldsig#", "SignedInfo"))
+
+
+def canonical_signed_properties(xml, *, executable="/usr/bin/xmllint", timeout=10):
+    return _canonical_signature_element(xml, executable=executable, timeout=timeout,
+        root_name=("http://uri.etsi.org/01903/v1.3.2#", "SignedProperties"))
+
+
+def _canonical_signature_element(xml, *, executable, timeout, root_name):
     if connection.in_atomic_block:
         raise CanonicalizerUnavailable("Canonicalization is forbidden inside a database transaction.")
     if type(timeout) is not int or not 1 <= timeout <= 30:
         raise ValueError("A bounded canonicalization timeout is required.")
-    root_name = ("http://www.w3.org/2000/09/xmldsig#", "SignedInfo")
     document = _parse(xml, expected_root=root_name)
     try:
         stack = [document.documentElement]

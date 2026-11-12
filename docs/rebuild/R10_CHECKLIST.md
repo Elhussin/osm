@@ -110,3 +110,6 @@ T069: الحزمة المحلية3.0.8 ترفض التقريب السالب، و
 
 
 قبول ADR0039: تحقق SignedInfo الرياضي فقط مع سياق namespace وC14N1.1 حقيقي وترميز XMLDSig raw64 وربط الشهادة المتوقعة؛ رفض duplicate IDs/خوارزميات/Type/URI غير مدعومة، واختبارات OpenSSL/SDK فعليين. لا يقبل كـcore validation كامل؛ مراجع digest والخصائص والـQR/الثقة/مخزن المفاتيح/ربط الفاعل لم تكتمل. T090 يثبت أن legacy SDK pass لا يكفي؛ T069/الإصدار والسلسلة تبقى مغلقة في نطاقها.
+
+
+قبول ADR0040/T091: بصمتا Invoice وSignedProperties الصحيحتان وSignedInfo الحقيقي وربط leaf certificate/time مع منحنى صريح، ورفض تحويلات/namespace/hash غير مدعومة حتى بعد إعادة التوقيع. مقارنة xmlsec1 مستقلة2/2 لكلا المنحنيين، ورفض تعديل المصدر والتغطية الفارغة في التطبيق. لا تغطية policy/DataObjectFormat/QR/schema/trust أو مخزن مفاتيح/عامل أو finalization؛ لا يغلق غموض XPath // أو T069 أو M05.

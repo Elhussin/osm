@@ -3,7 +3,7 @@ import hashlib
 import json
 import sys
 from django.core.management.base import BaseCommand, CommandError
-from sales.canonical_hash import canonical_signed_info, CanonicalizerUnavailable, MAX_XML
+from sales.canonical_hash import canonical_signed_info, canonical_signed_properties, CanonicalizerUnavailable, MAX_XML
 
 
 class Command(BaseCommand):
@@ -12,10 +12,12 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--engine", default="/usr/bin/xmllint")
+        parser.add_argument("--kind", choices=("info", "properties"), default="info")
 
     def handle(self, **options):
         try:
-            canonical, version, engine_hash = canonical_signed_info(sys.stdin.buffer.read(MAX_XML+1), executable=options["engine"])
+            operation = canonical_signed_info if options["kind"] == "info" else canonical_signed_properties
+            canonical, version, engine_hash = operation(sys.stdin.buffer.read(MAX_XML+1), executable=options["engine"])
         except (ValueError, CanonicalizerUnavailable):
             raise CommandError("SignedInfo canonicalization blocked; raw XML and process details suppressed.") from None
         self.stdout.write(json.dumps(dict(canonical_base64=base64.b64encode(canonical).decode("ascii"),

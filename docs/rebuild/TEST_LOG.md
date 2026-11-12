@@ -1,5 +1,38 @@
 # سجل الاختبارات
 
+## T091 | passed
+Task: R10
+Step: R10-M05 restricted reference digest and SignedProperties leaf/time binding (ADR0040)
+Date: 2026-11-12
+Command: Invoke-WebRequest -Uri 'https://uri.etsi.org/01903/v1.3.2/XAdES01903v132-201601.xsd' -OutFile rebuild/.tools/zatca-reference/xades132-201601.xsd
+ETSI public schema selected through primary namespace index; web content-type unsupported, fetched directly. Reviewed SigningCertificateV2/CertDigest type/namespace only. Size24094, SHA2565d491d4031fc98cdc2b515810c70578e9c52dfdc132f1ffa4a267a51084fcb68; raw public caches ignored, not a full schema review.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k ReferenceVerificationTests -k SignedInfoTests -k StampCryptoTests -k CanonicalHashBoundaryTests -k FiscalXmlTests -k SdkProtocolTests --failfast
+44/44 passed in207.209s, including6 new reference cases and38 prior controls. No database setup. Actual C14N1.1 inside Docker, signatures produced from fresh synthetic keys/certificates. Both curves positive references; changed invoice/property/digest rejected; re-signed changed leaf certificate/time still rejected against expected immutable context; re-signed global XPath/wrong namespaces/XSLT/hash/canonicalization unsupported; invalid expected time; excluded synthetic QR may change but qr_verified/full_xades/can_finalize remain false. Actual xmllint XPath demonstrates global/relative expressions are not equivalent on the same document/root.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k independent_xmlsec_core_verification --failfast
+1/1 new independent oracle case passed in40.470s after adding xmlsec1 to Docker. Both curves pass independent SignedInfo and2/2 reference verification; changed invoice fails. Only freshly generated public synthetic certificate and XML enter temporary container files. --insecure disables chain checks ONLY for these self-signed QA controls; --enabled-reference-uris empty,same-doc restricts references, --id-attr:Id explicitly registers SignedProperties. No private-key input to xmlsec or real/provider material. Raw process errors suppressed. A re-signed global XPath fixture with empty node-set digest passes generic xmlsec checks2/2 but is explicitly REJECTED by the application's transform profile. Mathematical core verification alone is not business coverage/issuer trust.
+Total45 unique passing local cases across44+1 commands, not a single45-case/full-suite run;6 original new reference cases plus1 independent oracle,38 regressions. Existing actual SDK negative control from T090 reran within44; no new complete canonical provider-compatible signature claimed. No passing result inferred from missing tools/skips.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 lock --check
+All exited0; no schema/dependency-lock changes. No DB/ERP entrypoint/role/financial/stock changes, so pure controls do not claim PostgreSQL/session isolation or new business authorization. T077 full-suite collision rerun outstanding; no CI/full-suite claim.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Final build passed; manifest3095145645e1ad8f7d14ca7f59a82ff7cc345094bad4156b0d58d72fe45e5bc2. Added Debian xmlsec1/libxmlsec1/libxmlsec1-openssl1.2.37-2 and libxslt1.1 (1.1.35-1+deb12u4), alongside existing libxml2-utils2.9.14+dfsg-1.3~deb12u6. PDM lock unchanged, non-root runtime retained. SDK/private/raw caches excluded.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web /usr/bin/xmlsec1 --version
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web /usr/bin/xmlsec1 --help-verify
+Observed xmlsec1 1.2.37 (openssl). Consulted installed primary CLI help for --id-attr, --pubkey-cert-der, --enabled-reference-uris and --insecure after upstream web manual was inaccessible; no third-party technical source substituted.
+Command: $env:OSM_REBUILD_WEB_PORT='8101'; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python manage.py canonical_invoice_hash --controls
+Command: (Invoke-WebRequest -Uri http://127.0.0.1:8101/health/ready/).StatusCode
+All passed; runtime denial/non-root/secrets exclusion/live/ready/invalidHost/two-curve primitive/existing tenant login checks,8/8 exact canonical invoice controls and readiness200. No migrations/admin/business writes; existing PostgreSQL volume retained, port override restored, no authenticated workflow claim.
+Limits: explicit supported W3C-relative transform profile only. Leading-// ZS03 example is not silently equated to it and remains an official/provider-profile compatibility gate, not a claim of provider acceptance or a general assessment of all ZATCA implementations. Proof verifies local references and leaf digest/expected-time binding only; no signature policy/DataObjectFormat/full schema/XAdES/QR/PKIX/revocation/EGS identity or actual signing-time attestation. Protected key/live-claim workflow and finalization/chain advancement/next document/production issuance absent. M05 in_progress/M06 pending; T069 retained. No cleanup deletions/push/remotes/legacy files/DB changes or production deployment.
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Final checks passed2026-11-12: dependency/completion evidence;781 legacy files/10 specifications/6 boundaries, diff exit0 with line-ending warnings only.
+
+
 ## T090 | passed
 Task: R10
 Step: R10-M05 restricted SignedInfo signature verification (ADR0039)

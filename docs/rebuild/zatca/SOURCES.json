@@ -113,5 +113,22 @@
       "https://www.w3.org/TR/xmldsig-core1/",
       "https://www.w3.org/TR/xml-c14n11/"
     ]
+  },
+  "reference_verification_review": {
+    "date": "2026-11-12",
+    "decision": "ADR0040",
+    "evidence": "T091",
+    "scope": "Restricted reference digest and leaf/time binding only. ZS03 pp20-22 and W3C3.2.1/6.6.3; leading-// recipe versus relative filtering not silently equated. Not full provider profile or chain trust.",
+    "etsi_schema": {
+      "url": "https://uri.etsi.org/01903/v1.3.2/XAdES01903v132-201601.xsd",
+      "bytes": 24094,
+      "sha256": "5d491d4031fc98cdc2b515810c70578e9c52dfdc132f1ffa4a267a51084fcb68",
+      "review_scope": "SigningCertificateV2/CertDigest namespace/type definition only, not full schema validation"
+    },
+    "primary_references": [
+      "https://www.w3.org/TR/xmldsig-core1/",
+      "https://uri.etsi.org/01903/v1.3.2/"
+    ],
+    "independent_tool": "xmlsec1 1.2.37-2 (OpenSSL); local --help-verify primary CLI documentation"
   }
 }

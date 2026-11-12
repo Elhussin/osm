@@ -9,7 +9,8 @@
     "R10-M03 technical previews verified by T057/T058. Approve the real tax matrix and complete XML/SDK verification before invoicing activation; rounding differences beyond one halala remain outside the supported preview scope. Existing catalog prices remain tax-exclusive.",
     "R10-M05 T069: real SDK3.0.8 controls executed; strict blocked and compatibility12/13 expectations met (overall failed). Negative rounding and canonical UTC-Z signing remain unverified. User confirms no newer local package. See zatca/SDK_COMPATIBILITY.md; no issuance/correction/submission enabled. Sandbox current contract, EGS and provider evidence remain R13 gates. T090 also reproduced legacy QA Type/DER encoding and SignedInfo-coverage incompatibility; SDK local pass alone is insufficient. See zatca/SIGNED_INFO.md.",
     "R10-M05 EGS: unit preparations T078, independent document preparations T079 and test-only exclusive work slots/versioned recovery claims T082 implemented. Actual ICV/PIH chain, next document after finalization, final artifacts and protected certificates/keys remain unimplemented; canonical hash controls passed T084 and first test input fixed in T085 and canonical result persisted in T086; unverified artifact candidates staged in T087 with local SDK diagnostic attempts T088 (not certificate trust), detached crypto primitive T089 only (no XAdES/trust/key store), no completed chain or next document; no production reservation or issuance authority. Artifact writes must use the current-claim fence inside their transaction.",
-    "Verification: T077 collided with an independently running full suite on test_optics_rebuild_dev. T078 passed on dedicated test_optics_rebuild_egs_registry; shared-suite results affected by collision require clean rerun and are not claimed as current acceptance. Do not run concurrent tests on the same database."
+    "Verification: T077 collided with an independently running full suite on test_optics_rebuild_dev. T078 passed on dedicated test_optics_rebuild_egs_registry; shared-suite results affected by collision require clean rerun and are not claimed as current acceptance. Do not run concurrent tests on the same database.",
+    "R10-M05 T091 transform profile: supported verifier uses explicit W3C-relative exclusions. ZS03 example has leading //; actual XPath controls prove a different/empty-coverage result. Independent xmlsec1 math success alone is not business coverage or ZATCA acceptance; provider/official-profile resolution still required. See zatca/REFERENCE_VERIFICATION.md."
   ],
   "tasks": [
     {
@@ -350,7 +351,8 @@
             "T087",
             "T088",
             "T089",
-            "T090"
+            "T090",
+            "T091"
           ],
           "milestones": [
             {
@@ -516,6 +518,14 @@
               "evidence": [
                 "T090"
               ]
+            },
+            {
+              "id": "reference_digest_verification",
+              "status": "done",
+              "scope": "Restricted standards-explicit reference transforms/digests plus leaf certificate/time binding, no full XAdES trust/QR/issuance.",
+              "evidence": [
+                "T091"
+              ]
             }
           ]
         },
@@ -579,10 +589,10 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "R10-M05: restricted SignedInfo mathematical proof passed T090; NOT reference digest or full XAdES validation. Next implement standards-bound Reference digest/transform validation and SignedProperties/certificate/time binding, then full envelope/QR generation and independent XML signature controls on unchanged UTC-Z content with protected material/live-claim workflow. SDK3.0.8 legacy QA has additional Type/DER/SignedInfo coverage incompatibility T090; do not clone its signature algorithm or trust its local pass alone. T069 negative-rounding/canonical signing gaps and R13 certificate trust/sandbox remain. No finalization/chain advancement/next unit document/production issuance; M05 in_progress, M06 pending; T077 independent full-suite rerun outstanding.",
+  "next_work": "R10-M05: restricted reference digest and leaf certificate/time binding passed T091, with xmlsec1 independent SignedInfo+2/2 reference controls (both curves). Next implement signature policy/DataObjectFormat and complete envelope/schema validation, then QR/source binding and full signing workflow using protected material/live claims. Resolve/document ZS03 leading-// XPath example versus W3C relative profile with official/provider-tool evidence before claiming ZATCA compatibility; do not silently reinterpret declared transforms. T069 SDK/signing/negative-rounding gaps and R13 trust/sandbox remain. No full XAdES/QR/trust/finalization/chain advancement/next unit document or production issuance. M05 in_progress, M06 pending; T077 independent full-suite rerun outstanding.",
   "manual_testing": {
     "checked_on": "2026-11-12",
-    "docker_web": "Healthy updated Docker web8101; final image includes strict SignedInfo helper and bounded local fragment CLI. Runtime/container/crypto smoke and invoice-hash8/8 controls passed; readiness200. No migrations/business writes, volume retained.",
+    "docker_web": "Healthy updated Docker web8101 with xmlsec1 independent QA verifier. Runtime/crypto/container smoke and invoice-hash8/8 controls passed; readiness200. No schema/business writes or key/certificate configuration, volume retained.",
     "database": "existing independent PostgreSQL volume retained",
     "tenant_login": "Ready tenant login page returned200 in container smoke. No authenticated user workflow or credentials claimed.",
     "runbook": "docs/rebuild/RUNBOOK.md"

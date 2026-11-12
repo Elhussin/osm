@@ -113,8 +113,15 @@ def signed_info_inputs(xml, *, certificate_der):
         raw_signature = _base64(_one(signature, DS, "SignatureValue"), size=64)
         # XMLDSig ECDSA uses fixed-width r||s, not an ASN.1 DER signature blob.
         signature_der = encode_dss_signature(int.from_bytes(raw_signature[:32], "big"), int.from_bytes(raw_signature[32:], "big"))
-        context = info.cloneNode(True)
-        ancestor = info
+        return context_fragment(info), signature_der
+    finally:
+        document.unlink()
+
+
+def context_fragment(node):
+    context = node.cloneNode(True)
+    try:
+        ancestor = node
         while ancestor and ancestor.nodeType == Node.ELEMENT_NODE:
             for index in range(ancestor.attributes.length):
                 attr = ancestor.attributes.item(index)
@@ -123,13 +130,9 @@ def signed_info_inputs(xml, *, certificate_der):
                 if attr.namespaceURI == XMLNS and not context.hasAttribute(attr.name):
                     context.setAttributeNS(XMLNS, attr.name, attr.value)
             ancestor = ancestor.parentNode
-        try:
-            fragment = context.toxml(encoding="utf-8")
-        finally:
-            context.unlink()
-        return fragment, signature_der
+        return context.toxml(encoding="utf-8")
     finally:
-        document.unlink()
+        context.unlink()
 
 
 def verify_signed_info(xml, *, certificate_der, at, expected_curve, executable="/usr/bin/xmllint"):
