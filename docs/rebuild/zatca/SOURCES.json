@@ -1,8 +1,8 @@
 {
-  "checked_on": "2026-11-11",
+  "checked_on": "2026-11-12",
   "source_page": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/Pages/E-Invoice-specifications.aspx",
   "page_update_displayed": "2026-01-12",
-  "scope": "Selected XML1.2 type, buyer, amount, unit and temporal rules reviewed for M05. Deterministic candidates and explicit document definitions implemented. Real local SDK3.0.8 controls include successful standard cases and a signed noncanonical legacy-time QA specimen; canonical simplified UTC signing and negative rounding remain unverified/rejected. No provider or compliance evidence.",
+  "scope": "Selected XML1.2 type, buyer, amount, unit and temporal rules reviewed for M05. Deterministic candidates and explicit document definitions implemented. Real local SDK3.0.8 controls include successful standard cases and a signed noncanonical legacy-time QA specimen; canonical simplified UTC signing and negative rounding remain unverified/rejected. No provider or compliance evidence. Selected official EGS/security lifecycle reviewed2026-11-12; pure identity/generation planning contract only, no registry, counter allocation, canonical hashing or credential implementation.",
   "files": [
     {
       "id": "ZS06",
@@ -32,6 +32,30 @@
         "Introduction!B9:C14",
         "Data dictionary!A1:AB153"
       ]
+    },
+    {
+      "id": "ZS03",
+      "name": "Electronic Invoice Security Features Implementation Standards",
+      "url": "https://zatca.gov.sa/ar/E-Invoicing/SystemsDevelopers/Documents/20230519_ZATCA_Electronic_Invoice_Security_Features_Implementation_Standards_vF.pdf",
+      "document_version": "1.2",
+      "document_date": "2023-05-19",
+      "pages": 27,
+      "bytes": 737722,
+      "sha256": "9049935ee34f9d491c592151506984944d036b5f946f77b443321bf580e704d4",
+      "local_cache": "rebuild/.tools/zatca-reference/security-standard-20230519.pdf",
+      "review_scope": "Text review sections2.1 pp6-8,2.2.1 pp9-13,CSR fields pp15-17,2.3.3 pp20-21 and3 p25. No complete CSR/signature/QR validation. See EGS_CONTRACT.md."
+    },
+    {
+      "id": "ZS02",
+      "name": "Detailed Guidelines for E-Invoicing",
+      "url": "https://www.zatca.gov.sa/en/e-invoicing/introduction/guidelines/documents/e-invoicing_detailed__guideline.pdf",
+      "document_version": "2",
+      "document_date": "2023-05",
+      "pages": 66,
+      "bytes": 1095156,
+      "sha256": "55b7dfb481b8732078ee8fa6264a42a7293ac555b0682a8458a75f634e4ff2e4",
+      "local_cache": "rebuild/.tools/zatca-reference/detailed-guideline-202305.pdf",
+      "review_scope": "Text review section6.5 pp34-35 and FAQ pp61-63 for single chain, nonresettable counter and rejected generation preservation. Not full legal/API review."
     }
   ],
   "local_sdk": {
@@ -52,5 +76,10 @@
     "current_openapi_contract_verified": false,
     "connection_tested": false,
     "report": "SANDBOX_PLAN.md"
+  },
+  "security_page": {
+    "url": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/Pages/Security-Requirements.aspx",
+    "page_update_displayed": "2026-08-10",
+    "review": "Still links 19 May2023 Security Features v1.2; selected sections only, not current API or certificate verification."
   }
 }

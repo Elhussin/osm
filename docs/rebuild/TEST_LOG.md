@@ -1,5 +1,27 @@
 # سجل الاختبارات
 
+## T075 | passed
+Task: R10
+Step: R10-M05 (pure EGS identity and generation plan contract)
+Date: 2026-11-12
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k EgsContractTests -k FiscalXmlTests -k SdkProtocolTests --failfast
+21/21 passed in0.032s:7 new pure contract cases and14 existing XML/parser regressions. Django explicitly skipped unused database setup; no PostgreSQL, tenancy/session isolation, constraint, concurrency or actor-authorization proof claimed. Covers independently generated unit/serial UUIDs, scoped identity/VAT and bounded serial fields, injection/control-character/nil UUID rejection, immutability, route/stamp roles for both types and both internal scopes, company/branch consistency, distinct accounting/electronic/replacement identifiers, aware whole-second UTC across midnight, and refusal of credentials/counters/PIH/activation inputs. No live call, CSR, key, certificate, signature, chain, EGS registry or production consumer introduced. Existing diagnostic Invoice UUID behavior is unchanged and cannot be promoted to production by this plan.
+
+Command: Invoke-WebRequest -Uri 'https://www.zatca.gov.sa/ar/E-Invoicing/SystemsDevelopers/Documents/20230519_ZATCA_Electronic_Invoice_Security_Features_Implementation_Standards_vF.pdf' -OutFile rebuild/.tools/zatca-reference/security-standard-20230519.pdf
+Command: Invoke-WebRequest -Uri 'https://www.zatca.gov.sa/en/e-invoicing/introduction/guidelines/documents/e-invoicing_detailed__guideline.pdf' -OutFile rebuild/.tools/zatca-reference/detailed-guideline-202305.pdf
+Command: python - (hashlib SHA256/size of the two downloaded public source files)
+Command: bundled CodexPrimaryRuntime Python - (pypdf PdfReader text extraction for the two ignored public PDF files)
+Both downloads succeeded; text extraction confirmed27/66 pages. ZS03 security737722 bytes SHA2569049935ee34f9d491c592151506984944d036b5f946f77b443321bf580e704d4; ZS02 guide1095156 bytes SHA25655b7dfb481b8732078ee8fa6264a42a7293ac555b0682a8458a75f634e4ff2e4. SOURCES.json and EGS_CONTRACT.md retain exact URLs, versions and bounded section/page review. Current official security page links19May2023 and displays10Aug2026 update. Web find calls on the detailed guide timed out; local extraction of the actual official download supplied the reviewed text, not fabricated contracts or commercial sources. This is source review, not provider/API or compliance verification.
+
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Both exited0, no issues/no changes detected. No schema, dependency/lock, role, existing service/UI or legacy change/deletion. No browser/DB suite needed for this isolated pure contract; none claimed. No raw PDFs staged, no push/CI/deployment. Only egs_generation_contract complete; registry, generation persistence, sequencing/recovery, canonical hash verification and actual credential/provider paths remain separate work. T069 remains blocked, M05 in_progress, M06 pending; next task/blockers saved in STATUS.json.
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Passed2026-11-12 after state updates:781 tracked legacy files,10 source-linked specifications,6 boundaries. No inventory refresh, deletions or unexplained legacy changes. Whitespace preparation removed a trailing documentation blank line. Governance supplements the pure tests and does not prove missing runtime EGS behavior.
+
 ## T074 | passed
 Task: R10
 Step: R10-M05 (diagnostic history UI)
