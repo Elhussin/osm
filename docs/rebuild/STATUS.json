@@ -7,7 +7,7 @@
     "R10: device choices Q03-Q04 deferred by user. Q05 register shifts, custody, handover and count review verified in M02; payment-derived cash and reconciliation remain M06. First release is online-only.",
     "R10/R13 ZATCA: Z01-Z06 in docs/rebuild/zatca/REVIEW.md require official XML/data dictionary/API/SDK review, tax classification and provider-environment evidence before invoicing/integration activation; local fiscal profile does not prove compliance.",
     "R10-M03 technical previews verified by T057/T058. Approve the real tax matrix and complete XML/SDK verification before invoicing activation; rounding differences beyond one halala remain outside the supported preview scope. Existing catalog prices remain tax-exclusive.",
-    "R10-M05 T069: real SDK3.0.8 controls executed; strict blocked and compatibility12/13 expectations met (overall failed). Negative rounding and canonical UTC-Z signing remain unverified. User confirms no newer local package. See zatca/SDK_COMPATIBILITY.md; no issuance/correction/submission enabled. Sandbox current contract, EGS and provider evidence remain R13 gates.",
+    "R10-M05 T069: real SDK3.0.8 controls executed; strict blocked and compatibility12/13 expectations met (overall failed). Negative rounding and canonical UTC-Z signing remain unverified. User confirms no newer local package. See zatca/SDK_COMPATIBILITY.md; no issuance/correction/submission enabled. Sandbox current contract, EGS and provider evidence remain R13 gates. T090 also reproduced legacy QA Type/DER encoding and SignedInfo-coverage incompatibility; SDK local pass alone is insufficient. See zatca/SIGNED_INFO.md.",
     "R10-M05 EGS: unit preparations T078, independent document preparations T079 and test-only exclusive work slots/versioned recovery claims T082 implemented. Actual ICV/PIH chain, next document after finalization, final artifacts and protected certificates/keys remain unimplemented; canonical hash controls passed T084 and first test input fixed in T085 and canonical result persisted in T086; unverified artifact candidates staged in T087 with local SDK diagnostic attempts T088 (not certificate trust), detached crypto primitive T089 only (no XAdES/trust/key store), no completed chain or next document; no production reservation or issuance authority. Artifact writes must use the current-claim fence inside their transaction.",
     "Verification: T077 collided with an independently running full suite on test_optics_rebuild_dev. T078 passed on dedicated test_optics_rebuild_egs_registry; shared-suite results affected by collision require clean rerun and are not claimed as current acceptance. Do not run concurrent tests on the same database."
   ],
@@ -349,7 +349,8 @@
             "T086",
             "T087",
             "T088",
-            "T089"
+            "T089",
+            "T090"
           ],
           "milestones": [
             {
@@ -507,6 +508,14 @@
               "evidence": [
                 "T089"
               ]
+            },
+            {
+              "id": "signed_info_verification",
+              "status": "done",
+              "scope": "Strict SignedInfo canonicalization and signature verification boundary; reference digest/trust/complete XAdES still unverified.",
+              "evidence": [
+                "T090"
+              ]
             }
           ]
         },
@@ -570,10 +579,10 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "R10-M05: detached ECDSA/Prehashed SHA256 primitive passed T089 (both explicit 256-bit curves, certificate/key preflight and real OpenSSL CLI cross-verification). Next implement standards-bound XAdES SignedInfo/SignedProperties/reference/QR construction and verification for unchanged canonical UTC XML; bind signing to protected key provider and live claim before any business use. Primitive does not choose SignedInfo or validate certificate trust; no production key store, finalization or chain advancement implemented. T069 remains open (canonical signing and negative-rounding SDK rules), R13 provider trust/sandbox separate. One test slot per unit remains; M05 in_progress, M06 pending; T077 independent full-suite rerun outstanding.",
+  "next_work": "R10-M05: restricted SignedInfo mathematical proof passed T090; NOT reference digest or full XAdES validation. Next implement standards-bound Reference digest/transform validation and SignedProperties/certificate/time binding, then full envelope/QR generation and independent XML signature controls on unchanged UTC-Z content with protected material/live-claim workflow. SDK3.0.8 legacy QA has additional Type/DER/SignedInfo coverage incompatibility T090; do not clone its signature algorithm or trust its local pass alone. T069 negative-rounding/canonical signing gaps and R13 certificate trust/sandbox remain. No finalization/chain advancement/next unit document/production issuance; M05 in_progress, M06 pending; T077 independent full-suite rerun outstanding.",
   "manual_testing": {
     "checked_on": "2026-11-12",
-    "docker_web": "Healthy rebuilt Docker web8101, cryptography48.0.1 from lock. Runtime denial and container two-curve ephemeral crypto smoke passed; readiness200. No migrations or business writes; PostgreSQL volume retained.",
+    "docker_web": "Healthy updated Docker web8101; final image includes strict SignedInfo helper and bounded local fragment CLI. Runtime/container/crypto smoke and invoice-hash8/8 controls passed; readiness200. No migrations/business writes, volume retained.",
     "database": "existing independent PostgreSQL volume retained",
     "tenant_login": "Ready tenant login page returned200 in container smoke. No authenticated user workflow or credentials claimed.",
     "runbook": "docs/rebuild/RUNBOOK.md"

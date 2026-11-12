@@ -1,5 +1,7 @@
 # R02 — التهديدات وخطة إثبات العزل
 
+ADR0039: sales_tests.test_signed_info يثبت C14N1.1 وnamespace context وتوقيع SignedInfo الحقيقي وOpenSSL والرفض عند Type/ترميز/IDs/سياق/خوارزمية غير مدعومة. حالة متعمدة تغير بيانات الفاتورة خارج SignedInfo وتبقي الإثبات الجزئي ناجحًا مع reference_digests_verified/can_finalize=false؛ ليست اختبارات صلاحيات/عزل PostgreSQL أو صحة مرجع/شهادة أو اعتماد invoice.
+
 ADR0038: sales_tests.test_stamp_crypto اختبارات primitive خالصة وOpenSSL CLI فعلي بمفاتيح صناعية مؤقتة؛ لا تعد إثبات عزل PostgreSQL أو صلاحيات توقيع ERP أو ثقة شهادة. لا استدعاء من views/services الحالية، وبوابات الاعتماد النهائية false؛ التحقق من التفويض يظل مطلوبًا عند ربط عامل الأعمال لاحقًا.
 
 ADR0037: sales_tests.test_artifact_validation يختبر SDK فعليًا على مرشح قياسي محفوظ ومبسّط غير موقع، والتفويض بعد SDK وسحب الدور/التعافي والتكرار/التنافس/rollback وحراس التقرير والمنح والترحيل. يثبت رفض غياب QR/SIGNATURE في التشخيص المبسّط، وإبقاء بوابات الثقة/finalization false. النتائج الفعلية وحدودها في TEST_LOG؛ لا SDK approval أو provider compliance من stubs.

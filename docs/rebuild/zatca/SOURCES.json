@@ -103,5 +103,15 @@
       "https://cryptography.io/en/48.0.1/x509/reference/",
       "https://docs.openssl.org/3.0/man1/openssl-pkeyutl/"
     ]
+  },
+  "signed_info_review": {
+    "date": "2026-11-12",
+    "decision": "ADR0039",
+    "evidence": "T090 / SDK_308_SIGNED_INFO.json",
+    "scope": "ZS03 pp19-21 SignedInfo/reference type; W3C XMLDSig1.1 sections3.2.2 and6.4.3 signature coverage and fixed-width ECDSA representation. Restricted mathematical verification only, not full references/XAdES/schema/trust.",
+    "primary_references": [
+      "https://www.w3.org/TR/xmldsig-core1/",
+      "https://www.w3.org/TR/xml-c14n11/"
+    ]
   }
 }

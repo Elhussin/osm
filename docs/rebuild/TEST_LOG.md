@@ -1,5 +1,34 @@
 # سجل الاختبارات
 
+## T090 | passed
+Task: R10
+Step: R10-M05 restricted SignedInfo signature verification (ADR0039)
+Date: 2026-11-12
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python .tools/xades_probe.py
+Ignored local synthetic controller invoked sign_synthetic_control with legacy_time_control=True, fresh ephemeral key/certificate and public SDK3.0.8 bundle only. It extracted public signature/reference metadata, canonicalized SignedInfo in its inherited namespace context with actual Docker xmllint and tried explicit mathematical controls. Observed DER71bytes, ds:SignatureProperties Type, verification against SHA256(invoice_digest)=true, against prehashed invoice digest=false, against canonical SignedInfo=false. No raw XML/key/certificate/log saved. Sanitized evidence: zatca/SDK_308_SIGNED_INFO.json, actual CLI package SHA256. Probe JSON was exported via ConvertFrom-Json/ConvertTo-Json; full behavior is now reproducible in the tracked test_actual_local_sdk_legacy_specimen_can_pass_sdk_but_not_strict_profile case.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k SignedInfoTests -k StampCryptoTests -k CanonicalHashBoundaryTests -k FiscalXmlTests -k SdkProtocolTests --failfast
+Final38/38 passed in33.503s:6 new SignedInfo cases and32 existing primitive/XML/parser regressions. No database setup. Initial38 passed in28.437s, expanded actual SDK coverage6/6 passed in28.261s; final run adds XML-whitespace and content/order guards, repeats are not double counted.
+New cases exercise exact expected C14N1.1 bytes with comments/attributes/default namespace; real Docker fragment engine, both curve signatures and OpenSSL CLI verification over actual canonical SignedInfo, immutable proof and false reference/trust/finalization flags; intentional changed invoice outside SignedInfo still yields a partial mathematical proof (NOT invoice integrity); changed SignedInfo/whitespace/in-scope namespace binding rejected, comments excluded; duplicate/empty IDs, Type/Target/algorithms/URI/xml:base/nested signature text/unexpected SignedInfo children/non-XML whitespace rejected; wrong expected certificate and DER instead of raw64 signature rejected.
+Actual SDK3.0.8 own legacy-time specimen still passed its local validate_xml, then strict profile rejected it. Test independently confirmed mathematical verification against SHA256(invoice_digest) and rejection against actual canonical SignedInfo. This is an expected negative control, not a failed test or validated invoice. Source toolkit behavior is not copied into the application; no verification fallback added. Only own newly generated keys/certs; no raw SDK/user keys or provider calls. No new complete UTC-Z XAdES/QR/SignedProperties digest or certificate trust proof.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 lock --check
+All exited0, no issues/changes. No dependency/schema/ERP route/role/financial or stock change, and no PostgreSQL/session isolation claim from these pure tests. T077 full-suite collision rerun remains outstanding; no full suite/CI claim.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Final build passed, manifest36eef5d62e1902ead45ff857a3cbeb9bd1d2014298151f1fa454007826d7b4ac. No SDK/host .tools/keys copied into image. New CLI canonical_signed_info is local operator-supplied fragment canonicalization only; it returns canonical fragment Base64/metadata, not tenant records or signing approval.
+Command: $env:OSM_REBUILD_WEB_PORT='8101'; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python manage.py canonical_invoice_hash --controls
+Command: (Invoke-WebRequest -Uri http://127.0.0.1:8101/health/ready/).StatusCode
+All passed: runtime denial/non-root/secrets exclusion/live/ready/invalidHost, two-curve detached primitive and existing tenant login page;8/8 actual invoice canonical controls after shared engine refactor, readiness200. Existing PostgreSQL volume retained, no migration/admin/business writes. Port override restored, no authenticated workflow claim.
+Limits: SignedInfo signature proof only, reference_digests_verified=false permanently. Does not establish invoice content integrity, SignedProperties digest correctness, schema, QR, PKIX/revocation or real signing time/key authorization. T069 extended with additional local SDK coverage/encoding incompatibility, not resolved or generalized to all versions/providers. Full XML assembly and protected material/live-claim workflow remain future work. M05 in_progress, M06 pending; no finalization/chain release/next document/production issuance. No cleanup deletions/push/remotes/legacy files/DB or production deployment.
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Final checks passed2026-11-12: dependency/completion evidence and discovery781 files/10 specifications/6 boundaries; diff exit0, line-ending warnings only.
+
+
 ## T089 | passed
 Task: R10
 Step: R10-M05 detached digest crypto primitive (ADR0038)

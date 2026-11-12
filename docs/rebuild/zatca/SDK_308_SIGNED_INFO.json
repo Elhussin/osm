@@ -1,0 +1,28 @@
+{
+  "legacy_time_specimen": true,
+  "signature_bytes": 71,
+  "methods": [
+    "http://www.w3.org/2001/04/xmldsig-more#ecdsa-sha256"
+  ],
+  "references": [
+    {
+      "uri": "",
+      "type": ""
+    },
+    {
+      "uri": "#xadesSignedProperties",
+      "type": "http://www.w3.org/2000/09/xmldsig#SignatureProperties"
+    }
+  ],
+  "invoice_prehashed": false,
+  "invoice_double_hash": true,
+  "canonical_signed_info": false,
+  "production_ready": false,
+  "date": "2026-11-12",
+  "sdk_version": "3.0.8",
+  "sdk_cli_sha256": "e0a250bf8871d085ef616ad9865dae70a19c2d3a83d40517a8808561bf403bf2",
+  "case": "fresh synthetic legacy-time signing probe",
+  "evidence": "T090",
+  "certificate_trust_verified": false,
+  "can_finalize": false
+}
