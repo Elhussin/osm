@@ -8,7 +8,7 @@
     "R10/R13 ZATCA: Z01-Z06 in docs/rebuild/zatca/REVIEW.md require official XML/data dictionary/API/SDK review, tax classification and provider-environment evidence before invoicing/integration activation; local fiscal profile does not prove compliance.",
     "R10-M03 technical previews verified by T057/T058. Approve the real tax matrix and complete XML/SDK verification before invoicing activation; rounding differences beyond one halala remain outside the supported preview scope. Existing catalog prices remain tax-exclusive.",
     "R10-M05 T069: real SDK3.0.8 controls executed; strict blocked and compatibility12/13 expectations met (overall failed). Negative rounding and canonical UTC-Z signing remain unverified. User confirms no newer local package. See zatca/SDK_COMPATIBILITY.md; no issuance/correction/submission enabled. Sandbox current contract, EGS and provider evidence remain R13 gates.",
-    "R10-M05 EGS: ADR0028 contract reviewed and pure tests passed T075; fiscal-generation UUID persistence separate from Invoice, single-chain concurrency/recovery, C14N1.1 hash verification and protected signing-key storage are not implemented. No diagnostic raw-byte SHA256 or prior Invoice UUID may be treated as production EGS evidence.",
+    "R10-M05 EGS: immutable unit preparations passed T078 and independent fiscal preparation UUID/history passed T079. Actual serialized ICV/PIH allocation, final artifact persistence, C14N1.1 hash verification, protected keys/certificates and recovery are not implemented; diagnostic hashes/UUIDs are not production proof. Abandonment must be guarded once future allocation starts.",
     "Verification: T077 collided with an independently running full suite on test_optics_rebuild_dev. T078 passed on dedicated test_optics_rebuild_egs_registry; shared-suite results affected by collision require clean rerun and are not claimed as current acceptance. Do not run concurrent tests on the same database."
   ],
   "tasks": [
@@ -341,7 +341,8 @@
             "T074",
             "T075",
             "T076",
-            "T078"
+            "T078",
+            "T079"
           ],
           "milestones": [
             {
@@ -435,6 +436,14 @@
               "evidence": [
                 "T078"
               ]
+            },
+            {
+              "id": "fiscal_document_preparations",
+              "status": "done",
+              "scope": "Immutable independent electronic preparations, pre-generation abandonment and linked successor; no actual generation/counter/signature/provider outcome.",
+              "evidence": [
+                "T079"
+              ]
             }
           ]
         },
@@ -498,10 +507,10 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "R10-M05: implement distinct persisted electronic-generation records with explicit source/preparation binding, separate document UUID and immutable history/replacement-state validation under ADR0028. EGS preparation registry passed isolated T078; it is not a certificate, active unit or sequence allocation. Then design serialized sequence/recovery and canonical hash verification before production issuance binding. T069 SDK gap remains blocked; M05 in_progress and M06 pending. Shared full-suite collision T077 requires a clean independent rerun; no full-suite pass claimed.",
+  "next_work": "R10-M05: design/implement per-unit serialized allocation, finalization and crash recovery contract, including a DB guard against abandoning preparations once allocation begins, before any actual sequence consumption. Then persist exact final artifacts and verify C14N1.1 invoice hash with compatible tooling before production binding. Independent preparations/abandonment/successor passed isolated T079; no generated tax document, signature, counter or provider rejection is implemented. T069 remains blocked; M05 in_progress and M06 pending. Shared full-suite collision T077 still requires a clean independent rerun.",
   "manual_testing": {
     "checked_on": "2026-11-12",
-    "docker_web": "Updated image running healthy, loopback8100; sales0013/0014 applied",
+    "docker_web": "Updated image running healthy, loopback8100; sales0015/0016 applied; preparation services internal only",
     "database": "existing independent PostgreSQL volume retained",
     "tenant_login": "Ready tenant login page returned200 in container smoke. No authenticated user workflow or credentials claimed.",
     "runbook": "docs/rebuild/RUNBOOK.md"

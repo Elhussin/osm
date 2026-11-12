@@ -326,3 +326,32 @@ class EgsUnitPreparation(models.Model):
     class Meta:
         constraints = [models.UniqueConstraint(fields=["branch", "deployment_scope", "code"], name="sales_egs_preparation_code"),
             models.CheckConstraint(condition=Q(deployment_scope__in=["test", "production"], code__regex=r"^[A-Z0-9][A-Z0-9_-]{0,39}$", vat_number__regex=r"^3[0-9]{13}3$"), name="sales_egs_preparation_shape")]
+
+
+class FiscalDocumentPreparation(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name="fiscal_preparations")
+    egs_preparation = models.ForeignKey(EgsUnitPreparation, on_delete=models.PROTECT)
+    previous_preparation = models.OneToOneField("self", null=True, on_delete=models.PROTECT, related_name="successor")
+    kind = models.CharField(max_length=10)
+    source_digest = models.CharField(max_length=64)
+    planned_at = models.DateTimeField()
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["invoice"], condition=Q(previous_preparation__isnull=True), name="sales_fiscal_preparation_root"),
+            models.CheckConstraint(condition=Q(kind__in=["standard", "simplified"], source_digest__regex=r"^[a-f0-9]{64}$"), name="sales_fiscal_preparation_shape")]
+
+
+class FiscalPreparationAbandonment(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    preparation = models.OneToOneField(FiscalDocumentPreparation, on_delete=models.PROTECT, related_name="abandonment")
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)

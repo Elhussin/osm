@@ -1,5 +1,31 @@
 # سجل الاختبارات
 
+## T079 | passed
+Task: R10
+Step: R10-M05 (independent fiscal document preparations)
+Date: 2026-11-12
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python scripts/run_isolated_tests.py --database test_optics_rebuild_fiscal_preps sales_tests.test_fiscal_preparations sales_tests.test_egs_contract sales_tests.test_isolated_runner
+15/15 passed in116.899s:7 new PostgreSQL preparation cases plus7 prior pure EGS contract cases and1 isolated-runner regression. Actual dedicated test_optics_rebuild_fiscal_preps created/destroyed; no SQLite or shared test database use. Covers distinct persistent electronic UUID and both kinds, exact deterministic unsigned XML using that UUID, source binding and no financial/stock/counter effects or SDK execution; abandonment replay/history and one successor, refusal of initial duplicate/unabandoned/forked/foreign predecessor or fake rejected-document input; stale/foreign unit, changed digest/profile and reversed accounting source rejection; live provider/invoice permissions, superuser denial, role/branch revocation before replay and other-tenant scope; same-key preparation concurrency, concurrent abandonment and successor collision, audit rollback of each record; SQL binding/kind/hash/UUID/foreign-unit/predecessor guards, immutable update/delete for both tables, complete prepare/abandon under restricted runtime with denied deletes; additive migrations preserving Invoice digest and EGS serial and absent public tables. Existing fiscal activation boundaries isolated only for synthetic accounting fixtures; not production issuance proof.
+
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Both exited0; no issues/no changes detected.
+
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run migrate-all
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run configure-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+All exited0. sales0015/0016 applied to rebuild dev schemas, runtime grants refreshed, web updated healthy, existing PostgreSQL container/volume retained. Actual runtime directory-read and create/write-denial checks passed; non-root/secret exclusion/live-ready/invalid-Host checks passed and existing tenant login page returned200. No authenticated workflow or browser test claimed, no company/password/business records created by this session. No dependency/lock or legacy change/deletion, no push/CI or production deployment.
+
+This completes fiscal_document_preparations under ADR0031 only. These are pre-generation metadata/abandonment events, not generated tax documents, provider rejections, XML final-artifact storage, ICV/PIH allocation, signatures/certificates or SDK compliance. Diagnostic preview consumes no counter and cannot become an issued artifact without the future lifecycle. Before adding actual allocation, block abandonment once allocation starts and define recovery/finalization; no claim that this future guard exists now. T069 and the T077 shared-suite rerun limitation remain; M05 in_progress and M06 pending. Next work and blockers saved in STATUS.json.
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Passed2026-11-12 after state updates; discovery781 tracked legacy files,10 source-linked specifications,6 boundaries. No inventory refresh/deletion. Trailing documentation whitespace corrected before passing. These static checks supplement the bounded PostgreSQL/container evidence, not the unresolved full-suite rerun.
+
 ## T078 | passed
 Task: R10
 Step: R10-M05 (tenant EGS preparation registry)
