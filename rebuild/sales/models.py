@@ -435,3 +435,15 @@ class FiscalArtifactCandidate(models.Model):
     @property
     def verification_state(self):
         return "unverified"
+
+
+class FiscalArtifactValidation(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    candidate = models.ForeignKey(FiscalArtifactCandidate, on_delete=models.PROTECT, related_name="validation_attempts")
+    recorded_claim = models.ForeignKey(FiscalGenerationClaim, on_delete=models.PROTECT)
+    report = models.JSONField()
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
