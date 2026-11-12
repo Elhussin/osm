@@ -415,3 +415,23 @@ class FiscalGenerationHash(models.Model):
     reason = models.CharField(max_length=300)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class FiscalArtifactCandidate(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    generation_hash = models.ForeignKey(FiscalGenerationHash, on_delete=models.PROTECT, related_name="artifact_candidates")
+    recorded_claim = models.ForeignKey(FiscalGenerationClaim, on_delete=models.PROTECT)
+    xml = models.BinaryField()
+    raw_sha256 = models.CharField(max_length=64)
+    canonical_sha256 = models.CharField(max_length=64)
+    engine_version = models.CharField(max_length=8)
+    engine_sha256 = models.CharField(max_length=64)
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def verification_state(self):
+        return "unverified"

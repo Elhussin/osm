@@ -1,5 +1,39 @@
 # سجل الاختبارات
 
+## T087 | passed
+Task: R10
+Step: R10-M05 exact unverified artifact candidates (ADR0036)
+Date: 2026-11-12
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python manage.py makemigrations sales --name fiscalartifactcandidate
+Generated0023 plus additive0024 guard; no legacy migration edits/deletions.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python scripts/run_isolated_tests.py --database test_optics_rebuild_artifact_candidates sales_tests.test_artifact_candidates.ArtifactCandidateTests
+13/13 PostgreSQL cases passed in233.034s:6 new candidate cases and7 inherited reservation regressions. Dedicated database created/destroyed, no shared-test/legacy/SQLite use. Covers exact bytes/raw checksum, append-only separate attempts, audit rollback, same-key replay without engine, changed-payload key rejection, recovery read and stale replay denial; parallel same-key staging; claim recovery and role revocation during hashing preventing insert; revoked superuser denied before engine, cross-tenant lookup; SQL raw/canonical/source/claim/engine/bounds guards, immutability, restricted runtime create/read/delete denial; additive migration preserving source hash/public absence. Actual Docker-engine source hashing and candidate staging preserves invalid synthetic excluded QR as unverified, rejects changed source UUID and forbidden/malformed XML/missing engine/invalid byte bounds/atomic invocation. No mock compliance claim.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python scripts/run_isolated_tests.py --database test_optics_rebuild_artifact_actual sales_tests.test_artifact_candidates.ArtifactCandidateTests.test_candidate_actual_engine_excluded_data_is_not_approval_and_tampering_rejected
+After expanding adversarial controls,1/1 passed in28.714s on a separate database and updated image. Actual source/candidate engine runs; synthetic invalid QR AND Signature excluded content saved only as unverified. Independently changed UUID, ICV, PIH and payable amount all rejected; asserted each mutation changed source bytes. Raw XML preserved exactly. Same test repeated, not counted twice. No real signature/certificate/provider data used.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k CanonicalHashBoundaryTests -k FiscalXmlTests -k SdkProtocolTests --failfast
+24/24 passed in0.068s, no DB setup. Total37 unique relevant local cases, no full-suite/CI claim. T077 shared-suite collision remains unresolved.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 lock --check
+All exited0, no issues or missing migrations, no dependency changes.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm -T web pdm run python manage.py canonical_invoice_hash --controls
+Build and8/8 actual controls passed. Manifest e96a9ba99d7aced73a9c7812e28df987a00c0f9547f6d4a8ec8c5c6860c409cf. No SDK rerun or closure of T069.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm -T admin pdm run migrate-all
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm -T admin pdm run configure-runtime
+Both passed; applied0023/0024 to rebuild dev schemas, runtime grants refreshed, volume retained. No business-data/credential changes or legacy DB access.
+Command: $env:OSM_REBUILD_WEB_PORT='8101'; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+Command: (Invoke-WebRequest -Uri http://127.0.0.1:8101/health/ready/).StatusCode
+All passed, readiness200/non-root/secret exclusion/invalidHost/runtime denial/existing tenant login checks. Port override restored; no authenticated workflow claim.
+Limits: internally supplied candidate bytes only, no HTTP/upload/download or caller-supplied report. Matching canonical hash does not verify excluded signature/QR/extensions, XSD, certificate trust or provider acceptance. SQL enforces immutable binding/digests/metadata, not C14N itself. Every candidate remains unverified; no final artifact approval, chain release/advancement, second unit document, signing or issuance. M05 in_progress, M06 pending, T069 blocked. No deletions/push/remotes/CI/legacy changes or production deployment.
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Final checks passed2026-11-12: dependency/completion evidence validation, discovery781 legacy files/10 specifications/6 boundaries, diff exit0 with line-ending warnings only.
+
+
 ## T086 | passed
 Task: R10
 Step: R10-M05 persisted canonical generation hash (ADR0035)

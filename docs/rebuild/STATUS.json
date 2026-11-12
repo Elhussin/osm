@@ -8,7 +8,7 @@
     "R10/R13 ZATCA: Z01-Z06 in docs/rebuild/zatca/REVIEW.md require official XML/data dictionary/API/SDK review, tax classification and provider-environment evidence before invoicing/integration activation; local fiscal profile does not prove compliance.",
     "R10-M03 technical previews verified by T057/T058. Approve the real tax matrix and complete XML/SDK verification before invoicing activation; rounding differences beyond one halala remain outside the supported preview scope. Existing catalog prices remain tax-exclusive.",
     "R10-M05 T069: real SDK3.0.8 controls executed; strict blocked and compatibility12/13 expectations met (overall failed). Negative rounding and canonical UTC-Z signing remain unverified. User confirms no newer local package. See zatca/SDK_COMPATIBILITY.md; no issuance/correction/submission enabled. Sandbox current contract, EGS and provider evidence remain R13 gates.",
-    "R10-M05 EGS: unit preparations T078, independent document preparations T079 and test-only exclusive work slots/versioned recovery claims T082 implemented. Actual ICV/PIH chain, next document after finalization, final artifacts and protected certificates/keys remain unimplemented; canonical hash controls passed T084 and first test input fixed in T085 and canonical result persisted in T086; no completed chain or next document; no production reservation or issuance authority. Artifact writes must use the current-claim fence inside their transaction.",
+    "R10-M05 EGS: unit preparations T078, independent document preparations T079 and test-only exclusive work slots/versioned recovery claims T082 implemented. Actual ICV/PIH chain, next document after finalization, final artifacts and protected certificates/keys remain unimplemented; canonical hash controls passed T084 and first test input fixed in T085 and canonical result persisted in T086; unverified artifact candidates staged in T087, no completed chain or next document; no production reservation or issuance authority. Artifact writes must use the current-claim fence inside their transaction.",
     "Verification: T077 collided with an independently running full suite on test_optics_rebuild_dev. T078 passed on dedicated test_optics_rebuild_egs_registry; shared-suite results affected by collision require clean rerun and are not claimed as current acceptance. Do not run concurrent tests on the same database."
   ],
   "tasks": [
@@ -346,7 +346,8 @@
             "T082",
             "T084",
             "T085",
-            "T086"
+            "T086",
+            "T087"
           ],
           "milestones": [
             {
@@ -480,6 +481,14 @@
               "evidence": [
                 "T086"
               ]
+            },
+            {
+              "id": "staged_artifact_candidates",
+              "status": "done",
+              "scope": "Immutable exact candidate bytes bound by canonical hash; unverified signature/schema/QR, no finalization or chain release.",
+              "evidence": [
+                "T087"
+              ]
             }
           ]
         },
@@ -543,10 +552,10 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "R10-M05: immutable first test input and live-claim-fenced canonical result stored (T085/T086). Next define and implement exact final artifact lifecycle, verify final bytes against stored source/canonical result, then atomic completion and serialized ICV/PIH advancement with stale-worker/crash/next-document tests. Hash record alone must not release the unit or authorize issuance. One-slot-per-unit still enforced; no signing, finalization, next document or production issuance. T069 remains blocked; M05 in_progress, M06 pending; T077 shared-suite rerun outstanding.",
+  "next_work": "R10-M05: immutable unverified artifact candidates now stored with canonical source binding (T087). Next implement trusted verification of signature/certificate/schema/QR against exact candidate bytes; resolve canonical signing/tool compatibility before authoritative final artifact lifecycle. Then atomic completion/serialized chain advancement and crash/next-document tests. Candidate/hash equality must not release the unit or authorize issuance. One-slot-per-test-unit still enforced; no finalization, next document or production issuance. T069 remains blocked; M05 in_progress, M06 pending; T077 shared-suite rerun outstanding.",
   "manual_testing": {
     "checked_on": "2026-11-12",
-    "docker_web": "Healthy updated Docker web8101; sales0021/0022 applied and runtime grants refreshed. Readiness200 and container smoke passed; PostgreSQL volume retained.",
+    "docker_web": "Healthy updated Docker web8101; sales0023/0024 applied and runtime grants refreshed. Readiness200/container smoke passed; PostgreSQL volume retained.",
     "database": "existing independent PostgreSQL volume retained",
     "tenant_login": "Ready tenant login page returned200 in container smoke. No authenticated user workflow or credentials claimed.",
     "runbook": "docs/rebuild/RUNBOOK.md"

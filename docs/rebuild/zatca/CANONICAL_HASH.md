@@ -1,5 +1,7 @@
 # Canonical invoice hash — ADR0033
 
+2026-11-12 — ADR0036/T087 stages exact candidate XML bytes only after matching the stored canonical result. Invalid excluded QR/Signature content deliberately remains unverified: matching invoice_hash is not cryptographic/schema approval. Actual engine rejects changed UUID, ICV, PIH and payable amount. Candidate staging does not finalize or advance the chain.
+
 2026-11-12 update — ADR0035/T086 persists the internally computed result for the exact stored unsigned test input, with engine metadata and a current-claim SQL fence. Engine runs outside atomic; permissions/source/claim are checked again before insert. SQL enforces source binding, encoding consistency and metadata bounds, not canonicalization itself. Actual Docker-engine storage integration tested; no signed/final artifact or chain advancement.
 
 2026-11-12, T084. ZS03 security standard §2.3.3 pp20–21 and §3 p25 specify the transform/exclusions and C14N1.1 URI. See SOURCES.json for primary references.
