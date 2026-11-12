@@ -1,5 +1,38 @@
 # سجل الاختبارات
 
+## T072 | passed
+Task: R10
+Step: R10-M05 (persisted diagnostic validation attempts)
+Date: 2026-11-12
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k StoredValidationTests -k FiscalXmlTests -k SdkProtocolTests --failfast
+
+18/18 passed in2195.650s (actual runner wall time, not a performance benchmark):4 new PostgreSQL/Django cases and14 pure XML/parser regressions. Isolated test_optics_rebuild_dev; no SQLite. Covers saved passed/failed/blocked history; identical-key replay without another SDK invocation; changed-input rejection; concurrent same-key SDK execution outside locks with one stored attempt; tenant/branch denial before adapter and replay; revocation during SDK denied before insert; audit rollback; no invoice/journal/reserved-stock effects; refusal to start inside a transaction; PostgreSQL report-to-invoice binding, exact allowed report keys, bounded hash/size, closed production flags, immutable update/delete; complete service execution under independently restricted runtime role and denied update; additive migrations preserving existing invoice and absence of the new table in public. The temporary test role includes only the deployment-equivalent public directory read grants and tenant grants. T071 retains three fixture failures; no failure counted as a pass.
+
+Adapter responses in these cases are synthetic; they verify service persistence and permissions, not real SDK acceptance or provider compliance. T069 remains blocked. No new HTTP/UI or browser workflow; no browser run claimed. No imported report/XML, EGS sequence allocation, signature certificate, or production approval introduced. Runtime cannot change/delete attempts; database shape guards are not cryptographic proof that SDK executed. Stored passed never opens invoice issuance/correction/submission.
+
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrate-all
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run configure-runtime
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run verify-runtime
+All exited0. sales0011/0012 applied to isolated rebuild dev configuration; runtime configured and verified. No lock/dependency change, legacy edits/deletions, raw SDK/Waseel content, remote change, push or deployment. Only persisted_validation_attempts complete under ADR0026. M05 in_progress, official_validation blocked, M06 pending; next work/blockers remain in STATUS.json.
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Passed2026-11-12 after state updates; discovery781 tracked legacy files,10 source-linked specifications,6 boundaries. A trailing documentation blank line found during preparation was corrected before final whitespace pass. No inventory refresh; no deleted files. Static checks supplement the executed PostgreSQL tests.
+
+## T071 | failed
+Task: R10
+Step: R10-M05 (persisted diagnostic attempts)
+Date: 2026-11-12
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k StoredValidationTests --failfast
+Stopped after1 test in41.238s with1 setup error: the new fixture adapter omitted the login helper required by shared workspace setup. No application acceptance obtained. Added the existing login/get/post fixture helpers and an independent tearDown using this class's super(), without weakening application constraints or assertions. The failed run is retained; rerun evidence follows separately.
+
+Retry of the same command stopped after1 test in54.683s with1 fixture failure: login returned404 because the new test class did not apply the shared synthetic-host settings. Added the same bounded host/SSL/password-hasher overrides used by the source fixture classes. No application assertion or access policy changed; neither failed run is passing evidence.
+
+Third run stopped after2 tests in64.506s with1 runtime-role fixture error. Concurrency/replay and scope test passed; the restricted-role fixture omitted the public directory read grant already provided by deployment and other runtime tests. Added only public schema usage and SELECT on directory_company to that temporary test role, matching the existing contract; no ERP superuser bypass or extra application write grant. Failed run retained.
+
 ## T070 | passed
 Task: R10
 Step: R10-M05 (read-only document validation report)

@@ -334,7 +334,8 @@
             "T064",
             "T066",
             "T068",
-            "T070"
+            "T070",
+            "T072"
           ],
           "milestones": [
             {
@@ -387,6 +388,14 @@
               "scope": "Read-only authorized report bound to exact canonical XML bytes; no stored approval or issuance authority.",
               "evidence": [
                 "T070"
+              ]
+            },
+            {
+              "id": "persisted_validation_attempts",
+              "status": "done",
+              "scope": "Service-owned immutable diagnostic attempts only; no production approval or EGS sequence allocation.",
+              "evidence": [
+                "T072"
               ]
             }
           ]
@@ -451,5 +460,5 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "R10-M05: define trusted persisted per-document validation and EGS context lifecycle before issuance binding; read-only exact-byte diagnostic reports passed T070. Obtain compatible SDK verification for canonical UTC-Z and negative rounding (T069 blocked). No issuance/correction/submission enabled; M05 in_progress, M06 pending. Current Sandbox API, tax matrix, certificates/onboarding and provider evidence remain R13 gates."
+  "next_work": "R10-M05: add authorized read-only diagnostic attempt history for invoice review and define documented EGS context lifecycle before production validation binding. Service-owned immutable diagnostics passed T072; these are not issuance approvals. Compatible SDK canonical UTC-Z/negative-rounding verification remains blocked (T069). M05 in_progress, M06 pending; current Sandbox API, tax matrix, certificates/onboarding and provider evidence remain R13 gates. No issuance/correction/submission enabled."
 }
