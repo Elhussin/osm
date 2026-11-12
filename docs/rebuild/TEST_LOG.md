@@ -1,5 +1,35 @@
 # سجل الاختبارات
 
+## T074 | passed
+Task: R10
+Step: R10-M05 (diagnostic history UI)
+Date: 2026-11-12
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k test_validation_history_http --failfast
+2/2 new PostgreSQL/HTTP cases passed in26.342s on isolated test_optics_rebuild_dev. Covers empty state;11 stored attempts with newest-first pages of10/1; invalid/overflow page values; three local statuses; SDK-version sanitization; omission of raw tool messages, reason, operation key and payload digest; no writes/audits/journals or adapter execution on GET; POST405; revoked branch, unknown invoice and other tenant denied. No SQLite, no template-generated approval or new role grant.
+
+Command: $env:PLAYWRIGHT_BROWSERS_PATH=Join-Path (Resolve-Path rebuild/.tools).Path 'browsers'
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test-browser -k InvoiceRecordBrowserTests --failfast
+2/2 augmented Chromium workflows passed in23.828s after T073 fixture correction. Desktop and390px phone without JavaScript display all three diagnostic statuses, explicit no-approval/no-submission notice, native details disclosure, wrapped hash, hidden reason and no action/form. Existing invoice amounts, clinical privacy and journal-link regression checks remain. Final screenshot-only scroll-to-top refinement rerun passed2/2 in18.461s; not counted twice. Visually inspected invoice-record-desktop.png and final invoice-record-phone.png. Full-page mobile capture initially included an offscreen fixed skip link after scrolling to details; capture now starts at scroll0 and does not mask totals. No global skip-link behavior or application logic changed for the capture.
+
+Unique relevant cases4 (2 new PostgreSQL/HTTP and2 augmented browser). Adapter fixtures are synthetic; no new real SDK, signature, sandbox or compliance evidence. No HTTP endpoint to run SDK/import XML/report, issue or submit invoices. No new migration, dependency, role-template, legacy or cleanup change; no push/CI/deployment. Only validation_history_ui completes; M05 in_progress and official_validation blocked by T069. Next work and blockers retained in STATUS.json.
+
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Both exited0 (no issues; no changes detected).
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Final governance passed2026-11-12; discovery781 tracked legacy files,10 source-linked specifications,6 boundaries. No inventory refresh or deletion. A trailing blank line in documentation was removed before final whitespace verification. Static checks supplement the executed HTTP/browser tests.
+
+## T073 | failed
+Task: R10
+Step: R10-M05 (diagnostic history screen)
+Date: 2026-11-12
+Command: $env:PLAYWRIGHT_BROWSERS_PATH=Join-Path (Resolve-Path rebuild/.tools).Path 'browsers'
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test-browser -k InvoiceRecordBrowserTests --failfast
+Stopped after1 test in10.770s with1 fixture error before browser interaction: the existing financial-read fixture used a synthetic CRN with punctuation that is correctly rejected by the XML candidate builder. The newly added attempt setup reaches that builder. Supply a valid synthetic CRN through the source profile fixture before the quote/invoice snapshot is created; do not edit stored invoices or weaken CRN validation. Application/HTTP tests had passed2/2 separately; this failed browser run is not acceptance evidence.
+
 ## T072 | passed
 Task: R10
 Step: R10-M05 (persisted diagnostic validation attempts)

@@ -335,7 +335,8 @@
             "T066",
             "T068",
             "T070",
-            "T072"
+            "T072",
+            "T074"
           ],
           "milestones": [
             {
@@ -396,6 +397,14 @@
               "scope": "Service-owned immutable diagnostic attempts only; no production approval or EGS sequence allocation.",
               "evidence": [
                 "T072"
+              ]
+            },
+            {
+              "id": "validation_history_ui",
+              "status": "done",
+              "scope": "Authorized paginated diagnostic history only, not approval or SDK execution over HTTP.",
+              "evidence": [
+                "T074"
               ]
             }
           ]
@@ -460,5 +469,5 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "R10-M05: add authorized read-only diagnostic attempt history for invoice review and define documented EGS context lifecycle before production validation binding. Service-owned immutable diagnostics passed T072; these are not issuance approvals. Compatible SDK canonical UTC-Z/negative-rounding verification remains blocked (T069). M05 in_progress, M06 pending; current Sandbox API, tax matrix, certificates/onboarding and provider evidence remain R13 gates. No issuance/correction/submission enabled."
+  "next_work": "R10-M05: review official EGS/security requirements and define documented context lifecycle before production validation binding. Diagnostic history UI passed T074; immutable attempt storage passed T072, neither is issuance approval. Compatible SDK canonical UTC-Z/negative-rounding verification remains blocked (T069). M05 in_progress and M06 pending. Current Sandbox API, real tax matrix, certificates/onboarding and provider evidence remain R13 gates. No issuance/correction/submission enabled."
 }

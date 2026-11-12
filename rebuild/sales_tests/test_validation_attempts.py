@@ -50,6 +50,71 @@ class StoredValidationTests(TransactionTestCase):
         return SDKResult(0, "FAILED" if failed else "PASSED", dict.fromkeys(("XSD", "EN", "KSA", "PIH"), "PASSED"),
             ("BR-KSA-F-04",) if failed else (), True), dict(version="synthetic", sha256={"cli": "a"*64})
 
+    def test_validation_history_http_pagination_redaction_empty_and_no_side_effects(self):
+        from access.models import AuditEvent
+        with tenant_context(self.a):
+            invoice = self.issue(self.prepare())
+        self.login("cashier")
+        path = f"/sales/invoices/{invoice.pk}/"
+        with patch("sales.document_validation.validate_xml") as sdk:
+            self.assertContains(self.get(path), "لا توجد محاولات فحص محلية")
+            sdk.assert_not_called()
+        ids = []
+        with tenant_context(self.a):
+            for index in range(11):
+                with patch("sales.document_validation.validate_xml", side_effect=lambda *a, **k: self.adapter(failed=True)):
+                    attempt = record_invoice_validation(self.cashier.pk, **self.inputs(invoice, reason="HIDDEN_REASON_"+str(index)))
+                    ids.insert(0, attempt.pk)
+            before = (InvoiceValidationAttempt.objects.count(), AuditEvent.objects.count(), JournalEntry.objects.count())
+        with patch("sales.document_validation.validate_xml") as sdk:
+            first = self.get(path)
+            self.assertEqual([row["id"] for row in first.context["validation_rows"]], ids[:10])
+            second = self.get(path, {"history_page": 2})
+            self.assertEqual([row["id"] for row in second.context["validation_rows"]], ids[10:])
+            self.assertEqual(self.get(path, {"history_page": "invalid"}).context["validation_history"].number, 1)
+            self.assertEqual(self.get(path, {"history_page": "999"}).context["validation_history"].number, 2)
+            self.assertContains(first, "BR-KSA-F-04")
+            self.assertContains(first, "لم يجتز الفحص المحلي")
+            self.assertNotContains(first, "HIDDEN_REASON_")
+            self.assertNotContains(first, str(attempt.operation_key))
+            self.assertNotContains(first, attempt.payload_digest)
+            self.assertEqual(self.post(path).status_code, 405)
+            sdk.assert_not_called()
+        with tenant_context(self.a):
+            self.assertEqual(before, (InvoiceValidationAttempt.objects.count(), AuditEvent.objects.count(), JournalEntry.objects.count()))
+
+    def test_validation_history_http_scope_statuses_and_unsafe_metadata(self):
+        with tenant_context(self.a):
+            invoice = self.issue(self.prepare())
+            for status in ("passed", "failed", "blocked"):
+                values = self.inputs(invoice)
+                if status == "blocked":
+                    side_effect = SDKUnavailable("DO_NOT_RENDER_RAW_PATH")
+                else:
+                    def side_effect(*a, failed=status == "failed", **k):
+                        result, info = self.adapter(failed=failed)
+                        info["version"] = "<script>UNSAFE_METADATA</script>"
+                        return result, info
+                with patch("sales.document_validation.validate_xml", side_effect=side_effect):
+                    record_invoice_validation(self.cashier.pk, **values)
+        self.login("cashier")
+        path = f"/sales/invoices/{invoice.pk}/"
+        response = self.get(path)
+        for label in ("اجتاز الفحص المحلي", "لم يجتز الفحص المحلي", "تعذّر تشغيل الفحص", "ليست اعتمادًا ضريبيًا"):
+            self.assertContains(response, label)
+        for raw in ("UNSAFE_METADATA", "DO_NOT_RENDER_RAW_PATH", "sdk_hashes", "can_issue_invoice"):
+            self.assertNotContains(response, raw)
+        with tenant_context(self.a):
+            revoke_branch_access(self.owner.pk, user_id=self.cashier.pk, branch_id=self.branch.pk)
+        self.assertIn(self.get(path).status_code, (403, 404))
+        self.login()
+        self.assertEqual(self.get(f"/sales/invoices/{uuid.uuid4()}/").status_code, 404)
+        from django.test import Client
+        from workspace_tests.test_workspace import PASSWORD
+        other_client = Client()
+        self.assertEqual(other_client.post("/auth/login/", {"username": "owner", "password": PASSWORD}, HTTP_HOST="b.r05.test").status_code, 302)
+        self.assertEqual(other_client.get(path, HTTP_HOST="b.r05.test").status_code, 404)
+
     def test_stored_validation_replay_history_and_no_financial_effect(self):
         with tenant_context(self.a):
             invoice = self.issue(self.prepare())
