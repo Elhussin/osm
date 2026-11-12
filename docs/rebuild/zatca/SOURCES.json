@@ -2,7 +2,7 @@
   "checked_on": "2026-11-12",
   "source_page": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/Pages/E-Invoice-specifications.aspx",
   "page_update_displayed": "2026-01-12",
-  "scope": "Selected XML1.2 type, buyer, amount, unit and temporal rules reviewed for M05. Deterministic candidates and explicit document definitions implemented. Real local SDK3.0.8 controls include successful standard cases and a signed noncanonical legacy-time QA specimen; canonical simplified UTC signing and negative rounding remain unverified/rejected. No provider or compliance evidence. Selected official EGS/security lifecycle reviewed2026-11-12; pure identity/generation planning contract only, no registry, counter allocation, canonical hashing or credential implementation.",
+  "scope": "Selected XML1.2 type, buyer, amount, unit and temporal rules reviewed for M05. Deterministic candidates and explicit document definitions implemented. Real local SDK3.0.8 controls include successful standard cases and a signed noncanonical legacy-time QA specimen; canonical simplified UTC signing and negative rounding remain unverified/rejected. No provider or compliance evidence. Selected official EGS/security lifecycle reviewed2026-11-12; identity registry and test-only generation claims implemented under ADR0030–0032; canonical hashing independently verified in T084/ADR0033. No actual counter allocation or credential/signing implementation.",
   "files": [
     {
       "id": "ZS06",
@@ -81,5 +81,16 @@
     "url": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/Pages/Security-Requirements.aspx",
     "page_update_displayed": "2026-08-10",
     "review": "Still links 19 May2023 Security Features v1.2; selected sections only, not current API or certificate verification."
+  },
+  "canonical_hash_review": {
+    "date": "2026-11-12",
+    "decision": "ADR0033",
+    "evidence": "T084 / HASH_CONTROLS.json",
+    "scope": "ZS03 sections2.3.3 and3: exclusions and C14N1.1 URI. Hash only, not signing/provider compliance.",
+    "primary_references": [
+      "https://www.w3.org/TR/xml-c14n11/",
+      "https://gnome.pages.gitlab.gnome.org/libxml2/xmllint.html",
+      "https://github.com/tiran/defusedxml/blob/main/defusedxml/minidom.py"
+    ]
   }
 }

@@ -8,7 +8,7 @@
     "R10/R13 ZATCA: Z01-Z06 in docs/rebuild/zatca/REVIEW.md require official XML/data dictionary/API/SDK review, tax classification and provider-environment evidence before invoicing/integration activation; local fiscal profile does not prove compliance.",
     "R10-M03 technical previews verified by T057/T058. Approve the real tax matrix and complete XML/SDK verification before invoicing activation; rounding differences beyond one halala remain outside the supported preview scope. Existing catalog prices remain tax-exclusive.",
     "R10-M05 T069: real SDK3.0.8 controls executed; strict blocked and compatibility12/13 expectations met (overall failed). Negative rounding and canonical UTC-Z signing remain unverified. User confirms no newer local package. See zatca/SDK_COMPATIBILITY.md; no issuance/correction/submission enabled. Sandbox current contract, EGS and provider evidence remain R13 gates.",
-    "R10-M05 EGS: unit preparations T078, independent document preparations T079 and test-only exclusive work slots/versioned recovery claims T082 implemented. Actual ICV/PIH chain, next document after finalization, final artifacts, C14N1.1 hash verification and protected certificates/keys remain unimplemented; no production reservation or issuance authority. Artifact writes must use the current-claim fence inside their transaction.",
+    "R10-M05 EGS: unit preparations T078, independent document preparations T079 and test-only exclusive work slots/versioned recovery claims T082 implemented. Actual ICV/PIH chain, next document after finalization, final artifacts and protected certificates/keys remain unimplemented; canonical hash controls passed T084; no production reservation or issuance authority. Artifact writes must use the current-claim fence inside their transaction.",
     "Verification: T077 collided with an independently running full suite on test_optics_rebuild_dev. T078 passed on dedicated test_optics_rebuild_egs_registry; shared-suite results affected by collision require clean rerun and are not claimed as current acceptance. Do not run concurrent tests on the same database."
   ],
   "tasks": [
@@ -453,6 +453,14 @@
               "evidence": [
                 "T082"
               ]
+            },
+            {
+              "id": "canonical_invoice_hash",
+              "status": "done",
+              "scope": "Bounded C14N1.1 exclusion/hash engine and real independent SDK controls, no signing/chain/finalization.",
+              "evidence": [
+                "T084"
+              ]
             }
           ]
         },
@@ -516,10 +524,10 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "R10-M05: implement and independently verify invoice canonical hashing (C14N1.1 and mandated exclusions) before actual ICV/PIH consumption. Then add exact artifact persistence/finalization with a live-claim DB fence in the same transaction, serialized per-unit chain advancement and crash recovery; replace current one-reservation-per-test-unit restriction only with completed-artifact evidence. Test-only work slots/recovery claims passed isolated T082; no finalization/release, next unit document, production reservation or real counter is enabled. T069 remains blocked; M05 in_progress and M06 pending. Shared-suite collision T077 still needs a clean independent rerun.",
+  "next_work": "R10-M05: canonical hash accepted in T084 (8 exact engine controls and 8 SDK comparisons, 24 pure regressions). Next implement exact artifact persistence/finalization with current-claim fence in the same transaction, serialized ICV/PIH advancement and crash recovery. No real counter allocation/finalization/signing/production issuance yet. T069 remains blocked; M05 in_progress, M06 pending; shared-suite collision T077 still needs an independent rerun.",
   "manual_testing": {
     "checked_on": "2026-11-12",
-    "docker_web": "Updated healthy Docker web on loopback8101 (OSM_REBUILD_WEB_PORT=8101) because8100 occupied; sales0017/0018 applied. Other host server not stopped.",
+    "docker_web": "Healthy rebuilt Docker web on loopback8101 with real libxml2 C14N1.1 engine; existing PostgreSQL volume retained.",
     "database": "existing independent PostgreSQL volume retained",
     "tenant_login": "Ready tenant login page returned200 in container smoke. No authenticated user workflow or credentials claimed.",
     "runbook": "docs/rebuild/RUNBOOK.md"

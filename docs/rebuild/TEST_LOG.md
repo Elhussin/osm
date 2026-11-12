@@ -1,5 +1,40 @@
 # سجل الاختبارات
 
+## T084 | passed
+Task: R10
+Step: R10-M05 canonical invoice hash (ADR0033)
+Date: 2026-11-12
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 add 'defusedxml>=0.7.1,<1'
+Generated PDM lock, installed defusedxml0.7.1. Docker adds libxml2-utils2.9.14+dfsg-1.3~deb12u6.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k CanonicalHashBoundaryTests -k FiscalXmlTests -k SdkProtocolTests --failfast
+24/24 passed in0.085s (10 new boundary tests,14 XML/SDK regressions). No DB setup; no tenancy/SQL proof claimed. Covers malformed/forbidden/oversized/deep XML, namespace exclusions, whitespace/comment/PI/CDATA preservation, missing engine/timeout/output/atomic rejection, Base64 encoding, immutable sanitized report, SDK protocol and original-byte/config boundary. Process mocks do not count as actual engine/SDK evidence.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Passed, PDM lock checked during build, non-root image includes real engine.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm -T web pdm run python manage.py canonical_invoice_hash --controls
+8/8 actual expected-canonical controls passed. Final source rechecked after recreating web.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python .tools/hash_compare.py
+Ignored local controller built eight original synthetic invoice fixtures, called sdk_invoice_hash with real local SDK3.0.8/Java11 and sent identical bytes through docker compose exec -T web ... canonical_invoice_hash --stdin. 8/8 matched; also reran8/8 actual canonical controls. Sanitized persistent evidence: zatca/HASH_CONTROLS.json, SDK bundle hashes, engine version/executable hash and source hashes. No raw XML, sample credentials, keys/certs or SDK logs committed. Hash-only: not schema/signature/sandbox/compliance acceptance. T069 remains unresolved, M05 in_progress.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 lock --check
+All exited0, no issues or migration changes.
+Command: $env:OSM_REBUILD_WEB_PORT='8101'; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+Build/start/runtime and smoke passed; existing database volume retained, no migrations or tenant business writes. No push/CI/full suite/legacy changes or deletions.
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Final checks passed2026-11-12: completion/dependency/evidence checks and discovery781 files/10 specifications/6 boundaries; diff check exit0, line-ending warnings only.
+
+## T083 | failed
+Task: R10
+Step: R10-M05 canonical hash boundary
+Date: 2026-11-12
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k CanonicalHashBoundaryTests -k FiscalXmlTests -k SdkProtocolTests --failfast
+Stopped after3 tests: malformed XML raised ElementTree.ParseError not covered by the sanitized parser boundary. Added explicit ParseError handling; successful rerun is T084. This failure is not passing evidence.
+
+
 ## T082 | passed
 Task: R10
 Step: R10-M05 (test generation reservations and recovery fencing)
