@@ -1,5 +1,43 @@
 # سجل الاختبارات
 
+## T093 | passed
+Task: R10
+Step: R10-M05 explicit policy and data-object-format binding (ADR0041)
+Date: 2026-11-12
+Command: Invoke-WebRequest -Uri 'https://www.w3.org/TR/2008/REC-xmldsig-core-20080610/xmldsig-core-schema.xsd' -OutFile rebuild/.tools/zatca-reference/xmldsig-2008.xsd
+Exact imported public W3C schema cached unchanged,10293bytes, SHA25635cf8197da812c85e40d57891b35c94187569ed474a2dac813ce5090dafcd35c. Existing ETSI201601 cache pinned by SHA2565d491d4031fc98cdc2b515810c70578e9c52dfdc132f1ffa4a267a51084fcb68; original trusted schema files remain ignored, not bundled/committed.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k SignaturePolicyTests --failfast
+5/5 passed in185.312s after T092 failed attempt. Same unchanged30s Docker timeout, no skip/retry success masking or SDK/XML alteration workaround. URI guards also hardened for empty userinfo, control bytes and malformed port; unrelated to the earlier timeout. New cases cover both curves with actual references/signatures, explicit policy URI/raw SHA256 pinned to public ZS03 bytes, invoice Reference Id and text/xml binding, frozen proof/permanent false approval/trust/finalization gates; re-signed/substituted policy URI/hash and valid references cannot override expected context; different/external ObjectReference/MimeType/duplicates, implied/unknown/transformed policy, missing data/invalid Id/structure rejected. Dictionary/report context, non-HTTPS/userinfo/query/fragment/controls/wrong digest lengths rejected without URI resolution.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k valid_policy_both_curves_independent_xmlsec --failfast
+1/1 positive integration case repeated in45.182s after adding explicit false policy_approval_verified and both schema hash assertions. Same source data passes xmlsec1 SignedInfo+2/2 references and official ETSI SignedProperties XSD for BOTH curves. Independent xmllint uses original ETSI201601 and imported W3C2008 schemas through a temporary known XML catalog and --nonet; no network lookup during validation. Invalid empty transforms/unknown properties rejected by the XSD in full5-case run. This validates a fragment in QA, not a runtime full invoice/UBL schema or PKIX policy approval. Only fresh synthetic keys/certificates and public source docs; no user/provider keys/credentials or raw process logs. Repeat not counted twice.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k StampCryptoTests -k CanonicalHashBoundaryTests -k FiscalXmlTests -k SdkProtocolTests --failfast
+32/32 prior pure regressions passed in0.511s. Total37 unique passing local cases (5+32), not full suite or CI; no DB setup/isolation/permissions claims from pure helpers. Existing reference/SignedInfo helpers are invoked by new actual integration cases; no production signing or local SDK rerun claimed. T077 remains outstanding, and clean CI requires explicit local-tool/cache setup, not verified here.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 lock --check
+All exited0; no issues/migration/lock changes. Tool execution delayed while retrieving this command, later completion explicitly observed; not inferred as passing during stall.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Final image built successfully, manifestab4719ff9cf772c926aa34ba9e3ca7dbc0c194b38baf42be3a9ab5aaa7c67f78. No dependency/PDM lock or database schema changes. Raw SDK/.tools/policy/XSD caches/key files excluded from image.
+Command: $env:OSM_REBUILD_WEB_PORT='8101'; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python manage.py canonical_invoice_hash --controls
+Command: (Invoke-WebRequest -Uri http://127.0.0.1:8101/health/ready/).StatusCode
+All passed: runtime denial/non-root/secrets exclusion/live/ready/invalidHost/two-curve crypto/existing tenant login checks,8/8 canonical invoice controls, readiness200. No migration/admin/business writes; PostgreSQL volume retained, port override restored, no authenticated workflow claimed.
+Limits: matching expected policy context is not approval of that policy URI/hash by ZATCA. No network fetch or policy transforms, default/implied policy or imported report. No full invoice/UBL/XAdES schema, QR/PKIX/revocation/EGS identity or key-vault/live-claim signing workflow, finalization/chain release/next document/production issuance. PolicyProof's composed ReferenceProof retains its own scope; approval/full-XAdES/invoice-schema/trust/finalization gates remain false. M05 in_progress/M06 pending; T069/T091 compatibility gates remain. No cleanup deletions/push/remotes/legacy files/DB changes or production deployment.
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Final checks passed2026-11-12: dependency/completion evidence;781 legacy files/10 specifications/6 boundaries, diff exit0 with line-ending warnings only.
+
+## T092 | failed
+Task: R10
+Step: R10-M05 policy/data-format controls initial run
+Date: 2026-11-12
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k SignaturePolicyTests --failfast
+Stopped after3 tests in314.760s,1 error: subprocess.TimeoutExpired while docker compose exec ... canonical_signed_info was recomputing a synthetic signature fixture. Python reported negative remaining timeout (-210.703s) coincident with approximately245s tool-output stall. No cause asserted beyond observed execution timeout; application correctness/performance not inferred. First two cases passed but the run is failed, not acceptance evidence. Subsequent Docker xmlsec version and readiness200 observed before retry. No timeout increase, skip or XML transformation bypass. Successful actual rerun is T093.
+
+
 ## T091 | passed
 Task: R10
 Step: R10-M05 restricted reference digest and SignedProperties leaf/time binding (ADR0040)

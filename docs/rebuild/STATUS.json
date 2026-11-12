@@ -352,7 +352,8 @@
             "T088",
             "T089",
             "T090",
-            "T091"
+            "T091",
+            "T093"
           ],
           "milestones": [
             {
@@ -526,6 +527,14 @@
               "evidence": [
                 "T091"
               ]
+            },
+            {
+              "id": "signature_policy_data_format",
+              "status": "done",
+              "scope": "Explicit policy identifier/digest and data-object binding; independent SignedProperties XSD controls only, not full invoice schema/trust.",
+              "evidence": [
+                "T093"
+              ]
             }
           ]
         },
@@ -589,10 +598,10 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "R10-M05: restricted reference digest and leaf certificate/time binding passed T091, with xmlsec1 independent SignedInfo+2/2 reference controls (both curves). Next implement signature policy/DataObjectFormat and complete envelope/schema validation, then QR/source binding and full signing workflow using protected material/live claims. Resolve/document ZS03 leading-// XPath example versus W3C relative profile with official/provider-tool evidence before claiming ZATCA compatibility; do not silently reinterpret declared transforms. T069 SDK/signing/negative-rounding gaps and R13 trust/sandbox remain. No full XAdES/QR/trust/finalization/chain advancement/next unit document or production issuance. M05 in_progress, M06 pending; T077 independent full-suite rerun outstanding.",
+  "next_work": "R10-M05: explicit policy identifier/hash and invoice DataObjectFormat binding passed T093, with independent SignedProperties XSD controls only (not full invoice XSD). Next implement supported UBL signature envelope and full invoice/schema validation, then QR/source binding and protected signing-material/live-claim workflow. Expected policy URI/hash binding is not provider policy approval; approval/full-XAdES/invoice-schema/QR/trust/finalization flags stay false. Resolve T091 XPath profile compatibility and T069 SDK/signing/negative-rounding gaps with official/provider evidence; R13 trust/sandbox separate. No chain advancement/next document/production issuance; M05 in_progress, M06 pending; T077 full-suite rerun outstanding.",
   "manual_testing": {
     "checked_on": "2026-11-12",
-    "docker_web": "Healthy updated Docker web8101 with xmlsec1 independent QA verifier. Runtime/crypto/container smoke and invoice-hash8/8 controls passed; readiness200. No schema/business writes or key/certificate configuration, volume retained.",
+    "docker_web": "Healthy updated Docker web8101 includes policy-binding helper. Runtime/container/crypto smoke and invoice-hash8/8 controls passed; readiness200. No schema/business writes or key/certificate configuration. Public XSD caches used by QA remain on host, not bundled in runtime.",
     "database": "existing independent PostgreSQL volume retained",
     "tenant_login": "Ready tenant login page returned200 in container smoke. No authenticated user workflow or credentials claimed.",
     "runbook": "docs/rebuild/RUNBOOK.md"

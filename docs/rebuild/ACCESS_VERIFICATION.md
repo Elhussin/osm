@@ -1,5 +1,7 @@
 # R02 — التهديدات وخطة إثبات العزل
 
+ADR0041: test_signature_policy يتحقق من رفض استبدال URI/hash/MimeType أو ObjectReference حتى مع إعادة حساب المراجع والتوقيع، ومن رفض السياسة implied والتحويلات/البنية غير المدعومة. عينات حقيقية لكلا المنحنيين تقارن بـxmlsec1 ومخطط ETSI للخصائص فقط، وapproval/full-XAdES/invoice-schema/QR/trust/finalization تبقى false. لا إثبات tenancy/DB أو full invoice schema من هذه الاختبارات.
+
 ADR0040: test_reference_verification يختبر الربط الرياضي الحقيقي وتغيير/إعادة توقيع مراجع ووقت وشهادة وتحويلات، ومقارنة xmlsec1 مستقلة2/2 مع SignedInfo. اختبار تغطية فارغة يثبت أن رياضيات سليمة لا تعني تغطية بيانات الأعمال؛ واختبار QR مستبعد يظل qr_verified=false. لا إثبات عزل PostgreSQL أو سياسة/QR/schema/trust كاملة من هذه الحالات.
 
 ADR0039: sales_tests.test_signed_info يثبت C14N1.1 وnamespace context وتوقيع SignedInfo الحقيقي وOpenSSL والرفض عند Type/ترميز/IDs/سياق/خوارزمية غير مدعومة. حالة متعمدة تغير بيانات الفاتورة خارج SignedInfo وتبقي الإثبات الجزئي ناجحًا مع reference_digests_verified/can_finalize=false؛ ليست اختبارات صلاحيات/عزل PostgreSQL أو صحة مرجع/شهادة أو اعتماد invoice.

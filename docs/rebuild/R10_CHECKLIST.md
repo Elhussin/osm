@@ -113,3 +113,6 @@ T069: الحزمة المحلية3.0.8 ترفض التقريب السالب، و
 
 
 قبول ADR0040/T091: بصمتا Invoice وSignedProperties الصحيحتان وSignedInfo الحقيقي وربط leaf certificate/time مع منحنى صريح، ورفض تحويلات/namespace/hash غير مدعومة حتى بعد إعادة التوقيع. مقارنة xmlsec1 مستقلة2/2 لكلا المنحنيين، ورفض تعديل المصدر والتغطية الفارغة في التطبيق. لا تغطية policy/DataObjectFormat/QR/schema/trust أو مخزن مفاتيح/عامل أو finalization؛ لا يغلق غموض XPath // أو T069 أو M05.
+
+
+قبول ADR0041/T093: سياسة صريحة تطابق HTTPS identifier وبصمة32bytes متوقعة من السياق، ووصف text/xml يشير إلى Id مرجع الفاتورة، دون URI fetch أو transforms. رفض استبدالات حتى مع توقيع ومراجع صحيحين، ومقارنة رياضية ومخطط ETSI201601 مستقل لـSignedProperties بكاش مثبت وcatalog/--nonet. لا إثبات قبول policy URI/hash لدى الهيئة أو full UBL/invoice schema/XAdES/QR/PKIX أو إكمال للسلسلة.

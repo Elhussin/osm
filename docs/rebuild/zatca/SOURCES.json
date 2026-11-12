@@ -130,5 +130,27 @@
       "https://uri.etsi.org/01903/v1.3.2/"
     ],
     "independent_tool": "xmlsec1 1.2.37-2 (OpenSSL); local --help-verify primary CLI documentation"
+  },
+  "signature_policy_review": {
+    "date": "2026-11-12",
+    "decision": "ADR0041",
+    "evidence": "T093",
+    "scope": "ZS03 p22 explicit policy/DataObjectFormat and ETSI201601 schema types. Expected policy identifier/hash binding only, not provider approval. Independent SignedProperties fragment schema controls, not full invoice/UBL XSD.",
+    "policy_example": {
+      "identifier": "https://zatca.gov.sa/ar/E-Invoicing/SystemsDevelopers/Documents/20230519_ZATCA_Electronic_Invoice_Security_Features_Implementation_Standards_vF.pdf",
+      "sha256": "9049935ee34f9d491c592151506984944d036b5f946f77b443321bf580e704d4",
+      "policy_approval_verified": false
+    },
+    "xmlsig_schema": {
+      "url": "https://www.w3.org/TR/2008/REC-xmldsig-core-20080610/xmldsig-core-schema.xsd",
+      "bytes": 10293,
+      "sha256": "35cf8197da812c85e40d57891b35c94187569ed474a2dac813ce5090dafcd35c",
+      "resolution": "ETSI import resolved by explicit local XML catalog under --nonet; original schema bytes unchanged"
+    },
+    "primary_references": [
+      "https://uri.etsi.org/01903/v1.3.2/",
+      "https://uri.etsi.org/01903/v1.3.2/XAdES01903v132-201601.xsd",
+      "https://www.w3.org/TR/xmldsig-core1/"
+    ]
   }
 }
