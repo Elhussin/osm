@@ -1,5 +1,37 @@
 # سجل الاختبارات
 
+## T085 | passed
+Task: R10
+Step: R10-M05 immutable first test-generation input (ADR0034)
+Date: 2026-11-12
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python manage.py makemigrations sales --name fiscalgenerationinput
+Generated0019, followed by additive0020 guard. Initial PIH is88 characters, explicitly supported; no legacy migrations edited or deleted.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python scripts/run_isolated_tests.py --database test_optics_rebuild_generation_input sales_tests.test_generation_inputs.GenerationInputTests
+12/12 PostgreSQL cases passed in212.045s (5 new input cases and7 inherited reservation regressions). Dedicated test database created/destroyed; no shared-test DB or SQLite. New cases cover atomic audit rollback, same-key replay/current authority, exact bytes/source SHA256/UUID/first ICV+PIH and no signature/financial/stock/SDK effects; preserved input after recovery, stale read/allocation denial; parallel allocation replay; SQL stale claim and wrong counter/PIH/hash/empty XML/reason rejection; immutability and restricted runtime read/create with update/delete denial; role revocation/superuser/foreign schema/unknown object; additive migration preserving reservation and no public input table. Existing reservation regressions include production denial, branch revocation, concurrency/CAS/recovery rollback, source-profile pause and mandatory first claim. No new HTTP/UI surface.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k CanonicalHashBoundaryTests -k FiscalXmlTests -k SdkProtocolTests --failfast
+24/24 passed in0.089s, no DB setup. Total36 unique relevant local cases; no full-suite/CI claim. Existing T077 shared-suite collision remains unresolved.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 lock --check
+All exited0; no issues/missing migrations/lock changes. No dependency change.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm -T web pdm run python manage.py canonical_invoice_hash --controls
+Build passed; actual C14N1.1 controls8/8 passed in new image. Not an SDK rerun, signing or schema acceptance. Build manifest31c450e605abc23022e533d079aca6c1edeb5fbe48af91ab8f231e86503416c2.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm -T admin pdm run migrate-all
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm -T admin pdm run configure-runtime
+Both passed; applied sales0019/0020 to rebuild schemas and refreshed runtime grants. Existing volume retained; no legacy DB/business record/secret or owner credential changes.
+Command: $env:OSM_REBUILD_WEB_PORT='8101'; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+Command: (Invoke-WebRequest -Uri http://127.0.0.1:8101/health/ready/).StatusCode
+All passed; HTTP200, non-root runtime, excluded secrets/owner environment, live/ready/invalidHost checks and existing tenant login page. Port override restored after command. No authenticated workflow claim.
+Limits: exact unsigned first-test input only; raw SHA256 is NOT canonical invoice hash. SQL verifies digest/claim/bounds/first sequence, not semantic XML validity or canonicalization. No external engine under lock, final artifact/chain completion/second document/signing/provider call or production allocation. One reservation per unit remains enforced. T069 still blocked; M05 in_progress, M06 pending. No file deletions, push/remotes/CI or production deployment.
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Final checks passed2026-11-12: dependency/completion evidence rules;781 legacy files,10 specifications,6 boundaries. Diff check exit0 with line-ending warnings only. Static checks supplement executed tests.
+
+
 ## T084 | passed
 Task: R10
 Step: R10-M05 canonical invoice hash (ADR0033)

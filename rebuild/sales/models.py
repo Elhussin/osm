@@ -382,3 +382,18 @@ class FiscalGenerationClaim(models.Model):
     class Meta:
         constraints = [models.UniqueConstraint(fields=["reservation", "version"], name="sales_generation_claim_version"),
             models.CheckConstraint(condition=Q(version=1, previous_claim__isnull=True) | Q(version__gt=1, previous_claim__isnull=False), name="sales_generation_claim_shape")]
+
+
+class FiscalGenerationInput(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    reservation = models.OneToOneField(FiscalGenerationReservation, on_delete=models.PROTECT, related_name="generation_input")
+    allocated_claim = models.OneToOneField(FiscalGenerationClaim, on_delete=models.PROTECT, related_name="generation_input")
+    counter = models.PositiveBigIntegerField()
+    previous_hash = models.CharField(max_length=88)
+    unsigned_xml = models.BinaryField()
+    source_sha256 = models.CharField(max_length=64)
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
