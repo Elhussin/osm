@@ -1,5 +1,33 @@
 # تشغيل نسخة إعادة البناء
 
+## Docker للتجربة المحلية — 2026-11-12
+
+يتوفر تشغيل الويب وقاعدة PostgreSQL معًا دون Python/PDM مثبتين على Windows؛ الصورة تثبت PDM واعتماديات lock. يلزم Docker Desktop بوضع Linux وملف rebuild/.env المستقل الموجود. إن لم يوجد الملف أنشئه مرة باستخدام init_local.py كما في المتطلبات؛ لا تنسخ ملف legacy. الخدمة تطويرية وليست نشر إنتاج. لا تشغل runserver المحلي على8100 بالتوازي.
+
+من جذر المستودع:
+
+```powershell
+docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run migrate-all
+docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run configure-runtime
+docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait web
+docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+```
+
+web تعمل بدور runtime وبمستخدم نظام غير root على127.0.0.1:8100. admin خدمة أدوات بلا منفذ وبمنح deployment، تعمل فقط بأمر صريح؛ لا تنفذها كخدمة ويب. لا ملف .env في الصورة، وweb لا تحصل على كلمة مرور مالك DB. PostgreSQL على volume السابق نفسه؛ صور فحص النظر داخل قاعدة الشركة محفوظة معه. لا Java/SDK أو شهادة هيئة في الصورة.
+
+إن لم تكن أنشأت شركة، نفّذ الأمر التالي تفاعليًا مرة واحدة واحفظ مفتاح العملية نفسه لإعادة المحاولة عند الفشل؛ سيطلب كلمة مرورك دون عرضها، ولا تكتبها في أمر shell أو المحادثة:
+
+```powershell
+$companySetupKey = [guid]::NewGuid().ToString()
+docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run manage-migration provision_company --name "شركة التجربة" --domain tenant-a.localhost --owner owner --operation-key $companySetupKey
+```
+
+افتح http://tenant-a.localhost:8100/auth/login/ باسم owner وكلمة المرور المختارة. عدم وجود شركة لهذا النطاق يعطي404؛ صفحة الصحة ليست شاشة ERP ولا تنشئ شركة تلقائيًا. smoke يبلغ صراحة إن لم توجد شركة جاهزة، ولا يعد ذلك اختبار دخول ناجحًا. لا يضيف التشغيل بيانات منتجات أو مخزون أو إعدادات مالية جاهزة.
+
+إعادة التشغيل بعد ذلك: docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait web. بعد تغيير الكود أعد build ثم up، وبعد تغيير migrations نفذ migrate-all وconfigure-runtime أولًا. إيقاف الويب فقط: docker compose --env-file rebuild/.env -f rebuild/compose.yaml stop web. لا تستخدم down -v؛ وحدة PostgreSQL تحتوي بياناتك. يعرض ps حالة الخدمات، ولا تشارك config أو inspect كاملًا لأنها قد تعرض متغيرات حساسة. الإعداد والحدود في ADR0029، ونتيجة التحقق الفعلية في TEST_LOG.
+
 ## طلبات البيع R10-M04
 
 من ملف العميل اختر «تسعير طلب بيع»؛ لا يلزم معرف خارجي للعميل. احفظ معاينة M03 ثم «إنشاء طلب من المعاينة»، واختر ورديتك وإصدار الفحص إن لزم، وهوية التتبع للسلع المتتبعة، ثم احفظ المسودة. الصورة اختيارية دائمًا؛ عدسة التصنيع تحتاج قياسات فعلية. مراجعة تاريخ الفحص تحتاج دورًا يملك prescription.read، ولا تمنحه صلاحية الكاشير تلقائيًا.

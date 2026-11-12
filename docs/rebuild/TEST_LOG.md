@@ -1,5 +1,30 @@
 # سجل الاختبارات
 
+## T076 | passed
+Task: R10
+Step: R10-M05 (user-requested local container runtime support)
+Date: 2026-11-12
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml config --quiet
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run check
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run migrate-all
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run configure-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run migrations-check
+
+All exited0. Actual Linux build from existing PDM lock installed10 production packages; Python3.12.16/PDM2.29.7. Base image resolved sha256935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df, resulting image manifest947af295e05e917d72ed6ea4b016da9b8d2fc64fcb939f93d47ae67f40114457. No project dependency/lock changed. Django check passed, no pending migrations, runtime configured and PostgreSQL verified: directory reads allowed, schema/table creation and directory writes denied.
+
+Automated container_smoke.py executed inside the running web container and passed non-root UID, runtime mode, absence of owner DB variables and owner password, excluded .env/.tools/legacy paths, live/ready HTTP200 and invalid Host400. Both web and db healthy. Existing volume optics-rebuild_rebuild_postgres retained, db service stayed running without recreation/reset/deletion. Web bound127.0.0.1:8100, DB internally db:5432 and host loopback55432. No network interaction with legacy databases or other Docker apps.
+
+Smoke explicitly reported LIMIT: no ready local tenant. No default account/password/company or business data created. Tenant login/workflow verification requires user-run interactive provisioning; not counted as passed login. No browser, full business suite, SMTP, SDK, ZATCA, production deployment or R14 acceptance claimed. No code/media/env from legacy copied, no source bind mount, no raw secrets printed/committed. PDM remains the dependency source; .env is configuration, not a replacement. ADR0029/RUNBOOK document separate web and admin credentials, manual migrations and persistent data. Only development_container complete; next EGS work and main blockers unchanged.
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Passed2026-11-12; discovery781 tracked legacy files,10 source-linked specifications,6 boundaries. No legacy edits or inventory refresh. Trailing documentation whitespace corrected before final check. Static governance does not substitute for the actual container/PostgreSQL checks above.
+
 ## T075 | passed
 Task: R10
 Step: R10-M05 (pure EGS identity and generation plan contract)

@@ -338,7 +338,8 @@
             "T070",
             "T072",
             "T074",
-            "T075"
+            "T075",
+            "T076"
           ],
           "milestones": [
             {
@@ -416,6 +417,14 @@
               "evidence": [
                 "T075"
               ]
+            },
+            {
+              "id": "development_container",
+              "status": "done",
+              "scope": "User-requested local Docker runtime support; not R14 production deployment.",
+              "evidence": [
+                "T076"
+              ]
             }
           ]
         },
@@ -479,5 +488,12 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "R10-M05: implement tenant-scoped internal EGS unit preparation registry with explicit company/branch authorization and PostgreSQL immutability, idempotency and concurrency evidence; no certificates or issuance activation. Then implement distinct fiscal generation records and sequence/recovery contract per ADR0028/EGS_CONTRACT.md. Pure identity/routing plans passed T075, not DB or actor isolation. Compatible SDK canonical UTC-Z/negative rounding remains blocked by T069; M05 in_progress, M06 pending. No issuance/correction/submission enabled."
+  "next_work": "R10-M05: implement tenant-scoped internal EGS unit preparation registry with explicit company/branch authorization and PostgreSQL immutability, idempotency and concurrency evidence; no certificates or issuance activation. Then implement distinct fiscal generation records and sequence/recovery contract per ADR0028/EGS_CONTRACT.md. Pure identity/routing plans passed T075, not DB or actor isolation. Compatible SDK canonical UTC-Z/negative rounding remains blocked by T069; M05 in_progress, M06 pending. No issuance/correction/submission enabled.",
+  "manual_testing": {
+    "checked_on": "2026-11-12",
+    "docker_web": "running healthy, loopback8100",
+    "database": "existing independent PostgreSQL volume retained",
+    "tenant_login": "No ready local tenant; user must provision interactively and choose owner password. No default password or successful login claimed.",
+    "runbook": "docs/rebuild/RUNBOOK.md"
+  }
 }
