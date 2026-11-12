@@ -1,5 +1,54 @@
 # سجل الاختبارات
 
+## T082 | passed
+Task: R10
+Step: R10-M05 (test generation reservations and recovery fencing)
+Date: 2026-11-12
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python scripts/run_isolated_tests.py --database test_optics_rebuild_generation_work sales_tests.test_generation_reservations sales_tests.test_fiscal_preparations sales_tests.test_egs_contract sales_tests.test_isolated_runner
+22/22 passed in258.506s:7 new PostgreSQL reservation/recovery cases,7 PostgreSQL preparation regressions,7 pure EGS-contract regressions and1 isolated-runner case. Dedicated test_optics_rebuild_generation_work created/destroyed by Django; no SQLite or shared-test database use. T081 retains the corrected SQL failure, T080 the initial unavailable-DB limitation; neither counted as passing.
+
+New cases cover atomic reservation/initial claim and audit rollback, same-key replay, no financial/stock/counter or SDK effects, service+SQL abandonment prohibition and diagnostic sequence-input denial after reservation; CAS recovery and previous-claim links, stale-worker rejection via SQL fence, historical replay not granting current authority, profile change pausing recovery without deleting the slot; reservation/recovery concurrency and rollback; production reservation rejected in service+SQL, one reserved slot per unit and independent unit allowed; actor roles/superuser/branch/company/revocation; missing initial claim rejected at commit, version jumps and mutation rejected, complete reserve/resume/fence under independently restricted runtime role, denied delete, additive migration preserving preparation UUID and absent public tables. Prior preparation tests still pass for unreserved abandonment/successors and deterministic candidates.
+
+No actual ICV/PIH is allocated, no final artifact or signing/provider operation exists, no timeout release or next document for the same reserved unit is implemented. SQL fence is a future artifact-write contract: it must run in the artifact's transaction; successful preflight alone is not publication permission. No browser/HTTP business UI change; no full-suite/SDK/production claim. T069 and shared-suite T077 rerun limitation remain.
+
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Both exited0 after DB restart, no issues/no changes detected; migration-history connection restored.
+
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run migrate-all
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run configure-runtime
+Build and administration exited0; sales0017/0018 applied to rebuild dev schemas, runtime grants refreshed. Existing PostgreSQL volume retained; no account/password/business records or legacy changes made.
+
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait web
+Initial startup exited1 because host127.0.0.1:8100 was already occupied. Did not stop the other host process. Made the host port configurable with OSM_REBUILD_WEB_PORT (default8100); internal port and loopback binding unchanged.
+
+Command: $env:OSM_REBUILD_WEB_PORT='8101'; docker compose --env-file rebuild/.env -f rebuild/compose.yaml config --quiet
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait web (with OSM_REBUILD_WEB_PORT=8101)
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+Command: Invoke-WebRequest -Uri http://127.0.0.1:8101/health/ready/
+All final commands exited0; external readiness HTTP200, web/db healthy, runtime PostgreSQL directory-read/create/write-denial checks and container non-root/secret-exclusion/Host checks passed. Existing tenant login page accessible; no authenticated workflow claimed. Port override limited to the tool process and restored afterward; RUNBOOK documents setting8101 for subsequent starts. No .env or secrets printed/copied; no dependency/lock or role-template change, file deletion, push/CI or production deployment. Only generation_reservation_fencing complete under ADR0032; M05 in_progress and M06 pending. Next work and blockers retained in STATUS.json.
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Passed2026-11-12 after state updates; discovery781 tracked legacy files,10 source-linked specifications,6 boundaries. No inventory refresh or deleted files. Trailing documentation whitespace removed before final check. Static governance supplements the bounded PostgreSQL/container evidence; it is not full-suite or production acceptance.
+
+## T081 | failed
+Task: R10
+Step: R10-M05 (generation reservation SQL guards)
+Date: 2026-11-12
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python scripts/run_isolated_tests.py --database test_optics_rebuild_generation_work sales_tests.test_generation_reservations sales_tests.test_fiscal_preparations sales_tests.test_egs_contract sales_tests.test_isolated_runner
+Stopped after1 test in14.302s with1 SQL error: new guard functions referred to access_accesslock.id, but the existing singleton primary key is key. Corrected the three new SQL lock statements to key=1; did not weaken locking, guard behavior or test assertions. Ephemeral isolated database destroyed by Django; the new migration had not been applied to development. Failed evidence retained; no passing app evidence from this run.
+
+## T080 | blocked
+Task: R10
+Step: R10-M05 (generation reservation setup)
+Date: 2026-11-12
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python manage.py makemigrations sales
+Initial migration-history connection check timed out because the rebuild db container was stopped. Django generated sales0017 with a RuntimeWarning and exit0; this is not passing database verification. Confirmed compose db was not running, then started only the existing optics-rebuild db with up -d --wait db, preserving its volume. No tests or history validation counted as passed before restart. Subsequent verification is recorded separately.
+
 ## T079 | passed
 Task: R10
 Step: R10-M05 (independent fiscal document preparations)

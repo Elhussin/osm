@@ -12,7 +12,7 @@ from .egs_registry import egs_preparations_for
 from .egs_contract import EgsIdentity, FiscalGenerationPlan, _uuid
 from .fiscal_xml import checked_quote, snapshot_digest, FiscalContext, build_invoice_xml
 from .invoices import invoices_for
-from .models import Invoice, EgsUnitPreparation, FiscalDocumentPreparation, FiscalPreparationAbandonment, InvoiceReversal
+from .models import Invoice, EgsUnitPreparation, FiscalDocumentPreparation, FiscalPreparationAbandonment, InvoiceReversal, FiscalGenerationReservation
 from .taxes import _request
 
 
@@ -95,6 +95,8 @@ def abandon_fiscal_preparation(actor_id, *, preparation_id, operation_key, reaso
     prior = _prior(FiscalPreparationAbandonment, request)
     if prior:
         return prior
+    if FiscalGenerationReservation.objects.filter(preparation=preparation).exists():
+        raise ValidationError("Reserved preparation cannot be abandoned; recover its existing work instead.")
     if FiscalPreparationAbandonment.objects.filter(preparation=preparation).exists():
         raise ValidationError("Preparation has already been abandoned.")
     row = FiscalPreparationAbandonment.objects.create(preparation=preparation, operation_key=request[0], payload_digest=request[1], reason=request[2], created_by_id=actor_id)
@@ -109,6 +111,8 @@ def fiscal_preparation_xml_candidate(actor_id, *, preparation_id, counter, previ
         raise PermissionDenied from None
     if FiscalPreparationAbandonment.objects.filter(preparation=row).exists():
         raise ValidationError("Abandoned preparation cannot produce a candidate.")
+    if FiscalGenerationReservation.objects.filter(preparation=row).exists():
+        raise ValidationError("Reserved preparation cannot use caller-supplied diagnostic sequence values.")
     invoice = row.invoice
     if snapshot_digest(invoice.snapshot) != row.source_digest or row.source_digest != invoice.snapshot_digest:
         raise ValidationError("Preparation source digest mismatch.")

@@ -2,6 +2,8 @@
 
 ## Docker للتجربة المحلية — 2026-11-12
 
+إن كان8100 مشغولًا بخادم محلي، اضبط في الطرفية `$env:OSM_REBUILD_WEB_PORT = "8101"` قبل أوامر Compose وافتح نطاق الشركة على8101. الافتراضي يبقى8100، ومنفذ الحاوية الداخلي ثابت. لا توقف عملية أخرى لمجرد تعارض المنفذ. آخر تشغيل موثق في STATUS.json يبين المنفذ الفعلي.
+
 يتوفر تشغيل الويب وقاعدة PostgreSQL معًا دون Python/PDM مثبتين على Windows؛ الصورة تثبت PDM واعتماديات lock. يلزم Docker Desktop بوضع Linux وملف rebuild/.env المستقل الموجود. إن لم يوجد الملف أنشئه مرة باستخدام init_local.py كما في المتطلبات؛ لا تنسخ ملف legacy. الخدمة تطويرية وليست نشر إنتاج. لا تشغل runserver المحلي على8100 بالتوازي.
 
 من جذر المستودع:
@@ -81,7 +83,7 @@ pdm run dev
 طبّق الترحيلات الجديدة أولًا: `pdm run migrate-all` ثم `pdm run configure-runtime` لتحديث منح الشركات الموجودة. لإنشاء شركة استخدم أمر deployment فقط، بمفتاح UUID ثابت تحفظه لإعادة المحاولة:
 
 ```powershell
-pdm run manage-migration provision_company --name "شركة تجريبية" --domain tenant-a.localhost --owner owner --operation-key <UUID>
+pdm run manage-migration provision_company --name "trial" --domain tenant1-a.localhost --owner owner --operation-key <UUID>
 ```
 
 استبدل <UUID> بمعرف تولده مرة واحدة؛ الأمر يطلب كلمة مرور المالك عبر getpass ولا يقبلها في arguments. أضف النطاق إلى OSM_REBUILD_ALLOWED_HOSTS المحلي قبل زيارته. ينشأ schema داخلي ومالك ودور owner وفرع MAIN، ويحدث منح runtime قبل إعلان ready. إذا فشل الإنشاء لا تحذف schema؛ أصلح السبب وأعد الأمر بنفس مفتاح العملية والنطاق واسم المالك. لا تعاد كلمة مرور مالك جاهز بمجرد إعادة الأمر.
@@ -216,6 +218,8 @@ Chromium معزول، والصور الصناعية في rebuild/.tools/ui-artif
 ## الورديات والعهدة R10-M02
 /sales/shifts/ للقراءة ضمن payment.read، وفتح وردية للنفس وجرد/تسليم مع payment.record. فرق الجرد يدخل review حتى اعتماد مشرف payment.reverse؛ لا يسوى الدفتر تلقائيًا. عند تعطيل الحائز يلغي المشرف الطلب المعلق ثم يقدم الجرد بحسابه. لا تحصيل بيع بعد، والمتوقع العهدة الافتتاحية فقط. طبق migrate-all ثم configure-runtime وverify-runtime؛ تحقق الجزء: pdm run test -k ShiftWorkflowTests -k ShiftHttpTests، ثم pdm run test-browser -k CashShiftBrowserTests. لا تعطيل لصندوق ذي وردية غير مغلقة.
 # تحقق المستند وSDK المحلي
+
+ADR0032: sales.generation_reservations مسار داخلي لوحدات test فقط. reserve_generation_work يحفظ حجز عمل ومطالبة أولى دون ICV/PIH؛ بعده لا يمكن إلغاء التحضير أو بناء مرشح بقيم تسلسل يدوية. resume_generation_work يحتاج expected_version وينشئ مطالبة جديدة عند الاستعادة؛ لا تحذف الحجز أو تعيد عدادًا أو تنشئ واحدًا آخر بسبب timeout. مطالبة معادة قد تكون تاريخية ومتجاوزة؛ check_generation_claim تمهيدي فقط، وSQL fence لازم داخل معاملة حفظ artifact مستقبلية. لا عامل توليد/تثبيت/توقيع أو HTTP في هذه المرحلة ولا حجز إنتاج. بعد sales0017/0018 أعد configure-runtime. القيد الحالي يمنع حجزًا ثانيًا للوحدة حتى تنفيذ lifecycle الإكمال الحقيقي بمهاجرة مدروسة، لا بحذف بيانات.
 
 ADR0031: خدمات sales.fiscal_preparations داخلية فقط. prepare_fiscal_document يحفظ هوية مستقلة من فاتورة ثابتة ووحدة إعداد بالفرع والملف الضريبي الحالي نفسيهما؛ يحتاج provider.configure وinvoice.read/create. abandon_fiscal_preparation بإضافة invoice.confirm يلغي التحضير قبل التوليد فقط، مع إبقاء الأصل وسجل الحدث، ويمكن إنشاء خلف مرتبط. ليس عكسًا ماليًا أو رفض هيئة، ولا يقبل بيانات استجابة مزود. fiscal_preparation_xml_candidate مرشح غير موقع بلا كتابة/تسلسل؛ عداده وPIH تشخيصيان فقط. لا شاشة أو HTTP جديد، ولا حفظ XML نهائي أو CSID أو QR. بعد sales0015/0016 أعد configure-runtime؛ اقرأ ADR0031 قبل إضافة أي محرك تخصيص ICV ليمنع الإلغاء بعد بدء التوليد المثبت.
 

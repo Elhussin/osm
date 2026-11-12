@@ -22,7 +22,7 @@ services:
       <<: *app-environment
       OSM_REBUILD_DB_MODE: runtime
     ports:
-      - "127.0.0.1:8100:8100"
+      - "127.0.0.1:${OSM_REBUILD_WEB_PORT:-8100}:8100"
     depends_on:
       db:
         condition: service_healthy

@@ -355,3 +355,30 @@ class FiscalPreparationAbandonment(models.Model):
     reason = models.CharField(max_length=300)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class FiscalGenerationReservation(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    preparation = models.OneToOneField(FiscalDocumentPreparation, on_delete=models.PROTECT, related_name="generation_reservation")
+    egs_preparation = models.OneToOneField(EgsUnitPreparation, on_delete=models.PROTECT, related_name="generation_reservation")
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class FiscalGenerationClaim(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    reservation = models.ForeignKey(FiscalGenerationReservation, on_delete=models.PROTECT, related_name="claims")
+    version = models.PositiveIntegerField()
+    previous_claim = models.OneToOneField("self", null=True, on_delete=models.PROTECT, related_name="successor")
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["reservation", "version"], name="sales_generation_claim_version"),
+            models.CheckConstraint(condition=Q(version=1, previous_claim__isnull=True) | Q(version__gt=1, previous_claim__isnull=False), name="sales_generation_claim_shape")]
