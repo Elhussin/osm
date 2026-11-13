@@ -1,5 +1,43 @@
 # سجل الاختبارات
 
+## T100 | passed
+Task: R10
+Step: R10-M05 persisted locally successful exact-byte proof evidence (ADR0046)
+Date: 2026-11-13
+Command: save OSM_REBUILD_DB_NAME; set optics_rebuild_proof_evidence; pwsh -NoProfile -File rebuild/pdm.ps1 run test -k ArtifactProofTests --failfast; restore previous override in finally.
+11/11 PostgreSQL cases passed in1530.168s on dedicated test_optics_rebuild_proof_evidence, destroyed normally. Initial collection was4 new storage cases plus7 inherited reservation/claim regressions; two later cases executed separately below. Replay/context conflict, exact saved byte/context forwarding, no engine inside atomic, no success rows for failed/blocked, rollback including audit, stale recovery/post-engine revoked role/current-claim read/replay checks/cross-company denial, same-key concurrency, multiple attempts, SQL report/source/false-gate guards, stale direct insert, runtime insert/select and delete denial, owner update/delete rejection, additive0027/0028 and no public proof table. Storage engine stubs are explicitly NOT cryptographic/provider approval. Long runtime recorded as returned, no performance inference/full-suite claim.
+Command: save OSM_REBUILD_DB_NAME; set optics_rebuild_proof_actual; pwsh -NoProfile -File rebuild/pdm.ps1 run test -k actual_signed_saved_candidate -k source_profile_change_during_verification --failfast; restore previous override in finally.
+2/2 PostgreSQL cases passed in86.855s on dedicated test_optics_rebuild_proof_actual, destroyed normally. Corrected T099 synthetic SigningTime then recomputed SignedProperties digest and genuinely re-signed. Built candidate from saved unsigned bytes with fresh synthetic leaf/key; actual Docker canonical hash persisted/staged, actual C14N1.1/ECDSA/references/policy/QR/whole-invoice pinned QA XSD verification executed outside transaction, real local proof persisted and source hashes checked. No sample credentials, real patients, official certificate or provider call. Second case changed current fiscal profile during verification: source recheck denied persistence, no proof row. Combined13 distinct PostgreSQL cases (6 new and7 inherited); initial T099 failure retained, not counted as passing. Both test DBs independent of each other and existing runtime/shared test DB; no SQLite or concurrent same-DB tests.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k QrTlvTests -k FiscalXmlTests -k CanonicalHashBoundaryTests -k SdkProtocolTests --failfast
+30/30 passed in0.136s. Combined43 distinct local cases; T077 full-suite/CI rerun not claimed. All QR/full-XAdES/provider/issuer/finalization/production gates remain false, candidate remains unverified; SQL source shape checks do not verify math. Failed/blocked engine results propagate with no success proof row; this is not complete verification-attempt history.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 lock --check
+All exited0, no pending model/lock changes or system issues. Models/migrations0027/0028 are additive; tenant auth/session architecture and role templates unchanged.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Build passed; image manifest list69db3bc0d03a6c5175590c3fd91f1203d6cde518864c6193fbee7dd26dca0df9 (manifest d80888d0802b16baa4cf092a7e16ce27070cf6461b41572946c43e415b32c46f). No dependency changes/raw caches/keys/test data included.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run migrate-all
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run configure-runtime
+Both passed on independent rebuild DB,0027/0028 applied; existing volume retained.
+Command: save OSM_REBUILD_WEB_PORT; set8101; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait web; restore previous override in finally.
+Web recreated healthy8101; no other port8100 process stopped.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+Both passed: non-root runtime-only/no secrets/artifacts; live/ready/invalid-host, two-curve detached crypto and existing tenant login page. No authenticated manual-user flow or new HTTP proof route. Next deployment-owned protected verification/signing context and remaining gates recorded in STATUS.json; no chain advance/production issuance/push.
+
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+All exited0. Dependency/completion-evidence checks passed. Discovery unchanged781 tracked legacy files/10 acceptance specifications/6 boundaries; static only. No legacy edits/deletions/inventory refresh. Diff line-ending warnings only. No push/remotes changed.
+
+## T099 | failed
+Task: R10
+Step: R10-M05 persisted bundle evidence, real signed fixture initial attempt (ADR0046)
+Date: 2026-11-13
+Command: dedicated DB override OSM_REBUILD_DB_NAME=optics_rebuild_proof_actual; pwsh -NoProfile -File rebuild/pdm.ps1 run test -k actual_signed_saved_candidate -k source_profile_change_during_verification --failfast; restore previous override in finally.
+Collected2, stopped after first test in1417.456s with SignedInfoError: Signing time differs from expected immutable source context. Synthetic template retained a fixed SigningTime even after its fixture instant was updated to the saved preparation. The verifier correctly refused; no proof success claimed. Corrected the test fixture SigningTime to saved canonical UTC-Z time before refreshing SignedProperties digest and genuine re-signing. No verifier rule relaxed. Dedicated test database was destroyed normally; repeat required.
+
 ## T098 | passed
 Task: R10
 Step: R10-M05 exact-byte diagnostic proof orchestration (ADR0045)

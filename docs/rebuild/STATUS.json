@@ -359,7 +359,8 @@
             "T094",
             "T095",
             "T096",
-            "T098"
+            "T098",
+            "T100"
           ],
           "milestones": [
             {
@@ -585,6 +586,17 @@
               "evidence": [
                 "T098"
               ]
+            },
+            {
+              "id": "persisted_bundle_evidence",
+              "status": "done",
+              "depends_on_milestones": [
+                "exact_byte_proof_orchestration"
+              ],
+              "scope": "Immutable locally successful diagnostic evidence with authorized saved source/current-claim fencing; failed/blocked verification raises without an evidence row, no issuance approval.",
+              "evidence": [
+                "T100"
+              ]
             }
           ]
         },
@@ -648,10 +660,10 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "R10-M05: T098 exact-byte schema/policy/QR diagnostic coordinator completed (T097 initial adapter failure retained). Next implement authorized immutable bundle evidence service tied to saved candidate/source and current generation claim: load authorized context, run engines outside locks, reauthorize/recheck/fence current claim inside evidence transaction. Test PostgreSQL permissions/tenancy, replay, concurrency, stale claims, source changes and audit rollback on dedicated DB. Protected signing and final artifact/chain lifecycle remain next; local_checks_passed is not provider/trust/QR/full-XAdES/finalization authority. T069/T091/T094 and QR encoding/policy/official provider compatibility plus R13 trust/sandbox remain open; M05 in_progress/M06 pending; T077 full-suite rerun outstanding.",
+  "next_work": "R10-M05: T100 immutable authorized local proof evidence saved for exact candidate/source with live-claim SQL fence, replay/concurrency/audit rollback and post-engine reauthorization/source checks. T099 initial synthetic SigningTime failure retained; corrected genuine fixture passed. Next define deployment-owned verification/signing context selection and protected signing material bound to EGS/test scope/current claim, without allowing arbitrary caller certificates/profiles to become trust. Then final artifact/lifecycle and chain completion only after required official/profile/trust evidence. Current proof is successful LOCAL diagnostic only; failures/blocked raise without success row; candidate remains unverified. T069/T091/T094 and QR encoding/policy/provider compatibility plus R13 issuer/trust/sandbox remain open; M05 in_progress/M06 pending; T077 clean full-suite rerun outstanding.",
   "manual_testing": {
     "checked_on": "2026-11-13",
-    "docker_web": "Healthy updated Docker web8101 with offline UBL schema diagnostic helper/CLI. Runtime/container/crypto and invoice-hash8/8 controls passed; readiness200. No migrations/business writes; schema caches remain external and must be supplied/pinned explicitly.",
+    "docker_web": "Healthy rebuilt Docker web8101 through ADR0046/T100, migrations0027/0028 and runtime grants applied to independent rebuild DB. Runtime/container/crypto/login smoke passed. No production activation, keys or HTTP proof endpoint. Public schema has no proof table per PostgreSQL controls.",
     "database": "existing independent PostgreSQL volume retained",
     "tenant_login": "Ready tenant login page returned200 in container smoke. No authenticated user workflow or credentials claimed.",
     "runbook": "docs/rebuild/RUNBOOK.md"
