@@ -358,7 +358,8 @@
             "T093",
             "T094",
             "T095",
-            "T096"
+            "T096",
+            "T098"
           ],
           "milestones": [
             {
@@ -571,6 +572,19 @@
               "evidence": [
                 "T096"
               ]
+            },
+            {
+              "id": "exact_byte_proof_orchestration",
+              "status": "done",
+              "depends_on_milestones": [
+                "qr_source_signature_binding",
+                "signature_policy_data_format",
+                "ubl_envelope_schema"
+              ],
+              "scope": "Fresh same-byte policy/schema/QR diagnostic aggregation only; no persisted approval or live-claim integration.",
+              "evidence": [
+                "T098"
+              ]
             }
           ]
         },
@@ -634,7 +648,7 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "R10-M05: T096 independent reconstructed financial source and fresh signature/reference-to-QR association complete under explicit QA rawhash/raw64/SPKI/certsig profile, NOT approved QR/provider semantics. Next orchestrate signature-policy/envelope/schema/QR proofs on identical exact bytes with explicit contexts and bind to saved source/live claim/persistent evidence; protected signing material and final artifact lifecycle follow. No certificate issuer/path verification from tag9 match; SignedInfo signature association is not a detached signature over tag6. Resolve QR representation, T069/T091/T094 SDK/schema/policy/transform compatibility with official/provider evidence; R13 trust/sandbox separate. No production signing/finalization/chain advance; M05 in_progress/M06 pending; T077 full-suite rerun outstanding.",
+  "next_work": "R10-M05: T098 exact-byte schema/policy/QR diagnostic coordinator completed (T097 initial adapter failure retained). Next implement authorized immutable bundle evidence service tied to saved candidate/source and current generation claim: load authorized context, run engines outside locks, reauthorize/recheck/fence current claim inside evidence transaction. Test PostgreSQL permissions/tenancy, replay, concurrency, stale claims, source changes and audit rollback on dedicated DB. Protected signing and final artifact/chain lifecycle remain next; local_checks_passed is not provider/trust/QR/full-XAdES/finalization authority. T069/T091/T094 and QR encoding/policy/official provider compatibility plus R13 trust/sandbox remain open; M05 in_progress/M06 pending; T077 full-suite rerun outstanding.",
   "manual_testing": {
     "checked_on": "2026-11-13",
     "docker_web": "Healthy updated Docker web8101 with offline UBL schema diagnostic helper/CLI. Runtime/container/crypto and invoice-hash8/8 controls passed; readiness200. No migrations/business writes; schema caches remain external and must be supplied/pinned explicitly.",

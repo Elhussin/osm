@@ -1,5 +1,30 @@
 # سجل الاختبارات
 
+## T098 | passed
+Task: R10
+Step: R10-M05 exact-byte diagnostic proof orchestration (ADR0045)
+Date: 2026-11-13
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k ProofBundleTests --failfast
+4/4 passed in66.318s after T097 adapter correction. Complete synthetic signed simplified invoice: actual Docker xmllint full UBL QA schema, canonical SignedInfo/properties/invoice, actual ECDSA/reference/policy/QR/source checks and independent xmlsec1 refs2/2. Source SHA256 shared across component proofs, full reference equality and explicit schema/QR profile binding, all finalization/trust/provider/full-XAdES/QR approval gates false. Test fixture QR moved before cac:Signature for valid UBL ordering; original signed financial bytes/digests retained under excluded-node transforms. No production signer or generated business output added.
+Actual negative controls: original SDK schema fails V2, alternate expected policy rejected, excluded QR key mutation rejected despite intact math. Boundary stubs separately reject source/reference/profile stitching, propagate unavailable schema, and reject mutable buffers/empty input/atomic before engines. Boundary stubs are not actual schema/cryptographic/provider evidence. No imported report API.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k QrTlvTests -k FiscalXmlTests -k CanonicalHashBoundaryTests -k SdkProtocolTests --failfast
+30/30 passed in0.105s. Total34 distinct local cases, initial failed T097 not counted as passing. No database setup or new DB/schema/HTTP/roles/dependencies; pure tests do not prove permissions/session/tenancy or current claim. No full-suite/CI run, T077 outstanding. No external business/provider calls or official compliance claim. T069/T091/T094 and QA profile/provider/issuer gates preserved.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Exited0, no issues. No container rebuild/restart or database writes;8101 current image remains T094, these internal helpers are not deployed in that image. Next authorized persistent bundle evidence service and blockers recorded in STATUS.json. No production signing/final artifact/chain advancement/issuance enabled.
+
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+All exited0. Rebuild dependency/completion evidence checks passed; discovery unchanged781 legacy files/10 source-linked acceptance specifications/6 boundaries, static only. No legacy edits/deletions/inventory refresh. Diff line-ending warnings only. No push or remote changes.
+
+## T097 | failed
+Task: R10
+Step: R10-M05 exact-byte proof orchestration (ADR0045), initial test adapter
+Date: 2026-11-13
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k ProofBundleTests --failfast
+First collected4 cases, stopped after1 in17.339s with TypeError: UblSchemaResult received init=False envelope_structure_verified from serialized Docker report. This was an actual failed test, not passing engine/application acceptance. Corrected only the test adapter to construct explicitly init=True dataclass fields; positive schema checks continue to use actual Docker xmllint, not canned data. Rerun required before milestone completion.
+
 ## T096 | passed
 Task: R10
 Step: R10-M05 independent financial source / signature / QR association (ADR0044)
