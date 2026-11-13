@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-13",
+  "updated": "2026-11-14",
   "current_task": "R10",
   "next_task": "R10",
   "blockers": [
@@ -360,7 +360,8 @@
             "T095",
             "T096",
             "T098",
-            "T100"
+            "T100",
+            "T102"
           ],
           "milestones": [
             {
@@ -597,6 +598,17 @@
               "evidence": [
                 "T100"
               ]
+            },
+            {
+              "id": "deployment_verification_context",
+              "status": "done",
+              "depends_on_milestones": [
+                "persisted_bundle_evidence"
+              ],
+              "scope": "Pinned deployment-owned public verification context selection bound to tenant/test EGS and configured evidence worker; no private signing material or issuer trust.",
+              "evidence": [
+                "T102"
+              ]
             }
           ]
         },
@@ -660,10 +672,10 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "R10-M05: T100 immutable authorized local proof evidence saved for exact candidate/source with live-claim SQL fence, replay/concurrency/audit rollback and post-engine reauthorization/source checks. T099 initial synthetic SigningTime failure retained; corrected genuine fixture passed. Next define deployment-owned verification/signing context selection and protected signing material bound to EGS/test scope/current claim, without allowing arbitrary caller certificates/profiles to become trust. Then final artifact/lifecycle and chain completion only after required official/profile/trust evidence. Current proof is successful LOCAL diagnostic only; failures/blocked raise without success row; candidate remains unverified. T069/T091/T094 and QR encoding/policy/provider compatibility plus R13 issuer/trust/sandbox remain open; M05 in_progress/M06 pending; T077 clean full-suite rerun outstanding.",
+  "next_work": "R10-M05: T102 deployment-owned pinned public verification context and configured evidence entry point complete; no private signing material configured/used. T101 test fixture cleanup failure retained. Next implement protected signing-material provider boundary bound to selected company/test EGS public context and current claim, with no raw private keys in manifest/DB/logs and no engine/network work under locks; preserve read-only deployment/rotation fencing contract. Production signer/final artifact/chain lifecycle remain gated. T069/T091/T094, QR encoding/policy/provider acceptance, issuer/path trust and R13 sandbox remain unresolved. Context absent by default; no real manifest/cert/key enabled. M05 in_progress/M06 pending; T077 clean full-suite rerun outstanding.",
   "manual_testing": {
     "checked_on": "2026-11-13",
-    "docker_web": "Healthy rebuilt Docker web8101 through ADR0046/T100, migrations0027/0028 and runtime grants applied to independent rebuild DB. Runtime/container/crypto/login smoke passed. No production activation, keys or HTTP proof endpoint. Public schema has no proof table per PostgreSQL controls.",
+    "docker_web": "Healthy updated web8101 through ADR0047/T102. Runtime/container/crypto/login smoke passed; empty verification manifest settings explicitly verified. No new migrations or schema changes;0027/0028 remain latest. No actual manifest/key/worker configuration enabled.",
     "database": "existing independent PostgreSQL volume retained",
     "tenant_login": "Ready tenant login page returned200 in container smoke. No authenticated user workflow or credentials claimed.",
     "runbook": "docs/rebuild/RUNBOOK.md"

@@ -1,6 +1,7 @@
 """Authorized immutable local evidence, not finalization or provider approval."""
 from datetime import date
 import hashlib
+import re
 from django.core.exceptions import ValidationError
 from django.db import connection, transaction
 from access.services import lock_access, audit
@@ -47,11 +48,16 @@ def _report(bundle, candidate, source):
 
 def record_artifact_proof(actor_id, *, reservation_id, claim_id, candidate_id, certificate_der, expected_curve, expected_policy,
         qr_profile, schema_root, schema_tree_sha256, schema_profile, signature_information_id, business_signature_id,
-        operation_key, reason, executable='/usr/bin/xmllint'):
+        operation_key, reason, executable='/usr/bin/xmllint', expected_engine_sha256=None, _deployment_sha256=None):
     if connection.in_atomic_block:
         raise ProofBundleError('Proof recording must start outside a database transaction.')
     if type(certificate_der) is not bytes or not 1 <= len(certificate_der) <= 100_000:
         raise ValidationError('Bounded expected public certificate bytes required.')
+    binding = {}
+    for key,value in (('expected_engine_sha256',expected_engine_sha256),('deployment_sha256',_deployment_sha256)):
+        if value is not None:
+            if not isinstance(value,str) or not re.fullmatch('[a-f0-9]{64}',value):raise ValidationError('Pinned deployment fingerprints required.')
+            binding[key] = value
     digest = lambda value: hashlib.sha256(str(value).encode('utf-8')).hexdigest()
     with transaction.atomic():
         candidate = load_artifact_candidate(actor_id,reservation_id=reservation_id,claim_id=claim_id,candidate_id=candidate_id)
@@ -60,7 +66,7 @@ def record_artifact_proof(actor_id, *, reservation_id, claim_id, candidate_id, c
             raw_sha256=candidate.raw_sha256,unsigned_sha256=source.source_sha256,certificate_sha256=hashlib.sha256(certificate_der).hexdigest(),
             curve=expected_curve,policy_identifier_digest=digest(expected_policy.identifier),policy_sha256=expected_policy.sha256.hex(),
             qr_profile=qr_profile,schema_root_digest=digest(schema_root),schema_tree_sha256=schema_tree_sha256,schema_profile=schema_profile,
-            signature_information_id=signature_information_id,business_signature_id=business_signature_id,engine_location_digest=digest(executable))
+            signature_information_id=signature_information_id,business_signature_id=business_signature_id,engine_location_digest=digest(executable),**binding)
         prior = _prior(FiscalArtifactProof,request)
         if prior:return prior
         xml = bytes(candidate.xml)
@@ -68,6 +74,8 @@ def record_artifact_proof(actor_id, *, reservation_id, claim_id, candidate_id, c
         expected_policy=expected_policy,qr_profile=qr_profile,schema_root=schema_root,schema_tree_sha256=schema_tree_sha256,
         schema_profile=schema_profile,signature_information_id=signature_information_id,business_signature_id=business_signature_id,executable=executable)
     report = _report(bundle,candidate,source)
+    if expected_engine_sha256 is not None and report['engine_sha256'] != expected_engine_sha256:
+        raise ProofBundleError('Verification engine differs from deployment pin.')
     if report['certificate_sha256'] != hashlib.sha256(certificate_der).hexdigest() or report['schema_profile'] != schema_profile or report['schema_tree_sha256'] != schema_tree_sha256 or report['qr_profile'] != qr_profile or report['policy_sha256'] != expected_policy.sha256.hex():
         raise ProofBundleError('Proof differs from expected verification context.')
     with transaction.atomic():

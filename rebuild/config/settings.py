@@ -100,3 +100,7 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
+
+# Deployment-only public verification context; absent means unavailable.
+VERIFICATION_MANIFEST = os.environ.get("OSM_REBUILD_VERIFICATION_MANIFEST", "")
+VERIFICATION_MANIFEST_SHA256 = os.environ.get("OSM_REBUILD_VERIFICATION_MANIFEST_SHA256", "")

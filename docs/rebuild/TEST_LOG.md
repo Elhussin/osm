@@ -1,5 +1,43 @@
 # سجل الاختبارات
 
+## T102 | passed
+Task: R10
+Step: R10-M05 deployment-owned public verification context and configured evidence worker (ADR0047)
+Date: 2026-11-13
+Session closed: 2026-11-14 after staged scope/local-secret scan passed16 files and cached diff check exited0; verification dates above retained.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k VerificationContextTests --failfast
+Initial4/4 passed in0.358s. Then corrected a test helper that rewrote supplied malformed manifests, ensuring malformed-shape cases exercise exact pinned bytes rather than only pin mismatch. Final combined run below includes all4 cases and is counted once.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k VerificationContextTests -k QrTlvTests -k FiscalXmlTests -k CanonicalHashBoundaryTests -k SdkProtocolTests --failfast
+34/34 passed in0.384s:4 new context cases and30 transport/financial/hash/protocol regressions. New cases cover synthetic actual DER leaf preflight/expiry/curve, canonical public cert Base64/pin, manifest/raw hash/engine byte pin, explicit company/unit/test scope, missing file/no fallback, duplicated targets/JSON keys, wrong bool version, unknown/private-key fields, unsupported representations, malformed/deep/oversized input and sanitized errors. Engine fixture is deliberately non-executable bytes: only fingerprint preflight is tested, NOT new process/schema/provider evidence.
+Command: save OSM_REBUILD_DB_NAME; set optics_rebuild_verification_context; pwsh -NoProfile -File rebuild/pdm.ps1 run test -k test_configured_context --failfast; restore previous override in finally.
+Final3/3 PostgreSQL cases passed in37.312s after T101 fixture-only teardown fix. Dedicated test_optics_rebuild_verification_context created/migrated/destroyed normally, no shared DB collision. Actual pinned temporary manifest/certificate selection by saved company/test unit/time; storage verifier stubs explicitly test configured argument forwarding/engine-result pin/replay/manifest rotation conflicts. Missing/wrong-unit context, stale claim recovered during filesystem work and cross-company scope denied before verifier. Returned engine mismatch cannot persist evidence. These stubs do not prove actual signing/schema/provider acceptance; genuine exact-byte persisted bundle evidence remains T100. Test class now reuses only fixture helpers, avoiding inherited full-suite case duplication. Initial passing3 and repeated reruns not double-counted; failed T101 retained.
+Command: save OSM_REBUILD_DB_NAME; set optics_rebuild_context_regression; pwsh -NoProfile -File rebuild/pdm.ps1 run manage-migration test sales_tests.test_artifact_proofs.ArtifactProofTests.test_evidence_exact_source_replay_rollback_and_failed_or_blocked_no_row --noinput --verbosity 2; restore previous override in finally.
+1/1 PostgreSQL low-level evidence/replay/rollback/failure/blocked regression passed in15.045s on dedicated test_optics_rebuild_context_regression, destroyed normally. Optional deployment bindings are omitted from request fingerprint when absent, preserving existing trusted-worker operation inputs. Total38 distinct local cases:7 new and31 regression,4 PostgreSQL. No SQLite or full-suite/CI/session isolation claim; T077 rerun outstanding.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 lock --check
+All exited0; no new migrations/models/dependencies/role templates/HTTP/CLI or pending schema changes. No private keys, manifest or real deployment values created/configured; no remote/provider calls. Certificate preflight is not issuer trust. File/engine ownership/ACL/TOCTOU and online revocation are not established; trusted read-only deployment and claim renewal during rotation required. See ADR0047.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Passed, manifest list a6e8463350fb6a750e562549ea32a399c323018b5a548539e273e27ca6967c99 (manifest f555f334e0937ccf8395abd2967fa346da16162487d9998a2ec1d9bc919052ce). Test helpers excluded; public raw caches/manifest/cert/key not embedded.
+Command: save OSM_REBUILD_WEB_PORT; set8101; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait web; restore previous override in finally.
+Healthy updated web8101, existing DB volume retained; no migrations needed or other8100 process stopped.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+Both passed runtime privilege restrictions, non-root/runtime-only/no secrets-artifacts, ready/live/invalid-host, two-curve crypto and existing tenant login page. Additional direct Django settings assertion in web confirmed VERIFICATION_MANIFEST and VERIFICATION_MANIFEST_SHA256 empty; passed with boolean-only output, no values printed. No configured worker success against a real deployment manifest or authenticated manual flow claimed. Protected private-signing material and official/finalization gates remain next, recorded in STATUS.json.
+
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+All exited0. Dependency/completion evidence checks passed; discovery unchanged781 legacy files/10 specifications/6 boundaries, static only. No legacy edits/deletions/inventory refresh. Diff line-ending warnings only. No push/remotes changed.
+
+## T101 | failed
+Task: R10
+Step: R10-M05 deployment verification context, isolated test fixture cleanup (ADR0047)
+Date: 2026-11-13
+Command: dedicated OSM_REBUILD_DB_NAME=optics_rebuild_verification_context; pwsh -NoProfile -File rebuild/pdm.ps1 run test -k test_configured_context --failfast; restore previous override in finally.
+Initial inherited-fixture run3/3 passed in40.278s. Refactored the new test class to reuse only helpers, avoiding inherited test duplication in future full suites. That rerun collected3 but stopped after1 in12.357s with TypeError in aliased tearDown: zero-argument super() referred to the old base class. Explicit local tearDown now restores public schema and calls its actual parent. No application/authorization rule changed to pass. Dedicated DB destroyed normally. Final rerun required; this failed attempt is not completion evidence.
+
 ## T100 | passed
 Task: R10
 Step: R10-M05 persisted locally successful exact-byte proof evidence (ADR0046)
