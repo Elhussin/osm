@@ -1,5 +1,35 @@
 # سجل الاختبارات
 
+## T094 | passed
+Task: R10
+Step: R10-M05 restricted UBL signature envelope and whole-invoice XSD diagnostics (ADR0042)
+Date: 2026-11-13
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k complete_invoice_current_policy_signature_envelope --failfast
+Initial1/1 integration probe passed in26.354s: full synthetic financial invoice assembled with proper UBL scaffold, genuine current-policy/SignedPropertiesV2 ECDSA signature/references, UTC-Z retained and canonical financial-source digest unchanged. xmlsec1 independently verifies2/2 references, policy proof and schema report bind identical raw source SHA256. Original pinned SDK schema tree failed V2, separate explicit QA-derived UBL/ETSI201601 schema tree passed. This is an expected profile contrast, not a failed application test or an official SDK update/provider acceptance. Original SDK files never modified; no silent fallback or financial/time rewrite.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k UblSchemaTests -k StampCryptoTests -k CanonicalHashBoundaryTests -k FiscalXmlTests -k SdkProtocolTests --failfast
+37/37 passed in99.217s:5 new UBL cases and32 regressions, no DB setup. New coverage includes full-document real XSD pass/failure, malformed date/missing supplier, scaffold/context ID/method/apex substitutions, external schema hints/xml:base/DTD/unsupported root rejection; cache hash tampering and matched-hash import escape rejected; atomic invocation blocked; missing process/timeout/compile exit cannot pass. Schema versions explicitly identified, not mixed into provider approval. Engine failure stubs only test blocked boundaries; positive/negative full XSD controls use real Docker xmllint, and xmlsec1 mathematical verification is real. Repeated initial probe not counted twice.
+Source/schema evidence:15 public files2996593bytes original tree105440b9be6e3d817dfe8ba1bfba3fc968064c1c6cbb8841209b13dc1244db02; QA-derived tree b066b615332444c26e3e08912f99561a16c3c3afc48e57eccae464965be6a8b1. Explicit named profile replaces only the public old XAdES132 schema in the in-memory QA copy with pinned ETSI201601 bytes, rerouting its single DSIG import locally. Actual original/derived/source file hashes and change in zatca/UBL_SCHEMA_PROFILES.json. Not a new official SDK, not modifying the user-supplied package, not approval of a provider profile.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python .tools/ubl_schema_metadata.py
+Public profile metadata export succeeded. First attempted metadata export with ambient python failed ModuleNotFoundError:django before output; rerun under PDM succeeded. Ambient failure is not verification evidence and no Django/runtime substitution used for tests. Tracked test fixture code reproduces both profile derivations; ignored helper only writes sanitized hashes/labels/results.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 lock --check
+All exited0, no issues/schema/lock changes. New functions/CLI operate on supplied bytes and trusted local schema context, not tenant records, financial/stock operations or role grants. No PostgreSQL/session/authorization proof inferred from pure controls. Clean full-suite/CI not run; T077 and explicit tool/cache setup remain outstanding.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Build passed, manifest0f9eda216583930d972194d13289e3cabe4803b7a2b598dc53a7693a27d9d7d3. No dependency/lock changes. SDK/public raw schema/.tools/keys are excluded; an explicit accessible read-only pinned cache is needed for actual operator CLI use.
+Command: $env:OSM_REBUILD_WEB_PORT='8101'; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python manage.py canonical_invoice_hash --controls
+Command: (Invoke-WebRequest -Uri http://127.0.0.1:8101/health/ready/).StatusCode
+All passed, non-root/secret exclusion/runtime denial/live/ready/invalidHost/two-curve primitive/existing tenant login checks;8/8 exact canonical controls, readiness200. Existing PostgreSQL volume retained; no migration/admin/business writes or credentials changed; port override restored; no authenticated workflow claim.
+Limits: XSD diagnostics are for the named pinned profile, not EN/KSA/business rules, all lax extension semantics, complete XAdES/QR/PKIX or provider acceptance. Schema-pass metadata permanently closes cryptographic/full-XAdES/trust/provider approval/finalization/production flags; source SHA must be matched with separate signature/policy evidence. Original cache incompatibility is retained, not hidden by QA profile. No production signer/key vault/live-claim workflow, final artifact approval/chain progression/second document/issuance. M05 in_progress/M06 pending; T069/T091/profile/approval and R13 trust/sandbox gates remain. No cleanup deletions/push/remotes/legacy files/DB changes or production deployment.
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Final checks passed2026-11-13: dependency/completion evidence;781 legacy files/10 specifications/6 boundaries, diff exit0 with line-ending warnings only.
+
+
 ## T093 | passed
 Task: R10
 Step: R10-M05 explicit policy and data-object-format binding (ADR0041)

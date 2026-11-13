@@ -1,5 +1,5 @@
 {
-  "checked_on": "2026-11-12",
+  "checked_on": "2026-11-13",
   "source_page": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/Pages/E-Invoice-specifications.aspx",
   "page_update_displayed": "2026-01-12",
   "scope": "Selected XML1.2 type, buyer, amount, unit and temporal rules reviewed for M05. Deterministic candidates and explicit document definitions implemented. Real local SDK3.0.8 controls include successful standard cases and a signed noncanonical legacy-time QA specimen; canonical simplified UTC signing and negative rounding remain unverified/rejected. No provider or compliance evidence. Selected official EGS/security lifecycle reviewed2026-11-12; identity registry and test-only generation claims implemented under ADR0030–0032; canonical hashing independently verified in T084/ADR0033. No actual counter allocation or credential/signing implementation.",
@@ -152,5 +152,18 @@
       "https://uri.etsi.org/01903/v1.3.2/XAdES01903v132-201601.xsd",
       "https://www.w3.org/TR/xmldsig-core1/"
     ]
+  },
+  "ubl_envelope_schema_review": {
+    "date": "2026-11-13",
+    "decision": "ADR0042",
+    "evidence": "T094 / UBL_SCHEMA_PROFILES.json",
+    "scope": "OASIS UBL2.1 sections5.2/5.3/6.2 scaffold/context; actual full-document XSD diagnostics only. Does not claim full ETSI semantics, provider approval, KSA/EN, QR or PKIX.",
+    "primary_references": [
+      "https://docs.oasis-open.org/ubl/os-UBL-2.1/UBL-2.1.html",
+      "https://gnome.pages.gitlab.gnome.org/libxml2/xmllint.html"
+    ],
+    "original_schema_tree_sha256": "105440b9be6e3d817dfe8ba1bfba3fc968064c1c6cbb8841209b13dc1244db02",
+    "qa_derived_schema_tree_sha256": "b066b615332444c26e3e08912f99561a16c3c3afc48e57eccae464965be6a8b1",
+    "provider_profile_approved": false
   }
 }

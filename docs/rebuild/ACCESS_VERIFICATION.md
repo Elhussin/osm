@@ -1,5 +1,7 @@
 # R02 — التهديدات وخطة إثبات العزل
 
+ADR0042: test_ubl_schema يختبر فاتورة كاملة موقعة صناعيًا مع إثبات بصمة المصدر قبل/بعد الغلاف، وربط proof السياسة بنفس raw SHA وفحص xmlsec1 وXSD فعلي. الأصل والمشتق منفصلان ببصمتين؛ أخطاء بيانات/غلاف وروابط وschema hints/cache/imports/atomic/timeout/compile تفشل. لا شهادة provider أو full XAdES/صلاحيات/tenancy أو اعتماد إصدار من هذه الاختبارات الخالصة.
+
 ADR0041: test_signature_policy يتحقق من رفض استبدال URI/hash/MimeType أو ObjectReference حتى مع إعادة حساب المراجع والتوقيع، ومن رفض السياسة implied والتحويلات/البنية غير المدعومة. عينات حقيقية لكلا المنحنيين تقارن بـxmlsec1 ومخطط ETSI للخصائص فقط، وapproval/full-XAdES/invoice-schema/QR/trust/finalization تبقى false. لا إثبات tenancy/DB أو full invoice schema من هذه الاختبارات.
 
 ADR0040: test_reference_verification يختبر الربط الرياضي الحقيقي وتغيير/إعادة توقيع مراجع ووقت وشهادة وتحويلات، ومقارنة xmlsec1 مستقلة2/2 مع SignedInfo. اختبار تغطية فارغة يثبت أن رياضيات سليمة لا تعني تغطية بيانات الأعمال؛ واختبار QR مستبعد يظل qr_verified=false. لا إثبات عزل PostgreSQL أو سياسة/QR/schema/trust كاملة من هذه الحالات.

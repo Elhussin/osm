@@ -116,3 +116,6 @@ T069: الحزمة المحلية3.0.8 ترفض التقريب السالب، و
 
 
 قبول ADR0041/T093: سياسة صريحة تطابق HTTPS identifier وبصمة32bytes متوقعة من السياق، ووصف text/xml يشير إلى Id مرجع الفاتورة، دون URI fetch أو transforms. رفض استبدالات حتى مع توقيع ومراجع صحيحين، ومقارنة رياضية ومخطط ETSI201601 مستقل لـSignedProperties بكاش مثبت وcatalog/--nonet. لا إثبات قبول policy URI/hash لدى الهيئة أو full UBL/invoice schema/XAdES/QR/PKIX أو إكمال للسلسلة.
+
+
+قبول ADR0042/T094: scaffold UBL وروابط expected IDs، فاتورة صناعية كاملة تحافظ على digest وUTC-Z مع غلاف/سياسة/مراجع رياضية صحيحة؛ فحص XSD فعلي offline بشجرة pinned snapshot. رفض بيانات/مكونات ناقصة وتغيير IDs/طرق/URI hints/cache/hash/path/compile/timeout/atomic، وتمييز أصل SDK الرافض V2 عن ملف QA منفصل محدث، بلا تعديل المصدر أو fallback. لا profile approval أو كامل XAdES/QR/PKIX/سير مفاتيح وتوقيع مفوض أو finalization/تقدم سلسلة.
