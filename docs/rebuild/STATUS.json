@@ -11,7 +11,8 @@
     "R10-M05 EGS: unit preparations T078, independent document preparations T079 and test-only exclusive work slots/versioned recovery claims T082 implemented. Actual ICV/PIH chain, next document after finalization, final artifacts and protected certificates/keys remain unimplemented; canonical hash controls passed T084 and first test input fixed in T085 and canonical result persisted in T086; unverified artifact candidates staged in T087 with local SDK diagnostic attempts T088 (not certificate trust), detached crypto primitive T089 only (no XAdES/trust/key store), no completed chain or next document; no production reservation or issuance authority. Artifact writes must use the current-claim fence inside their transaction.",
     "Verification: T077 collided with an independently running full suite on test_optics_rebuild_dev. T078 passed on dedicated test_optics_rebuild_egs_registry; shared-suite results affected by collision require clean rerun and are not claimed as current acceptance. Do not run concurrent tests on the same database.",
     "R10-M05 T091 transform profile: supported verifier uses explicit W3C-relative exclusions. ZS03 example has leading //; actual XPath controls prove a different/empty-coverage result. Independent xmlsec1 math success alone is not business coverage or ZATCA acceptance; provider/official-profile resolution still required. See zatca/REFERENCE_VERIFICATION.md.",
-    "R10-M05 T094: original pinned SDK schema tree lacks current SigningCertificateV2 support in full signed invoice. Separate named QA UBL/ETSI201601 profile passed independently; original source remains unchanged. Provider acceptance of a selected schema/policy/transform profile is unverified; never silently fallback or claim a newer official SDK."
+    "R10-M05 T094: original pinned SDK schema tree lacks current SigningCertificateV2 support in full signed invoice. Separate named QA UBL/ETSI201601 profile passed independently; original source remains unchanged. Provider acceptance of a selected schema/policy/transform profile is unverified; never silently fallback or claim a newer official SDK.",
+    "R10-M05 T096: qa-rawhash-raw64-spki-certsig-v1 is diagnostic only. Raw hash32bytes, XMLDSig SignatureValue association, DER SPKI and certificate.signature byte binding are not verified provider QR encoding/issuer trust. No automatic alternate encodings or claim that SignedInfo signature independently signs tag6. Official/provider representation and coverage evidence remains required."
   ],
   "tasks": [
     {
@@ -356,7 +357,8 @@
             "T091",
             "T093",
             "T094",
-            "T095"
+            "T095",
+            "T096"
           ],
           "milestones": [
             {
@@ -557,6 +559,18 @@
               "evidence": [
                 "T095"
               ]
+            },
+            {
+              "id": "qr_source_signature_binding",
+              "status": "done",
+              "depends_on_milestones": [
+                "qr_tlv_binding",
+                "reference_digest_verification"
+              ],
+              "scope": "Explicit QA representation and independently regenerated immutable financial source plus freshly recomputed signature/reference proofs; not provider QR approval.",
+              "evidence": [
+                "T096"
+              ]
             }
           ]
         },
@@ -620,7 +634,7 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "R10-M05: T095 strict QR transport and trusted expected-byte matching complete after T094. Next review explicit cryptographic tag representation and derive expected QR fields independently from immutable financial context and exact-byte signature/certificate proofs; current opaque-field matching is NOT QR semantic/cryptographic approval. Then protected signing material/live claim and persistent proof integration before final artifact lifecycle. T069/T091/T094 original schema/policy/transform compatibility and R13 trust/sandbox remain unresolved. No production signing/finalization/chain advance; M05 in_progress, M06 pending; T077 full-suite rerun outstanding.",
+  "next_work": "R10-M05: T096 independent reconstructed financial source and fresh signature/reference-to-QR association complete under explicit QA rawhash/raw64/SPKI/certsig profile, NOT approved QR/provider semantics. Next orchestrate signature-policy/envelope/schema/QR proofs on identical exact bytes with explicit contexts and bind to saved source/live claim/persistent evidence; protected signing material and final artifact lifecycle follow. No certificate issuer/path verification from tag9 match; SignedInfo signature association is not a detached signature over tag6. Resolve QR representation, T069/T091/T094 SDK/schema/policy/transform compatibility with official/provider evidence; R13 trust/sandbox separate. No production signing/finalization/chain advance; M05 in_progress/M06 pending; T077 full-suite rerun outstanding.",
   "manual_testing": {
     "checked_on": "2026-11-13",
     "docker_web": "Healthy updated Docker web8101 with offline UBL schema diagnostic helper/CLI. Runtime/container/crypto and invoice-hash8/8 controls passed; readiness200. No migrations/business writes; schema caches remain external and must be supplied/pinned explicitly.",

@@ -1,5 +1,24 @@
 # سجل الاختبارات
 
+## T096 | passed
+Task: R10
+Step: R10-M05 independent financial source / signature / QR association (ADR0044)
+Date: 2026-11-13
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k QrSourceTests --failfast
+5/5 passed in170.670s; runner collected original5 cases before the independent standard/second-curve case was added. Real Docker xmllint C14N1.1 transports used, fresh ECDSA verification/reference digest checks, independent xmlsec1 verifies2/2 on complete synthetic signed simplified invoice. Source snapshot regenerated and exact raw source proof correlated. Mutation of excluded QR seller/total/hash/signature/key/certificate-signature bytes rejected after intact reference/signature verification. Changed trusted financial source and candidate financial tampering rejected; certificate substitution, explicit-profile/no-fallback and nonindependent QR-bearing context rejected. Base64 versions of raw QA hash/signature refused. All private material freshly generated synthetic, no sample/provider credentials.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k standard_invoice_other_supported_curve --failfast
+1/1 passed in38.735s: complete synthetic standard invoice with explicit commercial buyer/payment/supply context, secp256r1, fields1–8 only. First5 cases used secp256k1/simplified. These independent cases use actual engine invocations; no shared DB or business writes. Combined6 new cases, not double-counted. Mathematical/profile association only, not SDK/schema/full-XAdES/provider/trust approval; certificate.signature bytes are matched, not issuer-verified. Tag7 signs SignedInfo, not independently tag6.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k QrTlvTests -k FiscalXmlTests -k CanonicalHashBoundaryTests -k SdkProtocolTests --failfast
+30/30 passed in0.142s (6 transport and24 financial/hash/protocol regressions). Total36 distinct local cases. Existing boundary stubs are not additional actual SDK evidence. No database setup, no PostgreSQL/session/authorization proof inferred, no new DB models/migrations/role/HTTP/dependencies. Full-suite/CI/T077 rerun not claimed; T069/T091/T094 and QR representation/issuer trust remain open.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Exited0, no issues. No Docker rebuild/restart: current8101 image remains T094, not these internal new helper modules. Primary ZS03 URL found via official-domain search; existing local PDF SHA2569049935ee34f9d491c592151506984944d036b5f946f77b443321bf580e704d4 rechecked unchanged. Source section4.1 tag interpretation reviewed; no claim of provider representation or sandbox. No external business/provider calls, chain advance or issuance. Next task/blockers recorded in STATUS.json.
+
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+All exited0. Dependency/completion-evidence checks passed; discovery unchanged781 tracked legacy files/10 acceptance specifications/6 boundary checks. Static only, no inventory refresh/deletions/legacy changes. Diff line-ending warnings only. No push/remotes changed.
+
 ## T095 | passed
 Task: R10
 Step: R10-M05 QR TLV transport / explicit expected-byte binding (ADR0043)

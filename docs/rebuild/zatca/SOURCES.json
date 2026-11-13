@@ -178,5 +178,16 @@
     "scope": "Strict TLV transport and trusted byte matching only; cryptographic representation and source derivation remain unverified",
     "report": "QR_TRANSPORT.md",
     "provider_profile_approved": false
+  },
+  "qr_source_review": {
+    "date": "2026-11-13",
+    "source": "ZS03",
+    "pages": [
+      25,
+      26
+    ],
+    "scope": "Existing pinned source reviewed; raw hash32bytes and tag meanings. Explicit QA profile only; signature-over-SignedInfo association does not prove separate signature over tag6, nor provider wire representation.",
+    "report": "QR_SOURCE.md",
+    "provider_profile_approved": false
   }
 }
