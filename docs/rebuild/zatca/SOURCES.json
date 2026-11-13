@@ -165,5 +165,18 @@
     "original_schema_tree_sha256": "105440b9be6e3d817dfe8ba1bfba3fc968064c1c6cbb8841209b13dc1244db02",
     "qa_derived_schema_tree_sha256": "b066b615332444c26e3e08912f99561a16c3c3afc48e57eccae464965be6a8b1",
     "provider_profile_approved": false
+  },
+  "qr_transport_review": {
+    "date": "2026-11-13",
+    "source": "ZS03",
+    "pages": [
+      25,
+      26
+    ],
+    "section": "4.1",
+    "live_fetch": "502; pinned existing PDF and extracted text reviewed; SHA256 unchanged",
+    "scope": "Strict TLV transport and trusted byte matching only; cryptographic representation and source derivation remain unverified",
+    "report": "QR_TRANSPORT.md",
+    "provider_profile_approved": false
   }
 }

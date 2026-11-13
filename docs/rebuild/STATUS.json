@@ -355,7 +355,8 @@
             "T090",
             "T091",
             "T093",
-            "T094"
+            "T094",
+            "T095"
           ],
           "milestones": [
             {
@@ -545,6 +546,17 @@
               "evidence": [
                 "T094"
               ]
+            },
+            {
+              "id": "qr_tlv_binding",
+              "status": "done",
+              "depends_on_milestones": [
+                "ubl_envelope_schema"
+              ],
+              "scope": "Bounded explicit TLV transport and trusted expected-byte binding only; no cryptographic representation inference or QR approval.",
+              "evidence": [
+                "T095"
+              ]
             }
           ]
         },
@@ -608,7 +620,7 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "R10-M05: restricted UBL envelope and pinned offline full-document XSD diagnostics passed T094, including complete synthetic current-policy signed invoice with stable source digest/UTC-Z. Original SDK XSD rejects V2; explicit separate QA-derived UBL/ETSI201601 tree passes, NOT provider approval or automatic replacement. Next QR TLV/source/signature/certificate binding, then integrate exact-byte proofs under protected signing material/live claim and persistent validation before final artifact lifecycle. Resolve original-vs-derived schema, policy and XPath profile compatibility plus T069 with official/provider evidence; R13 trust/sandbox separate. No production signing/finalization/chain advancement/next document; M05 in_progress, M06 pending; T077 full-suite rerun outstanding.",
+  "next_work": "R10-M05: T095 strict QR transport and trusted expected-byte matching complete after T094. Next review explicit cryptographic tag representation and derive expected QR fields independently from immutable financial context and exact-byte signature/certificate proofs; current opaque-field matching is NOT QR semantic/cryptographic approval. Then protected signing material/live claim and persistent proof integration before final artifact lifecycle. T069/T091/T094 original schema/policy/transform compatibility and R13 trust/sandbox remain unresolved. No production signing/finalization/chain advance; M05 in_progress, M06 pending; T077 full-suite rerun outstanding.",
   "manual_testing": {
     "checked_on": "2026-11-13",
     "docker_web": "Healthy updated Docker web8101 with offline UBL schema diagnostic helper/CLI. Runtime/container/crypto and invoice-hash8/8 controls passed; readiness200. No migrations/business writes; schema caches remain external and must be supplied/pinned explicitly.",

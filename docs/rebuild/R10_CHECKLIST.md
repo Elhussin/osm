@@ -119,3 +119,5 @@ T069: الحزمة المحلية3.0.8 ترفض التقريب السالب، و
 
 
 قبول ADR0042/T094: scaffold UBL وروابط expected IDs، فاتورة صناعية كاملة تحافظ على digest وUTC-Z مع غلاف/سياسة/مراجع رياضية صحيحة؛ فحص XSD فعلي offline بشجرة pinned snapshot. رفض بيانات/مكونات ناقصة وتغيير IDs/طرق/URI hints/cache/hash/path/compile/timeout/atomic، وتمييز أصل SDK الرافض V2 عن ملف QA منفصل محدث، بلا تعديل المصدر أو fallback. لا profile approval أو كامل XAdES/QR/PKIX/سير مفاتيح وتوقيع مفوض أو finalization/تقدم سلسلة.
+
+ADR0043/T095: strict QR transport matches explicitly trusted expected byte fields against one root payload and exact source hash. No HTTP/roles/tenant DB access, no authorization or tenancy proof from pure tests. Tests cover malformed/truncated/duplicate/wrapped/missing/context-substituted payloads and false approval gates. Independent financial/signature/certificate derivation and protected live-claim integration remain unfinished; no finalization or chain advance.

@@ -1,5 +1,22 @@
 # سجل الاختبارات
 
+## T095 | passed
+Task: R10
+Step: R10-M05 QR TLV transport / explicit expected-byte binding (ADR0043)
+Date: 2026-11-13
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k QrTlvTests --failfast
+6/6 passed in0.030s. Full synthetic unsigned financial invoices contain opaque artificial binary cryptographic fields, NOT genuine signatures/certificates. Both explicit document kinds, Arabic UTF8 octet bounds, binary preservation, every tag substitution, canonical Base64/length/order/truncation/duplicates/missing/trailing/UTF8/control rejection, wrapped/duplicate/missing root QR, MIME/nested markup/DTD and malformed expected context covered. All approval/trust/finalization flags remain false.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k QrTlvTests -k FiscalXmlTests -k CanonicalHashBoundaryTests -k SdkProtocolTests --failfast
+30/30 passed in0.090s:6 new and24 regression controls, no database setup; first probe not counted twice. Existing process-boundary stubs in regression tests are not new real-engine/SDK approval. No DB/permissions/session changes and no PostgreSQL tenancy evidence inferred. No full-suite/CI/provider/sandbox verification; T077 outstanding. No Docker rebuild required for this internal unexposed helper; existing8101 image remains T094 and does not yet contain this module.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Exited0; no system-check issues. No dependencies/models/migrations/financial or stock writes. Primary source review: ZS03 pinned PDF SHA2569049935ee34f9d491c592151506984944d036b5f946f77b443321bf580e704d4 unchanged, section4.1 pp25–26 extracted text reviewed. Live official URL returned502; no substitute source or provider call. Transport matching does not settle cryptographic representations, source semantics or trust. Next work recorded in STATUS.json.
+
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+All exited0. Rebuild dependency/evidence checks passed; discovery unchanged781 tracked legacy files/10 specifications/6 boundary checks, static evidence only. No legacy edits or deletions/inventory refresh. Diff check has line-ending warnings only. No push or remote changes.
+
 ## T094 | passed
 Task: R10
 Step: R10-M05 restricted UBL signature envelope and whole-invoice XSD diagnostics (ADR0042)

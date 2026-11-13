@@ -138,3 +138,5 @@ ADR0025: خدمة تقرير فحص المرشح تعيد invoice.read ووصو�
 إعداد InvoiceDocumentRevision يحتاج invoice.create وinvoice.read ونطاق الشركة والفرع ورابط العميل الحالي؛ تعاد الصلاحيات قبل إعادة الطلب المحفوظ. النوع صريح: أفراد أو منشأة سعودية مسجلة. بيانات المنشأة المالية لا تؤخذ من معرف العميل أو اسمه السريري. القراءة التاريخية للفاتورة عبر invoice.read تعرض بيانات المشتري التجاري الثابتة دون منح صلاحية ملف طبي. لا تتغير قوالب الأدوار.
 
 مرشح XML داخلي مفوض من الفاتورة الثابتة، دون endpoint تنزيل أو كتابة أو حقول EGS في HTTP. لا ينشئ قيدًا أو مخزونًا. SDK أداة تحقق تطويرية منفصلة، ترفض التنفيذ داخل معاملة قاعدة البيانات؛ لا تفتح نتائجها بوابة الإصدار تلقائيًا. انظر ADR0024 وzatca/SDK_COMPATIBILITY.md.
+
+ADR0043/T095: strict QR transport matches explicitly trusted expected byte fields against one root payload and exact source hash. No HTTP/roles/tenant DB access, no authorization or tenancy proof from pure tests. Tests cover malformed/truncated/duplicate/wrapped/missing/context-substituted payloads and false approval gates. Independent financial/signature/certificate derivation and protected live-claim integration remain unfinished; no finalization or chain advance.
