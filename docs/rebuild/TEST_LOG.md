@@ -1,5 +1,31 @@
 # سجل الاختبارات
 
+## T106 | passed
+Task: R10
+Step: R10-M05 saved candidate readiness/recovery diagnostic projection (ADR0050)
+Date: 2026-11-14
+Command: save OSM_REBUILD_DB_NAME; set optics_rebuild_candidate_readiness; pwsh -NoProfile -File rebuild/pdm.ps1 run test -k CandidateReadinessTests --failfast 2>&1 | Tee-Object -FilePath rebuild/.tools/candidate-readiness-tests.log; retain child exit; restore previous override in finally.
+3/3 PostgreSQL cases passed in383.127s, dedicated test_optics_rebuild_candidate_readiness created/migrated/destroyed normally. Missing/current local proof, SDK failed/blocked/passed, no-SDK marker, recovery with historical local/SDK indicators and current-claim recheck sequencing covered. Old-claim read denied. Candidate/proof/diagnostic/audit and financial/stock counts unchanged by reads; tool mocks not called. Same-source distinct candidate counts isolated; unknown UUIDs denied. Superuser flag alone cannot bypass, role/branch revocation and cross-company access denied before proof counts. These tests seed immutable evidence through explicit storage-boundary SDK/bundle stubs, NOT actual new SDK/math/provider acceptance; real signed pipeline remains T105. No network/key/config/engine reads by readiness, no automatic claim/recovery transition. Long returned runtime recorded without performance/full-suite inference; T077 clean full-suite/CI rerun outstanding.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k CandidateReadinessBoundaryTests --failfast
+1/1 passed in0.000s. Malformed report/source binding, mismatched candidate and unsupported authority bits/types rejected without raw values. Pure helper case is not SQL/session/tenancy evidence. Added after initial PostgreSQL runner collected3; combined4 distinct new cases, no repeated/double-counted result.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 lock --check
+All exited0, no system/pending model/lock changes, no new migrations/roles/HTTP/CLI/session behavior. Read-only means no persistent row changes, with a SELECT FOR UPDATE access fence to serialize authorization/evidence writers. Projection does not execute cryptographic validation or attest current file/secret/provider availability. All readiness/issuer/provider/finalization/chain/production gates stay closed even for saved local proof plus SDK passed.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Passed, manifest list bc71afeb764322245a536aa050d709b64a5048e7e15de6fe16aaaf039b2f15ad (manifest c7c06c1fc9ffcf7bfde9d28adaf31f11f9b8f8c2e84c62e3d0c1617ee8631d1b). No actual deployment secrets/raw cache/test artifacts embedded.
+Command: save OSM_REBUILD_WEB_PORT; set8101; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait web; restore previous override in finally.
+Updated web8101 healthy, existing volume retained, other8100 process untouched; no migrations required.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+Both passed runtime privilege/non-root/runtime-only/no secrets-artifacts, ready/live/invalid-host/crypto and existing tenant login page. Direct Django import of CandidateReadiness/candidate_readiness_for and constant closed-gate assertions passed. Not a new UI or authenticated manual readiness flow; no actual manifest/key enabled. Next authorized presentation/history and official/final lifecycle gates recorded in STATUS.json. No legacy/push/remotes changes.
+
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+All exited0. Rebuild dependency/completion evidence checks passed. Discovery unchanged781 legacy files/10 specifications/6 boundaries (static only); no legacy edits/deletions/inventory refresh/migration cleanup. Diff line-ending warnings only. No push/remotes changed.
+
 ## T105 | passed
 Task: R10
 Step: R10-M05 protected SignedInfo composition and atomic local signed candidate/proof worker (ADR0049)

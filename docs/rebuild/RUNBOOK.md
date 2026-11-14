@@ -248,3 +248,7 @@ SIGNING_KEY_ROOT وSIGNING_PASSWORD_ROOT (ببادئة OSM_REBUILD_) يحدده�
 ## عامل المرشح الموقع التجريبي — ADR0049
 
 stage_protected_signed_candidate واجهة عامل داخلية فقط من source_candidate_id/reservation_id/claim_id/actor ومفتاح عملية وسبب. يبني من unsigned_xml المحفوظ، يختار إعدادات النشر والمفتاح المشفر، ويوقع SignedInfo الحقيقي ويعيد فحص الملف قبل حفظ مرشح ودليل محلي معًا. لا XML أو digest أو مفتاح/مسار من HTTP، ولا HTTP/CLI جديد. إعادة العملية بالهوية نفسها لا تعيد التوقيع؛ تجدد المطالبة عند تدوير النشر. تفاصيل [SIGNED_CANDIDATE_WORKER](zatca/SIGNED_CANDIDATE_WORKER.md). المرشح يبقى unverified، والبوابات الرسمية مغلقة ولا ICV/PIH جديد أو artifact نهائي. لم تهيأ إعدادات/مفاتيح حقيقية للتشغيل المحلي.
+
+## قراءة جاهزية المرشح والتعافي — ADR0050
+
+candidate_readiness_for خدمة داخلية فقط تأخذ actor/reservation/claim/candidate، وتقرأ الأدلة المحفوظة تحت المطالبة الحالية. ترجع حالات local الحالية/التاريخية/الناقصة وSDK وأكواد إجراءات مقترحة دون تشغيلها أو قراءة ملفات إعداد/مفاتيح أو كتابة سجل. بعد resume استخدم المطالبة الجديدة؛ تاريخ الأدلة يبقى محفوظًا ولا يمنح سلطة نشر. التفاصيل في [CANDIDATE_READINESS](zatca/CANDIDATE_READINESS.md). جميع البوابات مغلقة حتى مع نجاح التشخيص. لا شاشة أو HTTP/CLI جديد في هذه النقطة، ولا إعادة توقيع/استئناف/حذف تلقائي.

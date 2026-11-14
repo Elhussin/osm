@@ -363,7 +363,8 @@
             "T100",
             "T102",
             "T104",
-            "T105"
+            "T105",
+            "T106"
           ],
           "milestones": [
             {
@@ -635,6 +636,17 @@
               "evidence": [
                 "T105"
               ]
+            },
+            {
+              "id": "signed_candidate_readiness_projection",
+              "status": "done",
+              "depends_on_milestones": [
+                "protected_signed_candidate_worker"
+              ],
+              "scope": "Authorized read-only current-claim local/SDK evidence and recovery projection with permanently closed finalization/chain/provider gates; no tool/secret execution or state transition.",
+              "evidence": [
+                "T106"
+              ]
             }
           ]
         },
@@ -698,10 +710,10 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "R10-M05: T105 restricted protected SignedInfo/UBL/XAdES/QA QR composition from saved source and atomic paired signed-candidate/local-proof staging completed; exact-byte coordinator and independent xmlsec controls passed. Replay intent binds source/claim/manifest/cert/engine before random signing; concurrent outputs converge to one pair. Next implement signed-workflow readiness/recovery/diagnostic projection for saved pairs and explicit official-profile/SDK/issuer gates before authoritative final artifact/chain completion. Candidate remains unverified and no finalization/chain/next document/production issuance authority. Deployment context/keys remain unset; encrypted-file backend limitations unchanged. T069/T091/T094, QR encoding/policy/provider compatibility and R13 issuer/path trust/sandbox remain open; M05 in_progress/M06 pending; T077 full-suite rerun outstanding.",
+  "next_work": "R10-M05: T106 authorized read-only candidate readiness/recovery projection complete: saved local evidence current/historical/missing, SDK saved status/current-claim marker and bounded suggested next actions. No tool/key/config access, writes or automatic recovery; all finalization/advance/issue/submit/production gates always false. Next provide authorized diagnostic presentation/history using this bounded projection, then explicit final-lifecycle and official profile/issuer/provider gates before any authoritative final artifact/chain completion. This internal service is not a general financial-history reader for abandoned/reversed/profile-obsolete work. T069/T091/T094 and QR/policy/provider compatibility plus R13 issuer/path trust/sandbox remain open; context/keys unset; M05 in_progress/M06 pending; T077 full-suite rerun outstanding.",
   "manual_testing": {
     "checked_on": "2026-11-14",
-    "docker_web": "Healthy updated web8101 through ADR0049/T105. Runtime/container/crypto/login smoke and signed-worker import/default-disabled settings assertion passed. No real manifest/signing roots enabled, no manual authenticated ERP flow or real signing claimed. No new migrations;0027/0028 remain latest.",
+    "docker_web": "Healthy updated web8101 through ADR0050/T106; runtime/container/crypto/login smoke and readiness import/closed-gate assertions passed. Internal read service only, no new UI/HTTP or authenticated manual flow. No real manifest/signing roots enabled; no new migrations;0027/0028 remain latest.",
     "database": "existing independent PostgreSQL volume retained",
     "tenant_login": "Ready tenant login page returned200 in container smoke. No authenticated user workflow or credentials claimed.",
     "runbook": "docs/rebuild/RUNBOOK.md"
