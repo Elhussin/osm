@@ -1,5 +1,16 @@
 # سجل الاختبارات
 
+## T125 | passed
+Task: R10
+Step: scope/order review requested by user; documentation verification only, no functional milestone completion
+Date: 2026-11-14
+Command: inspect PLAN.md/STATUS.json, ADR0054/0055, current archive/invoice services and R10 acceptance
+Found integration preparation expanded inside M05 while M06/M07 remain pending. Declared step graph is acyclic, but acceptance has a semantic cycle: M05 waits on official integration evidence assigned to R13, and R13 is sequenced after R10 through R11/R12. This review does not invalidate passing implementation tests or claim an executed runtime defect. Added a concise current-status section before historical PLAN entries and recorded recommended local-acceptance vs official-activation separation. User direction requested before altering dependencies; existing atomic writer and payments milestones remain pending. No new preparatory milestone or business code added.
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+All passed2026-11-14, exit0 (line-ending notices only). Discovery unchanged:781 legacy tracked files,10 source-linked acceptance specs,6 boundaries. Static graph checks validate declared dependencies only; they do not detect the semantic acceptance cycle above. No functional/DB/browser tests required or claimed for this documentation-only review. No migrations, runtime config, data, gates, remotes or legacy files changed. Staged scope/local-secret scan passed before local commit; no push. Next: user's scope choice, then one concrete functional milestone with PostgreSQL evidence; blockers remain recorded in STATUS.
+
 ## T124 | passed
 Task: R10
 Step: R10-M05 final_artifact_checkpoint_policy (ADR0055), requirements portion before atomic writer
