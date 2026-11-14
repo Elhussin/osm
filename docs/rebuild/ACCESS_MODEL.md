@@ -1,5 +1,7 @@
 # R02 — نموذج الوصول وملكية البيانات
 
+ADR0054: genesis initialization requires provider.configure, company.manage and branch invoice.read/confirm with current membership before replay under AccessLock. Proposal selection requires current candidate/source/claim access before and after reading pinned public context outside atomic; no caller bytes/head/hash/approval and no superuser bypass. Tenant-only heads allow genesis INSERT only; final archives SELECT-only under runtime and unconditional SQL INSERT denial, with no HTTP/key read/engines or historical receipt reader added.
+
 ADR0042 سياق envelope identifiers/schema root/profile/hash يأتي من إعداد خادم موثوق لا من wire XML أو HTTP. CLI المحلي يفحص bytes supplied فقط ولا يقرأ tenant أو keys. لا منح جديدة أو endpoint أو موافقة profile/توقيع من نجاح XSD، ويجب أن يعاد التفويض وتثبيت المطالبة عند ربط العامل لاحقًا.
 
 ADR0041 السياسة المتوقعة تأتي من سياق خادم موثوق لا من XML/HTTP؛ التحقق يطابق المعرف والبصمة فقط ولا يجيز سياسة قانونية أو اعتماد provider. لا endpoint أو CRUD أو تخزين policy/member أو صلاحية جديدة؛ الربط بعامل مفوض ومطالبة ومخزن مفاتيح ما زال مطلوبًا. لا جلب URI أو تشغيل policy transforms من المدخل.

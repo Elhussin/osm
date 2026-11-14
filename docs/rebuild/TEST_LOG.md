@@ -1,5 +1,49 @@
 # سجل الاختبارات
 
+## T123 | passed
+Task: R10
+Step: R10-M05 final_artifact_storage_foundation (ADR0054)
+Date: 2026-11-14
+Command: copy0030/0031 and test_archive_foundation.py into the existing ignored allowlisted QA app context; docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_archive_foundation --verbosity 2 --noinput
+Final11/11 passed in190.044s, exit0, actual PostgreSQL16 on disposable private-network optics-rebuild-portable-pg-20261114 with512MB shm, synthetic credentials and separate test_optics_rebuild_portable_linux. No concurrent suite on that DB. Logs: ignored archive-foundation-build-final.log and archive-foundation-tests-final.log. Covers genesis same/different-key concurrency/idempotency/payload conflict, atomic audit rollback, explicit provider/company/branch grants and withdrawal/replay, superuser/cross-tenant denial, saved source/context binding outside atomic and reauthorization/live-claim recovery, no private-key/process/read-side writes, raw SQL production/stale profile/non-genesis/source mismatch denial, unconditional final INSERT checkpoint even for owner, restricted runtime no archive writes/head changes, additive migration preserving source/candidate/input allocation bytes and no public application tables. Regression reproduces applied0030 wrong id-column failure then upgrades0031 and verifies key=1/missing-lock denial without live rollback. Existing candidate fixture boundaries are synthetic; no official engine/issuer acceptance from this suite. Cannot prove mutation of a persisted archive because INSERT is intentionally unavailable; no positive archive save or chain advancement claimed.
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_artifact_proofs.ArtifactProofTests.test_postgresql_guard_runtime_grants_and_additive_migration sales_tests.test_generation_reservations.GenerationReservationTests.test_atomic_initial_claim_replay_no_counter_or_sdk_and_abandonment_blocked sales_tests.test_configured_verification.ConfiguredVerificationTests.test_configured_context_records_selected_pins_and_replay_rotation_conflict sales_tests.test_finalization_contract sales_tests.test_egs_contract sales_tests.test_fiscal_xml.FiscalXmlTests --verbosity 2 --noinput
+33/33 regressions passed in56.638s, exit0:3 PostgreSQL cases cover existing restricted grants/additive migration, unchanged initial-reservation exclusivity/abandonment and pinned context/replay rotation;30 pure cases cover lifecycle/EGS/XML. Ran after the11-case suite destroyed its test DB. Log: ignored archive-foundation-regressions.log. Total44 distinct passing cases for this step,14 PostgreSQL and30 pure; repeated failed/preliminary subsets are not additional coverage. Host execution stalled during a device pause, then completed; no test failure/timeout in the final runs. No new official SDK/cryptographic acceptance claim.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 lock --check
+All exited0; no model drift, system issues or dependency/lock change.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run migrate-all
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run configure-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+All exited0. Live history read-only check found0029/0030 already applied to one ready independent rebuild tenant; restored historical0030 and applied forward0031 to public/tenant instead of rewriting migration history. Existing database volume and actual current port8100 preserved. Runtime restricted-role checks, non-root live/ready/invalid-host checks, detached two-curve crypto and tenant login passed; no authenticated manual business test. Synthetic QA resources stay ignored; no real manifest/private keys, issuance or network/provider integration activated.
+Limits/next: writer/atomic head advance/reservation completion/audit and historical receipt reader remain unimplemented, source counter1/unit one-to-one guards retained. Resolve approved kind-specific checkpoint/profile/issuer evidence before opening archive INSERT or claiming a second DB document. T069/T091/T094/QR/trust/sandbox remain open, M05 in_progress/M06 pending. No full-suite/browser/hosted CI rerun, push, legacy files/database, reset, cleanup deletion or migration removal.
+
+
+Command: read-only Django stdin query via docker compose run -T --rm admin pdm run python -
+Confirmed0031 applied in the one ready tenant and final archive table empty. Verified disposable QA container exact ID and optics-rebuild.qa label before docker stop optics-rebuild-portable-pg-20261114; --rm removed only that synthetic QA container, no runtime volume touched.
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Final checks passed2026-11-14, exit0 (Git line-ending notices only). Discovery unchanged:781 tracked legacy files,10 source-linked acceptance specs,6 boundary checks. No inventory refresh or deletions. Staged scope/ignored-artifact/local-secret scan passed before local commit; no push.
+
+## T122 | failed
+Task: R10
+Step: R10-M05 final_artifact_storage_foundation (ADR0054), intermediate fixture run
+Date: 2026-11-14
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_archive_foundation --verbosity 2 --noinput
+10 cases executed in179.729s on isolated PostgreSQL16;6 passed,1 failure and3 errors. Corrected test fixtures: role revocation uses keyword-only assignment_id; profile revision uses current expected_version; audit rollback baseline excludes the separately audited unit creation. No production guard or assertion weakened. Log: ignored archive-foundation-tests-fixed.log. This temporary QA image repaired0030 in place; a subsequent read-only live history check found0029/0030 already applied to one independent rebuild tenant, so historical0030 was restored and a forward0031 repair added before final verification/deployment. This run is not completion evidence.
+
+## T121 | failed
+Task: R10
+Step: R10-M05 final_artifact_storage_foundation (ADR0054), initial PostgreSQL run
+Date: 2026-11-14
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_archive_foundation --verbosity 2 --noinput --failfast
+Stopped after1 case/18.123s with1 error: new0030 head trigger referenced AccessLock.id instead of key. No genesis persisted; test DB destroyed. Log: ignored archive-foundation-tests-initial.log. Fixed forward in0031 after confirming0030 already applied in the independent rebuild DB; never deleted a migration or reset the runtime database. Isolated QA PostgreSQL server has512MB shm, private Docker networking and synthetic credentials; no legacy DB or real SDK/sample values used.
+
 ## T120 | passed
 Task: R10
 Step: R10-M05 final_artifact_lifecycle_contract (ADR0053), pure structural scope only

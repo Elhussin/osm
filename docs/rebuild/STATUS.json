@@ -689,9 +689,17 @@
             },
             {
               "id": "final_artifact_storage_foundation",
-              "status": "pending",
+              "status": "done",
               "depends_on_milestones": ["final_artifact_lifecycle_contract"],
               "scope": "Additive test-scope PostgreSQL archive/head/completion storage foundation and authorized saved-source binding, immutable membership/claim/sequence guards and runtime grants. Prove migration preservation, permissions, failure/rollback and concurrency in PostgreSQL. Keep official checkpoint gates closed and do not release existing reservation or claim real second-slot progression before an atomic completion service is tested.",
+              "evidence": ["T123"],
+              "verification": "ADR0054:44 distinct cases passed:11 new PostgreSQL (190.044s) and33 regressions (56.638s,3 PostgreSQL/30 pure). New cases cover genesis idempotency/concurrency/atomic audit, branch/tenant/revoked-role authorization, saved-source/public-context/live-claim binding, closed owner archive INSERT and restricted runtime grants, additive migration/source preservation/public absence. Applied0031 forward AccessLock repair preserving already-applied0030; runtime8100 healthy. No stored final archive, receipt reader, slot release, actual next document or compliance proof."
+            },
+            {
+              "id": "final_artifact_atomic_completion",
+              "status": "pending",
+              "depends_on_milestones": ["final_artifact_storage_foundation"],
+              "scope": "Define the official kind-specific completion checkpoint and evidence authority, then implement an additive atomic archive/head/reservation/audit writer and authorized historical receipt replay with PostgreSQL failure/concurrency/recovery proof. Do not open runtime archive INSERT, release reservations or allocate a real next document from local QA/SDK flags; unresolved provider/profile/issuer gates must remain explicit.",
               "evidence": []
             }
           ]
@@ -766,10 +774,10 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "Start final_artifact_storage_foundation after pure contract T120: additive test-scope archive/head/completion schema and authorized server-selected source/claim/receipt bindings, actual PostgreSQL guards/grants/migration/rollback/concurrency evidence before completion or slot release. T12030 distinct pure cases passed on Windows/Linux, not DB authority or a saved final artifact. M05 in_progress/M06 pending; checkpoints/T069/T091/T094/QR/trust/sandbox open, hosted CI deferred R14-M01. No push/activation.",
+  "next_work": "Next final_artifact_atomic_completion: resolve and record kind-specific official completion checkpoint/evidence authority before enabling any writer. Then implement atomic archive/head/reservation/audit and receipt-aware authorized recovery with PostgreSQL proof. T123 storage foundation done; M05 in_progress/M06 pending; T069/T091/T094/QR/trust/sandbox remain open. Current SQL unconditionally blocks archive inserts and existing counter1/unit reservation constraints remain; no real second document. Hosted CI deferred R14-M01; no push/activation.",
   "manual_testing": {
     "checked_on": "2026-11-14",
-    "docker_web": "Web8101 image unchanged through ADR0051/T110; main DB recreated with512MB shm preserving volume during audit T117. Runtime verify/smoke/login passed after resource update and again after stopping independent audit-db55433 (volume retained). Browser46 full suite passed T111; no authenticated manual flow or full manual-data reconciliation claimed. No runtime fixtures/real keys or issuance activated; no new migrations,0027/0028 latest. Temporary wake requests cleared.",
+    "docker_web": "2026-11-14 ADR0054/T123: actual current web port8100 preserved (user configuration had changed from earlier8101). Rebuilt image, applied forward0031 to public/one ready tenant, configured restricted grants; verify-runtime and container_smoke passed. Existing rebuild database volume retained, no authenticated manual-data workflow or real keys/issuance activated.",
     "database": "existing independent PostgreSQL volume retained",
     "tenant_login": "Ready tenant login page returned200 in container smoke. No authenticated user workflow or credentials claimed.",
     "runbook": "docs/rebuild/RUNBOOK.md"

@@ -7,6 +7,14 @@ def grant_tenant_runtime(cursor, schema, role):
     cursor.execute(sql.SQL("GRANT USAGE ON SCHEMA {} TO {}").format(schema_id, role_id))
     cursor.execute(sql.SQL("GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA {} TO {}").format(schema_id, role_id))
     cursor.execute(sql.SQL("GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA {} TO {}").format(schema_id, role_id))
+    for function in ("sales_guard_archive_head", "sales_guard_generation_archive"):
+        cursor.execute("SELECT to_regprocedure(%s)", [schema + "." + function + "()"])
+        if cursor.fetchone()[0]:
+            cursor.execute(sql.SQL("GRANT EXECUTE ON FUNCTION {}.{}() TO {}").format(schema_id, sql.Identifier(function), role_id))
+    for table, privileges in (("sales_fiscalarchivehead", "UPDATE, DELETE"), ("sales_fiscalgenerationarchive", "INSERT, UPDATE, DELETE")):
+        cursor.execute("SELECT to_regclass(%s)", [schema + "." + table])
+        if cursor.fetchone()[0]:
+            cursor.execute(sql.SQL("REVOKE " + privileges + " ON TABLE {}.{} FROM {}").format(schema_id, sql.Identifier(table), role_id))
     for function in ("finance_validate_journal", "finance_guard_period_void", "finance_guard_draft_state", "sales_guard_shift", "sales_validate_shift_event", "sales_guard_register_active", "sales_validate_order", "sales_validate_order_hold", "sales_validate_invoice", "sales_validate_invoice_reversal", "sales_guard_invoiced_order", "sales_validate_invoice_document", "sales_guard_validation_attempt", "sales_guard_egs_preparation", "sales_guard_fiscal_preparation", "sales_guard_generation_work", "sales_validate_generation_reservation", "sales_guard_reserved_abandonment", "sales_guard_generation_input", "sales_guard_generation_hash", "sales_guard_artifact_candidate", "sales_guard_artifact_validation", "sales_guard_artifact_proof"):
         cursor.execute("SELECT to_regprocedure(%s)", [schema + "." + function + "()"])
         if cursor.fetchone()[0]:

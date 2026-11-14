@@ -1,5 +1,7 @@
 # R02 — التهديدات وخطة إثبات العزل
 
+ADR0054/T123:11 PostgreSQL cases verify genesis permissions before replay, branch withdrawal, revoked integration role, superuser denial, cross-company no file read, role/current-claim changes during public context load, immutable genesis/runtime archive-write denial and migration/public-schema isolation. These stage checks do not replace I01-I20 or prove saved final-artifact authority. No final archive can be inserted at this stage.
+
 ADR0042: test_ubl_schema يختبر فاتورة كاملة موقعة صناعيًا مع إثبات بصمة المصدر قبل/بعد الغلاف، وربط proof السياسة بنفس raw SHA وفحص xmlsec1 وXSD فعلي. الأصل والمشتق منفصلان ببصمتين؛ أخطاء بيانات/غلاف وروابط وschema hints/cache/imports/atomic/timeout/compile تفشل. لا شهادة provider أو full XAdES/صلاحيات/tenancy أو اعتماد إصدار من هذه الاختبارات الخالصة.
 
 ADR0041: test_signature_policy يتحقق من رفض استبدال URI/hash/MimeType أو ObjectReference حتى مع إعادة حساب المراجع والتوقيع، ومن رفض السياسة implied والتحويلات/البنية غير المدعومة. عينات حقيقية لكلا المنحنيين تقارن بـxmlsec1 ومخطط ETSI للخصائص فقط، وapproval/full-XAdES/invoice-schema/QR/trust/finalization تبقى false. لا إثبات tenancy/DB أو full invoice schema من هذه الاختبارات.

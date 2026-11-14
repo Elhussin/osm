@@ -459,3 +459,51 @@ class FiscalArtifactProof(models.Model):
     reason = models.CharField(max_length=300)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class FiscalArchiveHead(models.Model):
+    egs_preparation = models.OneToOneField(EgsUnitPreparation, primary_key=True, on_delete=models.PROTECT, related_name="archive_head")
+    counter = models.PositiveBigIntegerField(default=0)
+    last_archive = models.OneToOneField("FiscalGenerationArchive", null=True, on_delete=models.PROTECT, related_name="current_head")
+    canonical_sha256 = models.CharField(max_length=64, null=True)
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=
+            Q(counter=0, last_archive__isnull=True, canonical_sha256__isnull=True) |
+            Q(counter__gt=0, last_archive__isnull=False, canonical_sha256__regex=r"^[a-f0-9]{64}$", canonical_sha256__isnull=False),
+            name="sales_archive_head_shape")]
+
+
+class FiscalGenerationArchive(models.Model):
+    """Future immutable completion receipt. Foundation SQL forbids INSERT."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    head = models.ForeignKey(FiscalArchiveHead, on_delete=models.PROTECT, related_name="archives")
+    reservation = models.OneToOneField(FiscalGenerationReservation, on_delete=models.PROTECT, related_name="archive")
+    candidate = models.OneToOneField(FiscalArtifactCandidate, on_delete=models.PROTECT, related_name="archive")
+    recorded_claim = models.ForeignKey(FiscalGenerationClaim, on_delete=models.PROTECT)
+    counter = models.PositiveBigIntegerField()
+    previous_hash = models.CharField(max_length=88)
+    xml = models.BinaryField()
+    raw_sha256 = models.CharField(max_length=64)
+    canonical_sha256 = models.CharField(max_length=64)
+    unsigned_sha256 = models.CharField(max_length=64)
+    financial_sha256 = models.CharField(max_length=64)
+    context_sha256 = models.CharField(max_length=64)
+    intent_sha256 = models.CharField(max_length=64)
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["head", "counter"], name="sales_archive_unit_counter")]
+
+    @property
+    def production_ready(self):
+        return False
