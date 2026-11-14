@@ -244,3 +244,7 @@ ADR0026: الخدمة الداخلية record_invoice_validation تولد وتح
 ## مزود مادة التوقيع التجريبي — ADR0048
 
 SIGNING_KEY_ROOT وSIGNING_PASSWORD_ROOT (ببادئة OSM_REBUILD_) يحددهما النشر فقط كجذرين منفصلين غير متداخلين خارج الكود، دون تفعيل افتراضي أو mounts في Compose. صيغة الملفات والقيود في [PROTECTED_SIGNING](zatca/PROTECTED_SIGNING.md). يلزم مفتاح PKCS8 مشفر وكلمة مرور bytes حرفية، وصلاحيات قراءة خاصة بالعامل وملفات read-only؛ لا تضع المفتاح/كلمة المرور في manifest أو .env أو الأوامر/السجلات. probe_signing_material يختبر التوافق بتحد ثابت لا بتوقيع فاتورة، ويعيد فحص الصلاحية والمطالبة قبل النتيجة. هذه واجهة داخلية دون HTTP/CLI؛ لم ينشأ مفتاح فعلي أو إجراء onboarding للهيئة. النشر المسؤول عن ACL/العزل وتجديد المطالبة عند تدوير السياق؛ backend الملفات ليس HSM/KMS.
+
+## عامل المرشح الموقع التجريبي — ADR0049
+
+stage_protected_signed_candidate واجهة عامل داخلية فقط من source_candidate_id/reservation_id/claim_id/actor ومفتاح عملية وسبب. يبني من unsigned_xml المحفوظ، يختار إعدادات النشر والمفتاح المشفر، ويوقع SignedInfo الحقيقي ويعيد فحص الملف قبل حفظ مرشح ودليل محلي معًا. لا XML أو digest أو مفتاح/مسار من HTTP، ولا HTTP/CLI جديد. إعادة العملية بالهوية نفسها لا تعيد التوقيع؛ تجدد المطالبة عند تدوير النشر. تفاصيل [SIGNED_CANDIDATE_WORKER](zatca/SIGNED_CANDIDATE_WORKER.md). المرشح يبقى unverified، والبوابات الرسمية مغلقة ولا ICV/PIH جديد أو artifact نهائي. لم تهيأ إعدادات/مفاتيح حقيقية للتشغيل المحلي.

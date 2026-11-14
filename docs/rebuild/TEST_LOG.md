@@ -1,5 +1,33 @@
 # سجل الاختبارات
 
+## T105 | passed
+Task: R10
+Step: R10-M05 protected SignedInfo composition and atomic local signed candidate/proof worker (ADR0049)
+Date: 2026-11-14
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k SignedCandidateTests --failfast 2>&1 | Tee-Object -FilePath rebuild/.tools/signed-candidate-tests.log; retain child exit.
+2/2 passed in70.816s. Actual new application composer (no copied SDK/test XML template) builds scaffold/certificate/policy/properties/references from checked exact unsigned source, uses protected encrypted synthetic key, signs C14N1.1 SignedInfo with DER-to-raw64 conversion, builds explicit QA QR and verifies full identical bytes. Real Docker canonical engines and pinned full-invoice QA XSD plus genuine ECDSA/reference/policy/source checks for simplified/secp256k1 and standard/secp256r1. Independent xmlsec1 verifies2/2 for both. Known QR seller/VAT/UTC timestamp and total115.00/VAT15.00 constants asserted independently; raw64 length and unchanged financial canonical digest checked. Wrong exact source/hash and atomic invocation rejected before key access. All provider/issuer/full-XAdES/QR approval/finalization/production flags false. Original SDK/relative-transform/schema/QA representation compatibility gates not closed.
+Command: save OSM_REBUILD_DB_NAME; set optics_rebuild_signed_worker; pwsh -NoProfile -File rebuild/pdm.ps1 run test -k ProtectedSignedWorkerTests --failfast 2>&1 | Tee-Object -FilePath rebuild/.tools/signed-worker-tests.log; retain child exit; restore previous override in finally.
+3/3 PostgreSQL cases passed in209.925s on dedicated test_optics_rebuild_signed_worker, created/migrated/destroyed normally. Genuine stored unsigned source/generation hash/baseline candidate to selected public context/external encrypted key/full actual composition and verification, atomically saved new candidate/local proof with exact source hashes; independent xmlsec1 refs2/2 on persisted bytes. Public Linux engine bytes copied into temporary host fixture only to match deployment pin while cross-platform test adapters execute that engine in Docker; no canned positive engine result. Replay returns same pair with one composer call, financial/stock effects unchanged, candidate remains unverified. Separate storage-boundary stubs exercise audit rollback of both rows, a barrier forces two distinct random raw outputs under one operation intent and one pair commits; recovery/revocation/cross-company scope prevents publication. Stubs are not cryptographic/provider evidence. No caller XML/digest/keys/config on worker API; all processing outside DB transaction and existing SQL current-claim fences used inside paired write. No shared DB collision/SQLite/full-suite/CI claim; T077 outstanding.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k ProtectedSigningTests -k VerificationContextTests -k StampCryptoTests --failfast
+16/16 relevant regression cases passed in1.442s, including actual two-curve encrypted provider/independent OpenSSL primitive checks and context/bounds/secret failures. Total21 distinct local cases:5 new and16 regression,3 PostgreSQL. No new provider/sandbox/official certificate calls or real secret material. Synthetic private fixtures outside repository cleaned by test harness; no raw key/password copied to tracked files/DB/manifest/logs.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 lock --check
+All exited0; no system issues/pending model/lock changes or new migrations. Existing0027/0028 latest; no role-template/auth/session/HTTP/CLI changes. No financial/counter/chain/final artifact operations introduced.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Passed, manifest list6848d663ef6402c73fbf2134fe9f9bb9b9fa324f38336828116b1332e7e10bb5 (manifest118a59146dcadba77cab4de4f3255cba3c965b2ce63d6f263c9d8e45dd7d945f). No actual secrets/raw cache/test artifacts embedded.
+Command: save OSM_REBUILD_WEB_PORT; set8101; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait web; restore previous override in finally.
+Healthy updated web8101, existing DB volume retained, other8100 process untouched, no migrations required.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+Both passed runtime privilege restrictions/non-root/runtime-only/no secret-artifacts, ready/live/invalid-host/crypto and existing tenant login page. Direct Django import of sales.signed_worker succeeded; boolean-only assertion confirmed empty verification manifest/pin and both signing roots. No actual deployment signing configuration or authenticated manual flow claimed. Signed candidates/proofs remain local QA diagnostics, not official final artifacts/issuer trust or issuance/chain advancement. Next readiness/recovery/official gates recorded in STATUS.json. No push/remotes/legacy changes.
+
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+All exited0. Rebuild dependency/completion evidence checks passed; discovery unchanged781 tracked legacy files/10 specifications/6 boundaries, static only. No legacy edits/deletions/inventory refresh or migration cleanup. Diff line-ending warnings only. No push/remotes changed.
+
 ## T104 | passed
 Task: R10
 Step: R10-M05 external encrypted test signing-material boundary / fixed-domain probe (ADR0048)
