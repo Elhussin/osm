@@ -1,5 +1,56 @@
 # سجل الاختبارات
 
+## T110 | passed
+Task: R10
+Step: R10-M05 authorized candidate diagnostics list/readiness/history UI (ADR0051)
+Date: 2026-11-14
+Command: save OSM_REBUILD_DB_NAME; set optics_rebuild_candidate_ui; pwsh -NoProfile -File rebuild/pdm.ps1 run test -k CandidateDiagnosticViewTests --failfast 2>&1 | Tee-Object -FilePath rebuild/.tools/candidate-ui-tests.log; retain child exit; restore previous override in finally.
+Final3/3 PostgreSQL HTTP cases passed in61.461s after T107/T109 fixture-only corrections. Dedicated test_optics_rebuild_candidate_ui created/migrated/destroyed normally. Server chooses live recovered claim despite old claim_id query, local history10/page and independent SDK page, invalid/out-of-range page handling, redacted HTML/no main action controls, POST405, same audit/business/candidate/proof/diagnostic counts measured AFTER login. Scope/link checks owner vs cashier, grant and branch withdrawal, unknown/cross-company404, obsolete profile scope empty before counts/details404, generic409 suppresses raw validation message. Evidence creation uses explicit SDK/bundle storage stubs; no fresh provider/crypto approval from UI data. Existing live-claim/source guard retained, not a general abandoned/reversed history reader.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run playwright install chromium
+Passed installation of matching Chromium/headless1248 (Chrome for Testing156.0.8078.4), FFmpeg1013/Winldd1007 into user browser cache; no project dependency/lock change. T108 missing-runtime result retained as blocked, not pass.
+Command: save OSM_REBUILD_DB_NAME; set optics_rebuild_candidate_browser; pwsh -NoProfile -File rebuild/pdm.ps1 run test-browser -k CandidateDiagnosticBrowserTests --failfast 2>&1 | Tee-Object -FilePath rebuild/.tools/candidate-browser-tests.log; retain child exit; restore previous override in finally.
+2/2 actual Chromium cases passed in29.169s on dedicated test_optics_rebuild_candidate_browser, destroyed normally. Authenticated synthetic tenant flow invoice->list->readiness, current/historical local evidence and all3 SDK labels/closed gates, native details visible, no main forms/buttons/raw hidden reason/schema metadata, no horizontal overflow at1440desktop and390phone with JS disabled. Screenshots .tools/ui-artifacts/candidate-diagnostics-desktop.png and candidate-diagnostics-phone.png visually reviewed: readable RTL, wrapped fingerprint, spaced panels, no clipping. Synthetic financial activation isolated in test fixture; no runtime/production invoice activation or actual keys. Browser fixtures use stubs for saved diagnostic observations, not live SDK/provider calls.
+Command: save OSM_REBUILD_DB_NAME; set optics_rebuild_invoice_ui_regression; pwsh -NoProfile -File rebuild/pdm.ps1 run test -k validation_history_http --failfast 2>&1 | Tee-Object -FilePath rebuild/.tools/invoice-ui-regression.log; retain child exit; restore previous override in finally.
+2/2 prior invoice-history PostgreSQL HTTP regression cases passed in38.407s on dedicated test_optics_rebuild_invoice_ui_regression, destroyed normally. Pagination/redaction/empty/no-side-effects/status/unsafe metadata/scope preserved with new conditional invoice link. Total7 distinct final cases:5 new (3HTTP+2browser) and2regression. Earlier failed/blocked attempts T107–109 not counted; no SQLite/same-test-DB concurrency/full-suite/CI claim. T077 clean full-suite rerun remains outstanding.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 lock --check
+All exited0; no model/migration/role/session/dependency changes. GET-only view scope and paged values prevent raw reports/XML/private context from reaching new HTML; current claim comes from server, generic409 on invalid evidence. No key/config/tool access or signing/resumption/issuance/submission/download endpoints added. Immutable role templates and no superuser bypass retained.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Passed, manifest list cd1dde12caff5618328b50036693642e3f86ecb284dd957c70218d481eb4129c (manifest e5cfaaa6fdaac28f64027dd6f7135ce14e99e4c65c3791deb59ab620bf39da47). Browser runtime/screenshots/raw caches/secret material excluded.
+Command: save OSM_REBUILD_WEB_PORT; set8101; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait web; restore previous override in finally.
+Updated web8101 healthy; existing DB volume retained, other8100 process untouched; no migrations required.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+Both passed runtime restrictions/non-root/runtime-only/no secrets-artifacts, ready/live/invalid-host/crypto and existing tenant login page. New authenticated UI exercised on isolated test server, not seeded into runtime DB/manual user flow. No actual deployment manifest/key or official/finalization/chain/production gates enabled. Next final-artifact lifecycle and official evidence gates recorded in STATUS.json. No push/remotes/legacy changes.
+
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+All exited0. Rebuild dependency/completion-evidence checks passed; discovery unchanged781 tracked legacy files/10 specifications/6 boundaries (static only). No legacy edits/deletions/inventory refresh or migration cleanup. Diff line-ending warnings only. No push/remotes changed.
+
+## T109 | failed
+Task: R10
+Step: R10-M05 candidate diagnostics UI read-only measurement (ADR0051)
+Date: 2026-11-14
+Command: dedicated OSM_REBUILD_DB_NAME=optics_rebuild_candidate_ui; pwsh -NoProfile -File rebuild/pdm.ps1 run test -k CandidateDiagnosticViewTests --failfast; restore previous override in finally.
+Rerun stopped after2 in40.243s: fixture measured audit count before login, then observed one authentication audit after login. Diagnostic page content/pagination assertions passed, but read-only count assertion failed. Moved baseline after successful login so reads/GET-only POST rejection, not authentication, are measured; no application audit behavior suppressed. DB destroyed normally; final rerun required.
+
+## T108 | blocked
+Task: R10
+Step: R10-M05 candidate diagnostics browser verification runtime (ADR0051)
+Date: 2026-11-14
+Command: dedicated OSM_REBUILD_DB_NAME=optics_rebuild_candidate_browser; pwsh -NoProfile -File rebuild/pdm.ps1 run test-browser -k CandidateDiagnosticBrowserTests --failfast; restore previous override in finally.
+Collected2, stopped after first in16.837s: Playwright headless Chromium1248 executable absent. Browser verification blocked, not passing/skip; no visual review claimed. Requested matching runtime with pwsh -NoProfile -File rebuild/pdm.ps1 run playwright install chromium. Test DB destroyed normally. Final real browser rerun required.
+
+## T107 | failed
+Task: R10
+Step: R10-M05 candidate diagnostics UI initial HTTP fixture (ADR0051)
+Date: 2026-11-14
+Command: dedicated OSM_REBUILD_DB_NAME=optics_rebuild_candidate_ui; pwsh -NoProfile -File rebuild/pdm.ps1 run test -k CandidateDiagnosticViewTests --failfast 2>&1 | Tee-Object -FilePath rebuild/.tools/candidate-ui-tests.log; restore previous override in finally.
+Collected3; first obsolete-source case passed, second failed during fixture setup (AttributeError: valid_sdk helper missing), stopped after2 in40.493s. Added the fixture helper alias and made username input explicit; no application rule relaxed. DB destroyed normally. Completion requires rerun; initial failure is not passing UI evidence.
+
 ## T106 | passed
 Task: R10
 Step: R10-M05 saved candidate readiness/recovery diagnostic projection (ADR0050)

@@ -22,3 +22,5 @@ table.billing-journal{min-width:0;table-layout:fixed}.billing-journal th,.billin
 .validation-history .diagnostic-hash { overflow-wrap:anywhere; word-break:break-all; }
 .validation-history details { min-width:0; }
 .validation-history summary { cursor:pointer; padding-block:.5rem; }
+
+.candidate-diagnostics{margin-block:1rem;min-width:0}.candidate-diagnostics .diagnostic-hash{overflow-wrap:anywhere;word-break:break-all}.candidate-diagnostics details{min-width:0}.candidate-diagnostics summary{cursor:pointer;padding-block:.5rem}

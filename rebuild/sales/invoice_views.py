@@ -39,4 +39,5 @@ def invoice_detail(request, invoice_id):
     history = Paginator(validation_attempts_for(request.user.pk, invoice_id=invoice.pk).only("id", "created_at", "report"), 10).get_page(request.GET.get("history_page"))
     history_rows = [_diagnostic_row(attempt) for attempt in history]
     return page(request, "sales/invoice.html", title=invoice.display_number, active_page="billing", invoice=invoice, rows=rows,
-        entry=entry, reversal=reversal, validation_history=history, validation_rows=history_rows)
+        entry=entry, reversal=reversal, validation_history=history, validation_rows=history_rows,
+        show_candidates=allowed(request.user.pk,'provider.configure') and allowed(request.user.pk,'invoice.confirm',[invoice.branch_id]))

@@ -364,7 +364,8 @@
             "T102",
             "T104",
             "T105",
-            "T106"
+            "T106",
+            "T110"
           ],
           "milestones": [
             {
@@ -647,6 +648,17 @@
               "evidence": [
                 "T106"
               ]
+            },
+            {
+              "id": "candidate_diagnostics_ui",
+              "status": "done",
+              "depends_on_milestones": [
+                "signed_candidate_readiness_projection"
+              ],
+              "scope": "GET-only authorized current-test-work candidate list/readiness and paged redacted proof/SDK history; no claims supplied by client, tools/secrets/actions or activation.",
+              "evidence": [
+                "T110"
+              ]
             }
           ]
         },
@@ -710,10 +722,10 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "R10-M05: T106 authorized read-only candidate readiness/recovery projection complete: saved local evidence current/historical/missing, SDK saved status/current-claim marker and bounded suggested next actions. No tool/key/config access, writes or automatic recovery; all finalization/advance/issue/submit/production gates always false. Next provide authorized diagnostic presentation/history using this bounded projection, then explicit final-lifecycle and official profile/issuer/provider gates before any authoritative final artifact/chain completion. This internal service is not a general financial-history reader for abandoned/reversed/profile-obsolete work. T069/T091/T094 and QR/policy/provider compatibility plus R13 issuer/path trust/sandbox remain open; context/keys unset; M05 in_progress/M06 pending; T077 full-suite rerun outstanding.",
+  "next_work": "R10-M05: T110 authorized GET-only invoice-linked candidate list/readiness and paged redacted local/SDK history completed (T107/T109 fixture failures and T108 missing browser retained; final tests pass). Server selects current claim, obsolete sources filtered before counts, generic409 on invalid evidence. No tools/keys/config/claim mutations/downloads/signing/submission in UI. Next define/implement authoritative final-artifact lifecycle/readiness gates with explicit official-profile/issuer evidence requirements; do not promote local QA proof/UI status into approval. T069/T091/T094 and QR/policy/provider compatibility plus R13 issuer/path trust/sandbox remain open; actual context/keys unset; M05 in_progress/M06 pending; T077 full-suite rerun outstanding.",
   "manual_testing": {
     "checked_on": "2026-11-14",
-    "docker_web": "Healthy updated web8101 through ADR0050/T106; runtime/container/crypto/login smoke and readiness import/closed-gate assertions passed. Internal read service only, no new UI/HTTP or authenticated manual flow. No real manifest/signing roots enabled; no new migrations;0027/0028 remain latest.",
+    "docker_web": "Healthy updated web8101 through ADR0051/T110. Authorized existing invoice/test preparations expose candidate diagnostics link; no real fixture or key configuration seeded into runtime DB. Runtime/container/crypto/login smoke passed. Dedicated synthetic authenticated browser tests desktop1440/phone390(no JS) and screenshots reviewed; no authenticated manual flow on runtime DB claimed. No new migrations;0027/0028 latest.",
     "database": "existing independent PostgreSQL volume retained",
     "tenant_login": "Ready tenant login page returned200 in container smoke. No authenticated user workflow or credentials claimed.",
     "runbook": "docs/rebuild/RUNBOOK.md"
