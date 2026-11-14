@@ -240,3 +240,7 @@ ADR0026: الخدمة الداخلية record_invoice_validation تولد وتح
 ## إعداد سياق التحقق العام — ADR0047
 
 المسار الداخلي للعامل record_configured_artifact_proof يختار إعداداته من OSM_REBUILD_VERIFICATION_MANIFEST وOSM_REBUILD_VERIFICATION_MANIFEST_SHA256 الممررين من النشر، دون HTTP أو قيم شهادة/ملف تحقق من المستخدم. غيابهما يبقيه غير متاح؛ لا يفعل إعداد Docker الحالي manifest أو مفتاحًا. وصف الحقول والحدود في [VERIFICATION_CONTEXT](zatca/VERIFICATION_CONTEXT.md). ملف عام read-only مثبت البصمة وشجرة مخططات ومحرك موثوقان متطلبات تشغيل؛ لا تضع مفتاحًا خاصًا أو كلمة مرور في manifest. عند تدوير النشر جدد مطالبة العمل لمنع العامل القديم، ولا تعد الملف سجل إبطال حيًا أو مخزن مفاتيح. جميع بوابات الاعتماد والإصدار مغلقة.
+
+## مزود مادة التوقيع التجريبي — ADR0048
+
+SIGNING_KEY_ROOT وSIGNING_PASSWORD_ROOT (ببادئة OSM_REBUILD_) يحددهما النشر فقط كجذرين منفصلين غير متداخلين خارج الكود، دون تفعيل افتراضي أو mounts في Compose. صيغة الملفات والقيود في [PROTECTED_SIGNING](zatca/PROTECTED_SIGNING.md). يلزم مفتاح PKCS8 مشفر وكلمة مرور bytes حرفية، وصلاحيات قراءة خاصة بالعامل وملفات read-only؛ لا تضع المفتاح/كلمة المرور في manifest أو .env أو الأوامر/السجلات. probe_signing_material يختبر التوافق بتحد ثابت لا بتوقيع فاتورة، ويعيد فحص الصلاحية والمطالبة قبل النتيجة. هذه واجهة داخلية دون HTTP/CLI؛ لم ينشأ مفتاح فعلي أو إجراء onboarding للهيئة. النشر المسؤول عن ACL/العزل وتجديد المطالبة عند تدوير السياق؛ backend الملفات ليس HSM/KMS.

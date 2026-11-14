@@ -361,7 +361,8 @@
             "T096",
             "T098",
             "T100",
-            "T102"
+            "T102",
+            "T104"
           ],
           "milestones": [
             {
@@ -609,6 +610,17 @@
               "evidence": [
                 "T102"
               ]
+            },
+            {
+              "id": "protected_signing_material_boundary",
+              "status": "done",
+              "depends_on_milestones": [
+                "deployment_verification_context"
+              ],
+              "scope": "Test-only encrypted external-file signing material provider and fixed-domain current-claim probe; no arbitrary caller digest or invoice signing/finalization.",
+              "evidence": [
+                "T104"
+              ]
             }
           ]
         },
@@ -672,10 +684,10 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "R10-M05: T102 deployment-owned pinned public verification context and configured evidence entry point complete; no private signing material configured/used. T101 test fixture cleanup failure retained. Next implement protected signing-material provider boundary bound to selected company/test EGS public context and current claim, with no raw private keys in manifest/DB/logs and no engine/network work under locks; preserve read-only deployment/rotation fencing contract. Production signer/final artifact/chain lifecycle remain gated. T069/T091/T094, QR encoding/policy/provider acceptance, issuer/path trust and R13 sandbox remain unresolved. Context absent by default; no real manifest/cert/key enabled. M05 in_progress/M06 pending; T077 clean full-suite rerun outstanding.",
+  "next_work": "R10-M05: T104 test-only external encrypted PKCS8 provider and fixed-domain current-claim material probe complete. Probe is NOT SignedInfo/invoice signing; no artifact/proof/chain changes. T103 interrupted Docker/session verification retained; final PostgreSQL3 and pure16 passed plus actual Linux secret-permission/root/two-curve control. Next compose exact restricted UBL/XAdES SignedInfo from saved source and public context, canonicalize/sign via protected provider outside locks, and fence/reverify/stage exact bytes under current claim. No caller-chosen digest or production signer/issuance. Test backend is exportable file material, not HSM/KMS, ACL/host attestation or zeroization; actual secret roots/context remain unset. T069/T091/T094 and QR/policy/provider compatibility, issuer/path trust and R13 sandbox remain unresolved; M05 in_progress/M06 pending; T077 full-suite rerun outstanding.",
   "manual_testing": {
-    "checked_on": "2026-11-13",
-    "docker_web": "Healthy updated web8101 through ADR0047/T102. Runtime/container/crypto/login smoke passed; empty verification manifest settings explicitly verified. No new migrations or schema changes;0027/0028 remain latest. No actual manifest/key/worker configuration enabled.",
+    "checked_on": "2026-11-14",
+    "docker_web": "Healthy updated web8101 through ADR0048/T104 after Docker Desktop restart. Runtime/container/crypto/login smoke and actual temporary Linux encrypted-signer two-curve/POSIX-permission/application-root controls passed. Verification manifest and both signing roots remain empty; no actual secrets/mounts/production activation. No new migrations;0027/0028 remain latest.",
     "database": "existing independent PostgreSQL volume retained",
     "tenant_login": "Ready tenant login page returned200 in container smoke. No authenticated user workflow or credentials claimed.",
     "runbook": "docs/rebuild/RUNBOOK.md"

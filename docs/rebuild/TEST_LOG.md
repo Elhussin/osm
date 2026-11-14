@@ -1,5 +1,43 @@
 # سجل الاختبارات
 
+## T104 | passed
+Task: R10
+Step: R10-M05 external encrypted test signing-material boundary / fixed-domain probe (ADR0048)
+Date: 2026-11-14
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k ProtectedSigningTests --failfast
+Initial4/4 passed in0.169s. Fresh synthetic encrypted PKCS8/key/password fixtures created in randomized temporary home directories outside repository, cleaned automatically. Not real/provider material. No secrets printed/copied into tracked files.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k ProtectedSigningTests -k VerificationContextTests -k StampCryptoTests --failfast
+Final16/16 passed in0.870s (4 new material and12 existing context/primitive regressions), after application-root handling reviewed for flattened /app image layout vs host rebuild directory. Earlier16 passed1.095s, not counted twice. Actual encrypted PKCS8 ECDSA/prehashed verification on secp256k1/r1, existing independent OpenSSL bidirectional controls, password/key/cert/identity mismatch, plaintext key/missing/bounded files, repository/nested/overlapping roots, context/digest/atomic rejection and sanitized public-only outputs. Windows ACLs not tested/claimed.
+Command: save OSM_REBUILD_DB_NAME; set optics_rebuild_signing_probe_final; pwsh -NoProfile -File rebuild/pdm.ps1 run test -k SigningProbeTests --failfast 2>&1 | Tee-Object -FilePath rebuild/.tools/signing-probe-final.log; retain child exit and restore previous override in finally.
+3/3 PostgreSQL cases passed in51.440s on dedicated test_optics_rebuild_signing_probe_final, created/migrated/destroyed normally. Real external encrypted test material signing and independent signature verification; fixed-domain challenge changes after claim recovery. Access/current claim/source SQL fence and audit-only effects, candidate remains unverified, no FiscalArtifactProof/financial/stock effects. Recovery and role revocation after real signing discard response; cross-company rejected before signer. Missing secrets, corrupted signature response and audit rollback publish no successful probe/audit. No engine/secret access under database locks. Total19 distinct cases (7 new,12 regression),3 PostgreSQL. T103 unavailable initial session is not passing evidence. No full-suite/CI/T077 rerun or production/issuer/provider compliance claimed.
+Runtime recovery: initial Docker API named pipe absent and execution session lost per T103. Requested Docker Desktop startup with hidden window, then docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait db; passed without volume/reset/database deletion. Read-only checks after final tests found no original test_optics_rebuild_signing_probe DB and no .optics-signer-qa-* temporary directories in test home. No broad cleanup performed.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 lock --check
+Final commands exited0, no system/pending model/lock changes. Earlier migration-check while Docker unavailable exited0 WITH a migration-history connection-timeout warning; it is not DB passing evidence, clean rerun after recovery succeeded without warning. No new models/migrations/role templates or HTTP/CLI. Existing auth/tenancy constraints unchanged.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Passed; manifest list c7c2a4ee1edb2d88f5042999f31fef5920801ebba0f8d0b6b706966bf9120676 (manifest afe271a476d4bb3b309d5f6da888f2bdd6205337389877163c66f93d9074c439). No actual secret/key/public manifest or raw SDK/schema cache embedded.
+Command: save OSM_REBUILD_WEB_PORT; set8101; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait web; restore previous override in finally.
+Healthy updated web8101; existing volume retained, other8100 process untouched; no migrations required.
+Command: Get-Content -Raw -LiteralPath rebuild/.tools/container_protected_signing_control.py | docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -
+Actual Linux container control passed for both curves with freshly generated temporary encrypted PKCS8/password outside /app,0600 permissions; changing key to0644 rejected, application-root secret path rejected. Temporary files cleaned. Public synthetic context constructed in control only; no deployed worker certificate/issuer verification claimed. Root layout correction is exercised by successful /tmp vs rejected /app control. All configured signing roots and public manifest settings asserted empty; no actual deployment secrets enabled. Ignored control script contains synthetic generation code only, not retained private material.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+Both passed runtime privilege restrictions/non-root/runtime-only/no secrets-artifacts, readiness/live/invalid-host, crypto and existing tenant login page. Not authenticated manual ERP flow or real invoice signing. File adapter is exportable encrypted material in memory; no HSM/KMS/nonexportability/secure zeroization/Windows ACL/host attestation. Trusted read-only deployment and claim renewal on rotation remain requirements; mathematical signing cannot be rolled back though stale/unauthorized probe result is not returned. Next exact SignedInfo signing/assembly work and unresolved official gates recorded in STATUS.json. No push/remotes/legacy changes.
+
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+All exited0. Rebuild dependency/completion evidence checks passed; discovery unchanged781 tracked legacy files/10 specifications/6 boundaries (static only). No legacy edits/deletions/inventory refresh or cleanup of migrations. Diff line-ending warnings only. No push/remotes changed.
+
+## T103 | blocked
+Task: R10
+Step: R10-M05 protected test signing-material probe initial runtime interruption (ADR0048)
+Date: 2026-11-14
+Command: dedicated OSM_REBUILD_DB_NAME=optics_rebuild_signing_probe; pwsh -NoProfile -File rebuild/pdm.ps1 run test -k SigningProbeTests --failfast; restore previous override in finally.
+Initial runner collected3 and began PostgreSQL setup/first case. Execution session33584 subsequently became unavailable (Unknown process id), so no completion/pass evidence retained. Docker API check then failed: dockerDesktopLinuxEngine named pipe absent. Initial PostgreSQL verification is blocked/unknown, never passing. Requested Docker Desktop startup without resetting/removing databases or volumes. Pure encrypted-material/crypto/context16 cases separately passed; final PostgreSQL rerun required with durable ignored output log.
+
 ## T102 | passed
 Task: R10
 Step: R10-M05 deployment-owned public verification context and configured evidence worker (ADR0047)
