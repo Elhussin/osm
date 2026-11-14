@@ -1,0 +1,161 @@
+{
+  "groups": [
+    {
+      "database": "optics_rebuild_audit_g1_20261114",
+      "expected_tests": 128,
+      "shard": 1,
+      "labels": [
+        "access_tests.test_access.AccessTests",
+        "inventory_tests.test_matrix.MatrixStockTests",
+        "inventory_tests.test_tracking.TrackingTests",
+        "sales_tests.test_artifact_proofs.ArtifactProofTests",
+        "sales_tests.test_registers.CashRegisterTests",
+        "inventory_tests.test_labels.LabelTests",
+        "sales_tests.test_generation_reservations.GenerationReservationTests",
+        "sales_tests.test_candidate_views.CandidateDiagnosticViewTests",
+        "sales_tests.test_signed_worker.ProtectedSignedWorkerTests",
+        "sales_tests.test_tax_amounts.RetailAmountsTests",
+        "sales_tests.test_qr_tlv.QrTlvTests",
+        "sales_tests.test_signature_policy.SignaturePolicyTests",
+        "sales_tests.test_verification_context.VerificationContextTests",
+        "inventory_tests.test_matrix.MatrixShapeTests",
+        "finance_tests.test_fiscal.FiscalValidationTests"
+      ],
+      "retry_database": "optics_rebuild_audit2_g1_20261114"
+    },
+    {
+      "database": "optics_rebuild_audit_g2_20261114",
+      "expected_tests": 128,
+      "shard": 2,
+      "labels": [
+        "sales_tests.test_orders.CashOrderTests",
+        "catalog_tests.test_catalog.CatalogTests",
+        "inventory_tests.test_operations.OperationTests",
+        "sales_tests.test_billing.BillingPreparationTests",
+        "sales_tests.test_generation_inputs.GenerationInputTests",
+        "finance_tests.test_reports.LedgerReportTests",
+        "finance_tests.test_fiscal.FiscalProfileTests",
+        "sales_tests.test_validation_attempts.StoredValidationTests",
+        "foundation_tests.test_schemas.SchemaFoundationTests",
+        "sales_tests.test_fiscal_xml.FiscalXmlTests",
+        "sales_tests.test_qr_source.QrSourceTests",
+        "sales_tests.test_fiscal_xml.SdkProtocolTests",
+        "sales_tests.test_proof_bundle.ProofBundleTests",
+        "foundation_tests.test_health.HealthTests",
+        "sales_tests.test_candidate_readiness.CandidateReadinessBoundaryTests"
+      ],
+      "retry_database": "optics_rebuild_audit2_g2_20261114"
+    },
+    {
+      "database": "optics_rebuild_audit_g3_20261114",
+      "expected_tests": 128,
+      "shard": 3,
+      "labels": [
+        "clinical_tests.test_clinical.ClinicalTests",
+        "workspace_tests.test_workspace.WorkspaceTests",
+        "sales_tests.test_invoices.InvoiceCoreTests",
+        "inventory_tests.test_reservations.ReservationTests",
+        "finance_tests.test_setup.AccountingSetupTests",
+        "sales_tests.test_taxes.RetailTaxTests",
+        "sales_tests.test_egs_registry.EgsRegistryTests",
+        "sales_tests.test_shifts.ShiftHttpTests",
+        "sales_tests.test_signing_probe.SigningProbeTests",
+        "sales_tests.test_stamp_crypto.StampCryptoTests",
+        "catalog_tests.test_catalog.SpecificationTests",
+        "sales_tests.test_signed_info.SignedInfoTests",
+        "sales_tests.test_protected_signing.ProtectedSigningTests",
+        "finance_tests.test_journals.JournalMoneyTests",
+        "sales_tests.test_isolated_runner.IsolatedRunnerTests"
+      ],
+      "retry_database": "optics_rebuild_audit2_g3_20261114"
+    },
+    {
+      "database": "optics_rebuild_audit_g4_20261114",
+      "expected_tests": 137,
+      "shard": 4,
+      "labels": [
+        "finance_tests.test_journals.JournalTests",
+        "sales_tests.test_generation_hashes.GenerationHashTests",
+        "sales_tests.test_shifts.ShiftWorkflowTests",
+        "sales_tests.test_artifact_candidates.ArtifactCandidateTests",
+        "sales_tests.test_artifact_validation.ArtifactValidationTests",
+        "sales_tests.test_documents.InvoiceDocumentTests",
+        "sales_tests.test_fiscal_preparations.FiscalPreparationTests",
+        "sales_tests.test_candidate_readiness.CandidateReadinessTests",
+        "sales_tests.test_configured_verification.ConfiguredVerificationTests",
+        "sales_tests.test_canonical_hash.CanonicalHashBoundaryTests",
+        "sales_tests.test_egs_contract.EgsContractTests",
+        "sales_tests.test_reference_verification.ReferenceVerificationTests",
+        "foundation_tests.test_environment.ConfigurationTests",
+        "sales_tests.test_ubl_schema.UblSchemaTests",
+        "inventory_tests.test_labels.LabelImageTests",
+        "sales_tests.test_signed_candidate.SignedCandidateTests"
+      ],
+      "retry_database": "optics_rebuild_audit2_g4_20261114"
+    }
+  ],
+  "source_commit": "6c371b0",
+  "total_tests": 521,
+  "discovery_labels": [
+    "foundation_tests",
+    "access_tests",
+    "workspace_tests",
+    "clinical_tests",
+    "catalog_tests",
+    "inventory_tests",
+    "finance_tests",
+    "sales_tests"
+  ],
+  "date": "2026-11-14",
+  "retry_server_port": 55433,
+  "original_server_port": 55432,
+  "result": {
+    "unique_cases": 521,
+    "initial_passed": 518,
+    "environment_timeout_cases": [
+      "sales_tests.test_qr_source.QrSourceTests.test_real_signature_reference_source_and_qr_association",
+      "sales_tests.test_reference_verification.ReferenceVerificationTests.test_independent_xmlsec_core_verification_and_empty_coverage_attack_rejection",
+      "sales_tests.test_signature_policy.SignaturePolicyTests.test_resigned_policy_identifier_or_digest_substitution_rejected"
+    ],
+    "retests_passed": 3,
+    "all_latest_results_passed": true,
+    "uninterrupted_green_run": false,
+    "case_ids_sha256": "22e92b3e09afe2394358d65d7699362e7421b48f7718bd6f8e7ec949a869b437",
+    "groups": [
+      {
+        "shard": 1,
+        "tests": 128,
+        "seconds": 8491.671,
+        "exit_code": 1,
+        "error_case_ids": [
+          "sales_tests.test_signature_policy.SignaturePolicyTests.test_resigned_policy_identifier_or_digest_substitution_rejected"
+        ]
+      },
+      {
+        "shard": 2,
+        "tests": 128,
+        "seconds": 8608.352,
+        "exit_code": 1,
+        "error_case_ids": [
+          "sales_tests.test_qr_source.QrSourceTests.test_real_signature_reference_source_and_qr_association"
+        ]
+      },
+      {
+        "shard": 3,
+        "tests": 128,
+        "seconds": 4818.809,
+        "exit_code": 0,
+        "error_case_ids": []
+      },
+      {
+        "shard": 4,
+        "tests": 137,
+        "seconds": 8666.903,
+        "exit_code": 1,
+        "error_case_ids": [
+          "sales_tests.test_reference_verification.ReferenceVerificationTests.test_independent_xmlsec_core_verification_and_empty_coverage_attack_rejection"
+        ]
+      }
+    ]
+  }
+}

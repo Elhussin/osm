@@ -9,7 +9,8 @@
     "R10-M03 technical previews verified by T057/T058. Approve the real tax matrix and complete XML/SDK verification before invoicing activation; rounding differences beyond one halala remain outside the supported preview scope. Existing catalog prices remain tax-exclusive.",
     "R10-M05 T069: real SDK3.0.8 controls executed; strict blocked and compatibility12/13 expectations met (overall failed). Negative rounding and canonical UTC-Z signing remain unverified. User confirms no newer local package. See zatca/SDK_COMPATIBILITY.md; no issuance/correction/submission enabled. Sandbox current contract, EGS and provider evidence remain R13 gates. T090 also reproduced legacy QA Type/DER encoding and SignedInfo-coverage incompatibility; SDK local pass alone is insufficient. See zatca/SIGNED_INFO.md. T105 now signs canonical UTC-Z locally with verified QA math; this does not establish SDK3.0.8/schema/provider compatibility or close T069.",
     "R10-M05 EGS: prepared units/documents, immutable first test input/hash, candidates and SDK diagnostics exist through T088; T098/T100 add local same-byte proof coordination/persistence, T102 deployment public context, T104 encrypted-file probe, T105 protected SignedInfo/UBL/XAdES/QA QR composition and atomically paired candidate/local proof. These remain TEST-only/unverified candidates, not authoritative final artifacts, issuer trust, production reservations or completed ICV/PIH chain/next document. Test file backend is not HSM/KMS/non-exportability. Official profile/issuer/sandbox evidence and final lifecycle/chain completion remain required; all publication writes must use current-claim fence in their transaction.",
-    "Verification: T077 collided with an independently running full suite on test_optics_rebuild_dev. T078 passed on dedicated test_optics_rebuild_egs_registry; shared-suite results affected by collision require clean rerun and are not claimed as current acceptance. Do not run concurrent tests on the same database.",
+    "Verification portability: local521-case coverage reconciled T117 (518 full-shard passes plus3 exact standby-timeout retries T116), browser46/policy48 passed T111; not an uninterrupted green run or CI result. T077 collision-era results superseded without reuse. Clean-checkout CI still lacks required resources/portable tool resolution; regression_verification_portability is next. Never run concurrent suites on the same DB.",
+    "R14 operations: T114 exhausted Docker64MB shm, followed by PostgreSQL16.15 signal11/recovery. db/CI now512MB, heavy tests isolated on audit-db55433 and database cases passed. Production capacity, resource-exhaustion recovery and native engine fault handling are not proven by this change; retain load/restore/monitoring work and AccessLock throughput assessment.",
     "R10-M05 T091 transform profile: supported verifier uses explicit W3C-relative exclusions. ZS03 example has leading //; actual XPath controls prove a different/empty-coverage result. Independent xmlsec1 math success alone is not business coverage or ZATCA acceptance; provider/official-profile resolution still required. See zatca/REFERENCE_VERIFICATION.md.",
     "R10-M05 T094: original pinned SDK schema tree lacks current SigningCertificateV2 support in full signed invoice. Separate named QA UBL/ETSI201601 profile passed independently; original source remains unchanged. Provider acceptance of a selected schema/policy/transform profile is unverified; never silently fallback or claim a newer official SDK.",
     "R10-M05 T096: qa-rawhash-raw64-spki-certsig-v1 is diagnostic only. Raw hash32bytes, XMLDSig SignatureValue association, DER SPKI and certificate.signature byte binding are not verified provider QR encoding/issuer trust. No automatic alternate encodings or claim that SignedInfo signature independently signs tag6. Official/provider representation and coverage evidence remains required."
@@ -659,6 +660,23 @@
               "evidence": [
                 "T110"
               ]
+            },
+            {
+              "id": "consolidated_validation_audit",
+              "status": "done",
+              "depends_on_milestones": [
+                "candidate_diagnostics_ui"
+              ],
+              "scope": "User-requested full PostgreSQL/policy/browser regression and focused tenancy/financial/stock/fiscal review; fix findings and define explicit M05 closure vs R13 gates. No push or activation.",
+              "evidence": ["T111", "T116", "T117"],
+              "verification": "LOCAL521-case latest-pass coverage reconciled T117:518 full-shard passes plus3 unchanged-timeout retries T116 after standby. All399 database-enabled cases passed on dedicated audit-db55433/shm512MB; full retry logs T115 remain failed, uninterrupted_green_run=false. Browser46/policy48 passed T111. T112 incomplete/T113 setup failures/T114 memory/native-crash failure retained. Runtime db512MB volume retained and runtime/smoke passed. CI portability, official gates and production capacity/recovery remain open; M05 not closed."
+            },
+            {
+              "id": "regression_verification_portability",
+              "status": "pending",
+              "depends_on_milestones": ["consolidated_validation_audit"],
+              "scope": "Reproducible cross-platform verification resource contract and engine/tool resolution; explicit failing preflight for absent SDK/public pinned resources, no skips/mocks replacing actual controls or sensitive SDK distribution. Clean-runner full verification remains required before claiming CI success.",
+              "evidence": []
             }
           ]
         },
@@ -722,10 +740,10 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "R10-M05: T110 authorized GET-only invoice-linked candidate list/readiness and paged redacted local/SDK history completed (T107/T109 fixture failures and T108 missing browser retained; final tests pass). Server selects current claim, obsolete sources filtered before counts, generic409 on invalid evidence. No tools/keys/config/claim mutations/downloads/signing/submission in UI. Next define/implement authoritative final-artifact lifecycle/readiness gates with explicit official-profile/issuer evidence requirements; do not promote local QA proof/UI status into approval. T069/T091/T094 and QR/policy/provider compatibility plus R13 issuer/path trust/sandbox remain open; actual context/keys unset; M05 in_progress/M06 pending; T077 full-suite rerun outstanding.",
+  "next_work": "Start regression_verification_portability after completed LOCAL audit T117: portable resource/tool contract and explicit missing-resource preflight, then actual clean-runner verification without skips or sensitive SDK distribution. Consolidated521 unique cases passed after3 standby retries, browser46/policy48 passed; not uninterrupted suite/CI/compliance. Next final-artifact lifecycle/chain and official gates per VALIDATION_AUDIT.md. M05 remains in_progress and M06 pending; no push/activation.",
   "manual_testing": {
     "checked_on": "2026-11-14",
-    "docker_web": "Healthy updated web8101 through ADR0051/T110. Authorized existing invoice/test preparations expose candidate diagnostics link; no real fixture or key configuration seeded into runtime DB. Runtime/container/crypto/login smoke passed. Dedicated synthetic authenticated browser tests desktop1440/phone390(no JS) and screenshots reviewed; no authenticated manual flow on runtime DB claimed. No new migrations;0027/0028 latest.",
+    "docker_web": "Web8101 image unchanged through ADR0051/T110; main DB recreated with512MB shm preserving volume during audit T117. Runtime verify/smoke/login passed after resource update and again after stopping independent audit-db55433 (volume retained). Browser46 full suite passed T111; no authenticated manual flow or full manual-data reconciliation claimed. No runtime fixtures/real keys or issuance activated; no new migrations,0027/0028 latest. Temporary wake requests cleared.",
     "database": "existing independent PostgreSQL volume retained",
     "tenant_login": "Ready tenant login page returned200 in container smoke. No authenticated user workflow or credentials claimed.",
     "runbook": "docs/rebuild/RUNBOOK.md"

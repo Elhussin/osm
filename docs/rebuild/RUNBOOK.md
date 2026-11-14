@@ -1,5 +1,29 @@
 # تشغيل نسخة إعادة البناء
 
+## خادم PostgreSQL مستقل للاختبارات الثقيلة
+
+اكتشف التدقيق T114 أن حد Docker الافتراضي للذاكرة المشتركة64MB لا يكفي لتشغيل مجموعات PostgreSQL المتزامنة. إعداد db وaudit-db الآن512MB، ولا يعد ذلك إثباتًا لحل عيب داخل محرك PostgreSQL أو اختبار تعافٍ إنتاجي. audit-db خدمة اختيارية ضمن profile=test، على127.0.0.1:55433 وبـvolume مستقل؛ الاختبارات الثقيلة تستخدمها لفصل فشل خادم الاختبار عن خادم تشغيل التطبيق. لا تنسخ ملف البيئة أو SDK/المفاتيح إلى الصورة.
+
+من جذر المستودع:
+
+```powershell
+docker compose --env-file rebuild/.env -f rebuild/compose.yaml --profile test up -d --wait audit-db
+$previousTestDb = $env:OSM_REBUILD_DB_NAME
+$previousTestPort = $env:OSM_REBUILD_DB_PORT
+try {
+    $env:OSM_REBUILD_DB_PORT = '55433'
+    $env:OSM_REBUILD_DB_NAME = 'optics_rebuild_manual_audit'
+    pwsh -NoProfile -File rebuild/pdm.ps1 run test
+    if ($LASTEXITCODE -ne 0) { throw 'PostgreSQL verification failed; inspect the test output.' }
+} finally {
+    $env:OSM_REBUILD_DB_NAME = $previousTestDb
+    $env:OSM_REBUILD_DB_PORT = $previousTestPort
+}
+docker compose --env-file rebuild/.env -f rebuild/compose.yaml --profile test stop audit-db
+```
+
+المتطلبات المحلية لـSDK/Java/OpenSSL والمخططات والمحركات ما زالت لازمة حسب VALIDATION_AUDIT؛ غيابها عائق تحقق وليس نجاحًا أو سببًا لتجاوز الاختبارات. اسم optics_rebuild_manual_audit يولد قاعدة test_optics_rebuild_manual_audit المؤقتة التي يديرها Django؛ لا تستخدم قاعدة قديمة أو قاعدة التشغيل للتجربة. إبقاء Docker/الجهاز مستيقظًا مطلوب خلال التشغيل الطويل. ملف audit/2026-11-14-regression-shards.json يحفظ تقسيم التدقيق521 حالة على61 فئة لإعادة نفس التوزيع؛ لا يستخدم كقائمة ثابتة بديلة عن discovery بعد إضافة اختبارات مستقبلًا. لا down -v أو تنظيف volumes من هذا المسار.
+
 ## Docker للتجربة المحلية — 2026-11-12
 
 إن كان8100 مشغولًا بخادم محلي، اضبط في الطرفية `$env:OSM_REBUILD_WEB_PORT = "8101"` قبل أوامر Compose وافتح نطاق الشركة على8101. الافتراضي يبقى8100، ومنفذ الحاوية الداخلي ثابت. لا توقف عملية أخرى لمجرد تعارض المنفذ. آخر تشغيل موثق في STATUS.json يبين المنفذ الفعلي.

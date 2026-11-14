@@ -1,5 +1,84 @@
 # سجل الاختبارات
 
+## T117 | passed
+Task: R10
+Step: R10-M05 consolidated LOCAL audit and unique-case evidence reconciliation
+Date: 2026-11-14
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python .tools/verify_audit_coverage.py
+Passed reconciliation of all521 distinct discovered case IDs against the four completed T115 logs and exact3 T116 retries. Required each shard's observed unique IDs and Ran count to equal its original partition; required no overlap between shards, no missing/extra/skipped cases, only the3 documented TimeoutExpired errors in T115, exact equality of those IDs with T116 and final latest result ok for every ID. 518 passed in the full retry plus3 passed on targeted rerun; do NOT add retries as new coverage or reclassify T115 as passed. Sorted normalized case-ID SHA25622e92b3e09afe2394358d65d7699362e7421b48f7718bd6f8e7ec949a869b437. Persisted partitions/endpoints/counts/durations/error IDs and explicit uninterrupted_green_run=false in audit/2026-11-14-regression-shards.json. This is consolidated full-case LOCAL coverage after environmental retries, NOT an uninterrupted green suite or CI run. Initial T112–T115 outcomes remain intact. T077 collision-era results are superseded by fresh, independently named test databases; none of those old shared-DB results reused.
+Together with T111, verified coverage is521 Django cases,46 browser cases and48 policy cases. No source business behavior changed during the audit; Docker resource/server isolation was corrected. Scoped source review and remaining closure gates documented in VALIDATION_AUDIT.md. This closes only consolidated_validation_audit; M05 remains in_progress and M06 pending. Clean-checkout verification portability is a separate pending task; official SDK/profile/trust/sandbox/final lifecycle/chain gates remain unverified. Resource enlargement does not prove PostgreSQL engine fault recovery or production capacity.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait db
+Passed recreation of only the development db service with existing named volume retained. Actual df -h /dev/shm reported512M for both db and independent audit-db. No image rebuild/model/migration needed; existing web8101/other8100 service port unchanged.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+Both passed after resource change: runtime read-only directory/DDL/write denial, non-root/runtime-only image boundaries, live/ready/invalid-host, existing tenant login and two-curve detached crypto. No real issuance/provider keys activated; no full manual-data reconciliation claimed after T114 server recovery.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T audit-db psql -U optics_rebuild_owner -d postgres -Atc "SELECT count(*) FROM pg_database WHERE datname LIKE 'test_optics_rebuild_audit2_g%_20261114'"
+Returned0: all four fresh retry databases destroyed by Django normally. On development server, verified exact leftover first-run test_optics_rebuild_audit_g3_20261114 owner and zero connections, then DROP of that name only exited0; other first-run test databases destroyed normally. See CLEANUP.md. No legacy access/reset, source deletion, migration removal, volume deletion or push/remotes change.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml --profile test stop audit-db
+Passed stop of audit server only, named volume retained; runtime container smoke repeated afterward and passed, proving web/main db remain available independently. Both temporary execution-state helper processes exited0 with their requests cleared after test processes finished. No persistent power configuration changed.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 lock --check
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml config --quiet
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+All exited0. No model changes; committed lock remains current. Dependency/completion checks passed including audit evidence; discovery remains781 tracked legacy files/10 specifications/6 boundaries, static only and no inventory refresh. CI workflow shm option is configuration-only here; GitHub workflow has not run and no push authorized.
+Command: git diff --check
+Command: git diff --cached --check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python -c "import os,runpy; os.chdir('..'); runpy.run_path('rebuild/.tools/check_staged_audit.py',run_name='__main__')"
+All exited0. Staged12 explicitly selected files only; narrow scope checker additionally permits the reviewed .github/workflows/rebuild.yml resource option alongside rebuild/docs paths. Ignored SDK/cache/log/private material excluded and existing local secret values not present in staged blobs; no secret values printed. Line-ending warnings only. Scope reviewed: Docker/CI resource isolation, audit evidence/plan/runbook/cleanup metadata; no financial/model/business behavior or legacy changes.
+
+## T116 | passed
+Task: R10
+Step: R10-M05 exact retry of3 standby-interrupted external-tool cases
+Date: 2026-11-14
+Command: save OSM_REBUILD_DB_NAME/PORT; set optics_rebuild_audit_timeouts_20261114/55433; pwsh -NoProfile -File rebuild/pdm.ps1 run manage-migration test sales_tests.test_signature_policy.SignaturePolicyTests.test_resigned_policy_identifier_or_digest_substitution_rejected sales_tests.test_qr_source.QrSourceTests.test_real_signature_reference_source_and_qr_association sales_tests.test_reference_verification.ReferenceVerificationTests.test_independent_xmlsec_core_verification_and_empty_coverage_attack_rejection --verbosity 2 --noinput 2>&1 | Tee-Object -FilePath rebuild/.tools/full-audit-timeout-retest.log; preserve child exit and restore both env overrides in finally.
+3/3 passed in104.457s, exit0. Actual local Docker C14N/XMLsec controls with unchanged30s process bounds; no timeout increase, skip, result override or business-code patch. User confirmed keeping machine awake. These are SimpleTestCase controls; runner explicitly skipped unused DB setup, so no new PostgreSQL proof from this rerun alone. Mathematical/reference/source/policy checks remain QA-only, not official profile/trust/QR/provider acceptance. Exact failed IDs from T115 only, no additional coverage count.
+
+## T115 | failed
+Task: R10
+Step: R10-M05 complete fresh-server521-case retry, with3 workstation standby tool timeouts
+Date: 2026-11-14
+Command: pwsh -NoProfile -File rebuild/.tools/run_audit_retry.ps1 -Shard N (N=1..4). Helper saves DB_NAME/PORT, sets PORT55433 and NAME optics_rebuild_audit2_gN_20261114, runs pdm.ps1 run manage-migration test with the corresponding committed manifest group labels and --verbosity 2 --noinput, retains child exit/log and restores overrides in finally. Labels/counts in audit/2026-11-14-regression-shards.json; no failfast and no same-test-DB concurrency.
+Group1:128 tests/8491.671s/errors1/exit1. Group2:128 tests/8608.352s/errors1/exit1. Group3:128 tests/4818.809s/OK/exit0. Group4:137 tests/8666.903s/errors1/exit1. All521 ran;518 passed,3 errored, no assertion failures. All399 database-enabled cases completed successfully on the dedicated PostgreSQL16.15 server; errors are3 SimpleTestCase Docker canonicalization subprocess.TimeoutExpired records during confirmed workstation standby/resume, including negative remaining timeout values around-3387s. System Kernel-Power506/507 and observation of clock jumps retained locally; a temporary wake request did not prevent all standby events. Wall durations are not performance measurements. No recurrence of shared-memory exhaustion, native PG crash, closed-connection cascade or migration failure on512MB audit-db. Do not mark this run passed; exact3 failures retried in T116 after user confirmed keeping device awake. Logs full-audit-retry-gN.log retained, source/constraints/timeouts unchanged.
+
+## T114 | failed
+Task: R10
+Step: R10-M05 full PostgreSQL audit, first isolated-database shards on shared development server
+Date: 2026-11-14
+Command: pwsh -NoProfile -File rebuild/.tools/run_audit_shard.ps1 -Shard N (N=1..4), using labels in audit/2026-11-14-regression-shards.json, OSM_REBUILD_DB_PORT=55432 and optics_rebuild_audit_gN_20261114.
+All4 commands exited1. Group1:128 tests/6430.303s/errors62; group2:127 tests/6556.221s/errors61 (128 discovered; class setup also failed); group3:128 tests/6289.418s/errors57; group4:137 tests/6555.624s/errors70. These are error records including teardown cascades, NOT250 independent business defects or a passing aggregate. Original logs full-audit-gN.log retained. Wall times include workstation standby events confirmed from System Kernel-Power506/507; temporary system-only execution-state helper requested while verified test processes remain alive, without persistent power-plan/display changes.
+First database failures include psycopg.errors.DiskFull resizing32MB PostgreSQL dynamic shared-memory segments. Actual Docker /dev/shm limit64MB verified using df. PostgreSQL16.15 server logs subsequently show signal11/Segmentation fault, termination of other backends, recovery and readiness; resulting closed connections/recovery failures invalidate full-suite verification. Do not infer a fixed PostgreSQL engine defect from a larger resource limit alone. Existing runtime container smoke passed after recovery, including tenant login/live/ready/runtime-only/crypto; not a full reconciliation of any manually entered data.
+Changed compose db shm_size to512mb and CI PostgreSQL service --shm-size=512m. Added opt-in audit-db profile on127.0.0.1:55433, distinct named volume and512MB shm; verified healthy and actual512M /dev/shm. Full retry uses fresh optics_rebuild_audit2_gN_20261114 databases on that separate server; same unchanged521-case set. No financial code, migration, role model, official gate or provider resource altered to make tests pass. Retry result remains outstanding; T077/M05/audit not closed by this entry. CI resource limit updated but clean-checkout Windows/tool/SDK resource gap remains unverified, and no CI run/push is claimed.
+
+## T113 | failed
+Task: R10
+Step: R10-M05 audit shard invocation setup, corrected before database test runs
+Date: 2026-11-14
+Command: pwsh -NoProfile -File rebuild/.tools/run_audit_shard.ps1 -Shard N (N=1..4)
+Initial helper preflight rejected discovered labels containing the rebuild namespace; after permitting the namespace, each invocation failed importing rebuild from manage.py's working directory (1 loader error, no database setup, exit1). Discovery helper also initially needed rebuild added to sys.path. Corrected command labels strip only the leading rebuild namespace, retaining the same test class/method set. Initial failed logs retained as full-audit-gN-label-failure.log; none counted as application-test success. Final runs use the corrected labels from audit/2026-11-14-regression-shards.json, whose groups have128+128+128+137 cases; pre-launch equality checked all521 normalized case IDs exactly once. No production/source behavior changed to address invocation errors.
+
+## T112 | blocked
+Task: R10
+Step: R10-M05 sequential full PostgreSQL audit, superseded by isolated shards
+Date: 2026-11-14
+Command: save OSM_REBUILD_DB_NAME; set optics_rebuild_full_audit_20261114; pwsh -NoProfile -File rebuild/pdm.ps1 run test 2>&1 | Tee-Object -FilePath rebuild/.tools/full-audit-tests.log; preserve child exit; restore DB override in finally.
+521 cases discovered, no failfast. Sequential run deliberately interrupted after progress through foundation/access/workspace/clinical and into catalog; no final test summary, therefore NOT a passing full-suite result and does not close T077. Monitoring connection timed out/restarted; durable log and live Python/database activity checked before action. Only verified manage.py test process20416 stopped; runtime and legacy databases not touched. Complete unchanged case set restarted across four independent test_optics_rebuild_audit_gN_20261114 databases to reduce elapsed time. Full original log retained with explicit incomplete marker; no successful-case count from it included in final totals.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T db psql -U optics_rebuild_owner -d postgres -Atc "SELECT datname,pg_get_userbyid(datdba),(SELECT count(*) FROM pg_stat_activity a WHERE a.datid=d.oid) FROM pg_database d WHERE datname='test_optics_rebuild_full_audit_20261114'"
+Verified exact generated test database, expected optics_rebuild_owner, zero connections before cleanup.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T db psql -v ON_ERROR_STOP=1 -U optics_rebuild_owner -d postgres -c "DROP DATABASE test_optics_rebuild_full_audit_20261114"
+Exited0/DROP DATABASE. Only interrupted scratch database removed, without FORCE or terminating other sessions. Runtime/legacy/other test DBs untouched; logs retained.
+
+## T111 | passed
+Task: R10
+Step: R10-M05 consolidated audit — complete browser and policy regression only
+Date: 2026-11-14
+Command: save OSM_REBUILD_DB_NAME; set optics_rebuild_browser_audit_20261114; pwsh -NoProfile -File rebuild/pdm.ps1 run test-browser 2>&1 | Tee-Object -FilePath rebuild/.tools/full-audit-browser.log; append FULL_BROWSER_EXIT from child LASTEXITCODE; restore previous DB override in finally.
+46/46 actual Chromium browser tests passed in553.250s; exit0. Dedicated test_optics_rebuild_browser_audit_20261114 created/migrated/destroyed normally. Complete desktop/mobile/no-JS workflows exercised: accounting, billing, candidate diagnostics, catalog, clinical attachments, buyer document types, fiscal setup, inventory/barcodes/matrix/reservations/transfer/count/tracking, invoices, journal/reversal, orders, registers, reports, shifts, taxes, invitations/workspace. Synthetic fixtures only; no runtime data or real providers/keys activated. Broken-pipe request diagnostic during catalog navigation did not fail the test suite.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test-policy 2>&1 | Tee-Object -FilePath rebuild/.tools/full-audit-policy.log
+48/48 policy/unit cases passed in0.006s; exit0. Pure policy results do not prove database/session isolation.
+Limit: full PostgreSQL Django suite (521 discovered tests) still running separately at time of this entry; this evidence does NOT close T077, consolidated_validation_audit, M05 or any official compliance gate. See VALIDATION_AUDIT.md for review scope and confirmed clean-checkout CI resource/Windows-path gap. No push, remotes, legacy code/database, migrations, runtime setup or production gates changed.
+
 ## T110 | passed
 Task: R10
 Step: R10-M05 authorized candidate diagnostics list/readiness/history UI (ADR0051)

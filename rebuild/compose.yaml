@@ -46,6 +46,8 @@ services:
         condition: service_healthy
   db:
     image: postgres:16
+    # PostgreSQL parallel query workers share this tmpfs (Docker defaults to 64MB).
+    shm_size: 512mb
     environment:
       POSTGRES_DB: optics_rebuild_dev
       POSTGRES_USER: optics_rebuild_owner
@@ -59,5 +61,23 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+  audit-db:
+    image: postgres:16
+    profiles: ["test"]
+    shm_size: 512mb
+    environment:
+      POSTGRES_DB: optics_rebuild_audit
+      POSTGRES_USER: optics_rebuild_owner
+      POSTGRES_PASSWORD: ${OSM_REBUILD_DB_PASSWORD:?Set a new rebuild-only password}
+    ports:
+      - "127.0.0.1:${OSM_REBUILD_TEST_DB_PORT:-55433}:5432"
+    volumes:
+      - rebuild_audit_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U optics_rebuild_owner -d optics_rebuild_audit"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
 volumes:
   rebuild_postgres:
+  rebuild_audit_postgres:

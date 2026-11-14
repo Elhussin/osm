@@ -19,6 +19,7 @@ jobs:
           POSTGRES_PASSWORD: synthetic-ci-password-not-for-production
         ports: ['5432:5432']
         options: >-
+          --shm-size=512m
           --health-cmd "pg_isready -U optics_rebuild_owner -d optics_rebuild_ci"
           --health-interval 3s --health-timeout 3s --health-retries 20
     defaults:
