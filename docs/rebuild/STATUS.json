@@ -696,10 +696,18 @@
               "verification": "ADR0054:44 distinct cases passed:11 new PostgreSQL (190.044s) and33 regressions (56.638s,3 PostgreSQL/30 pure). New cases cover genesis idempotency/concurrency/atomic audit, branch/tenant/revoked-role authorization, saved-source/public-context/live-claim binding, closed owner archive INSERT and restricted runtime grants, additive migration/source preservation/public absence. Applied0031 forward AccessLock repair preserving already-applied0030; runtime8100 healthy. No stored final archive, receipt reader, slot release, actual next document or compliance proof."
             },
             {
+              "id": "final_artifact_checkpoint_policy",
+              "status": "done",
+              "depends_on_milestones": ["final_artifact_storage_foundation"],
+              "scope": "Review pinned official generation/clearance/reporting/rejection checkpoints and implement tested pure requirements and outcome planning, with explicit denial of runtime authority. Separate immutable generation sequence from buyer release and provider responses; identify unresolved current API/trust/303/duplicate handling. No writer or slot release from this policy.",
+              "evidence": ["T124"],
+              "verification": "ADR0055/T124:40 distinct pure cases passed on Windows/Linux (10 new+30 lifecycle/EGS/XML regressions); generation vs buyer checkpoints, elapsed UTC24h deadline, preserved identity on unknown/rejection, correction date distinction, closed success/303 and invalid raw codes/warnings. Fresh official ZS08 pinned and selected pages reviewed. Requirements are not trusted evidence or DB authorization; SQL/grants unchanged and no writer/receipt reader/second slot implemented."
+            },
+            {
               "id": "final_artifact_atomic_completion",
               "status": "pending",
-              "depends_on_milestones": ["final_artifact_storage_foundation"],
-              "scope": "Define the official kind-specific completion checkpoint and evidence authority, then implement an additive atomic archive/head/reservation/audit writer and authorized historical receipt replay with PostgreSQL failure/concurrency/recovery proof. Do not open runtime archive INSERT, release reservations or allocate a real next document from local QA/SDK flags; unresolved provider/profile/issuer gates must remain explicit.",
+              "depends_on_milestones": ["final_artifact_checkpoint_policy"],
+              "scope": "Implement verified evidence authority under ADR0055 kind-specific checkpoints, an additive atomic archive/head/reservation/audit writer and authorized historical receipt replay with PostgreSQL failure/concurrency/recovery proof. Do not open runtime archive INSERT, release reservations or allocate a real next document from local QA/SDK flags; unresolved provider/profile/issuer gates must remain explicit.",
               "evidence": []
             }
           ]
@@ -774,7 +782,7 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "Next final_artifact_atomic_completion: resolve and record kind-specific official completion checkpoint/evidence authority before enabling any writer. Then implement atomic archive/head/reservation/audit and receipt-aware authorized recovery with PostgreSQL proof. T123 storage foundation done; M05 in_progress/M06 pending; T069/T091/T094/QR/trust/sandbox remain open. Current SQL unconditionally blocks archive inserts and existing counter1/unit reservation constraints remain; no real second document. Hosted CI deferred R14-M01; no push/activation.",
+  "next_work": "Next final_artifact_atomic_completion after checkpoint policy T124: implement trusted evidence binding and additive atomic generation archive/head/reservation/audit plus receipt-aware historical recovery with actual PostgreSQL proof. ADR0055 defines generation commit separately from standard buyer clearance and simplified stamp/reporting; no authority from policy projections or SDK/local QA. SQL stays closed until verified profile/trust requirements and writer acceptance are met. T069/T091/T094/QR/trust/current303/duplicate/sandbox gates remain open; M05 in_progress/M06 pending. No actual next document or push; hosted CI deferred R14-M01.",
   "manual_testing": {
     "checked_on": "2026-11-14",
     "docker_web": "2026-11-14 ADR0054/T123: actual current web port8100 preserved (user configuration had changed from earlier8101). Rebuilt image, applied forward0031 to public/one ready tenant, configured restricted grants; verify-runtime and container_smoke passed. Existing rebuild database volume retained, no authenticated manual-data workflow or real keys/issuance activated.",

@@ -215,10 +215,10 @@ class FinalizationProposal(ProposalOnly):
 
     @property
     def required_guards(self):
+        from .completion_policy import CompletionPolicy
         return ('tenant_branch_authorization', 'live_claim_sql_fence', 'immutable_source_and_exact_bytes',
                 'receipt_membership_and_uniqueness', 'chain_head_compare_and_swap',
-                'approved_' + self.intent.binding.generation.kind + '_completion_checkpoint',
-                'fresh_official_profile_and_trust_evidence', 'atomic_archive_head_completion_audit')
+                'atomic_archive_head_completion_audit') + CompletionPolicy(self.intent.binding.generation.kind).generation_guards
 
 
 @dataclass(frozen=True)

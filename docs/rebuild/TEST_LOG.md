@@ -1,5 +1,28 @@
 # سجل الاختبارات
 
+## T124 | passed
+Task: R10
+Step: R10-M05 final_artifact_checkpoint_policy (ADR0055), requirements portion before atomic writer
+Date: 2026-11-14
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k CompletionPolicyTests -k FinalArtifactLifecycleTests -k EgsContractTests -k FiscalXmlTests --failfast
+40/40 passed on Windows in0.083s, exit0:10 new checkpoint cases plus30 existing pure lifecycle/EGS/XML regressions. Explicit unused database skip, no SQLite or PostgreSQL proof. Covers distinct generation/buyer checkpoints, required guards integrated into real proposal, elapsed24h UTC/subsecond/midnight/DST and malformed/naive/overflow timestamp rejection, unknown response identity preservation, rejected-generation/new identity/current predecessor/correction date requirements without duplicate financial posting, verification still required for success, explicit blocked303 exception, wrong-route/raw HTTP/SDK/generic acceptance/warning/bool rejection, immutable closed authority flags and no file/process effects. No failed automated test run in this step.
+Command: copy completion_policy.py/finalization_contract.py/test_completion_policy.py into existing ignored allowlisted QA app context; docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_completion_policy sales_tests.test_finalization_contract sales_tests.test_egs_contract sales_tests.test_fiscal_xml.FiscalXmlTests --verbosity 2 --noinput
+40/40 passed in0.045s on actual Linux, exit0, same40 distinct cases, NOT80. QA image manifest6dc0bdec6c6ab0059a81aecdda9bfca00f6ed501a16e72ad80518a18fa4838dc. No DB setup/contact/SDK/engine/signing/provider calls. Main web image/config/port8100 remains unchanged from T123; no runtime deployment needed for these pure requirements, no migrations/model/grant changes. Ignored logs completion-policy-windows.log/completion-policy-build.log/completion-policy-linux.log.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python -c "import sys; from sales.completion_policy import CompletionPolicy; assert 'standard_generation_is_not_zatca_clearance' in CompletionPolicy('standard').generation_guards; assert not any(n=='django' or n.startswith('django.') for n in sys.modules); print('PASS: standalone policy imports no Django')"
+Passed independent standard-library policy import, no Django initialized.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Both exited0: no model drift/system issues.
+Source verification: web search/open of official ZATCA guides/security reference; web PDF-reader timeouts for detailed guides retained as retrieval limitations. Direct urllib.request.urlopen official technical PDF (30s timeout,15MB cap, PDF signature check), SHA256313393cc506191449fab44e2db1a930801676d172f214533e1995ca91e2487ab,3986582bytes/81pages/cover Nov2022. Bundled pypdf extracted selected text after pdftotext was unavailable; Poppler rendered pages48/78 and both were visually reviewed. Existing May2023 ZS02 hash55b7dfb481b8732078ee8fa6264a42a7293ac555b0682a8458a75f634e4ff2e4 rechecked unchanged. Public PDF/text/images stay ignored; no package/dependency change or real credentials/sample data. ZS08 is a separate older technical guide, not an SDK upgrade or current API contract. SOURCES.json and COMPLETION_CHECKPOINTS.md record precise scope, differences on duplicate submission and blocked303/current-adapter evidence.
+Limits/next: checkpoint requirements defined, implementation authority NOT verified. Pure CommittedArtifact remains hypothetical. No authenticated correlated provider record, official issuer/profile/QR proof, final archive saved, writer/receipt reader, outbox/network, slot release or actual second document. SQL/grants remain closed. T069/T091/T094/QR/trust/sandbox and current API exception/retry requirements remain open. Atomic completion milestone pending, M05 in_progress/M06 pending; hosted CI deferred R14-M01. No full-suite/browser/DB acceptance rerun, no legacy files/database/reset/deletion/migration removal, no push or real activation.
+
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Final checks passed2026-11-14, exit0; line-ending notices only. Discovery unchanged at781 tracked legacy files,10 source-linked acceptance specs,6 boundary checks. Staged scope/ignored-artifact/local-secret scan passed before local commit. No inventory refresh or deletions.
+
 ## T123 | passed
 Task: R10
 Step: R10-M05 final_artifact_storage_foundation (ADR0054)

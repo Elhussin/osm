@@ -1,5 +1,7 @@
 # R02 — التهديدات وخطة إثبات العزل
 
+ADR0055/T124:10 new pure checkpoint-policy tests plus30 existing pure lifecycle/EGS/XML cases passed on Windows/Linux. Closed flags reject caller enablement and raw HTTP/SDK/generic-success inputs; no database, permission, provider-response authentication or concurrency proof from this stage. PostgreSQL authority/grants are unchanged from T123.
+
 ADR0054/T123:11 PostgreSQL cases verify genesis permissions before replay, branch withdrawal, revoked integration role, superuser denial, cross-company no file read, role/current-claim changes during public context load, immutable genesis/runtime archive-write denial and migration/public-schema isolation. These stage checks do not replace I01-I20 or prove saved final-artifact authority. No final archive can be inserted at this stage.
 
 ADR0042: test_ubl_schema يختبر فاتورة كاملة موقعة صناعيًا مع إثبات بصمة المصدر قبل/بعد الغلاف، وربط proof السياسة بنفس raw SHA وفحص xmlsec1 وXSD فعلي. الأصل والمشتق منفصلان ببصمتين؛ أخطاء بيانات/غلاف وروابط وschema hints/cache/imports/atomic/timeout/compile تفشل. لا شهادة provider أو full XAdES/صلاحيات/tenancy أو اعتماد إصدار من هذه الاختبارات الخالصة.

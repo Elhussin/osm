@@ -1,5 +1,5 @@
 {
-  "checked_on": "2026-11-13",
+  "checked_on": "2026-11-14",
   "source_page": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/Pages/E-Invoice-specifications.aspx",
   "page_update_displayed": "2026-01-12",
   "scope": "Selected XML1.2 type, buyer, amount, unit and temporal rules reviewed for M05. Deterministic candidates and explicit document definitions implemented. Real local SDK3.0.8 controls include successful standard cases and a signed noncanonical legacy-time QA specimen; canonical simplified UTC signing and negative rounding remain unverified/rejected. No provider or compliance evidence. Selected official EGS/security lifecycle reviewed2026-11-12; identity registry and test-only generation claims implemented under ADR0030–0032; canonical hashing independently verified in T084/ADR0033. No actual counter allocation or credential/signing implementation.",
@@ -56,6 +56,19 @@
       "sha256": "55b7dfb481b8732078ee8fa6264a42a7293ac555b0682a8458a75f634e4ff2e4",
       "local_cache": "rebuild/.tools/zatca-reference/detailed-guideline-202305.pdf",
       "review_scope": "Text review section6.5 pp34-35 and FAQ pp61-63 for single chain, nonresettable counter and rejected generation preservation. Not full legal/API review."
+    },
+    {
+      "id": "ZS08",
+      "name": "E-invoicing Detailed Technical Guidelines",
+      "url": "https://zatca.gov.sa/en/E-Invoicing/Introduction/Guidelines/Documents/E-invoicing-Detailed-Technical-Guideline.pdf",
+      "document_version": "2",
+      "document_date": "2022-11",
+      "checked_on": "2026-11-14",
+      "pages": 81,
+      "bytes": 3986582,
+      "sha256": "313393cc506191449fab44e2db1a930801676d172f214533e1995ca91e2487ab",
+      "local_cache": "rebuild/.tools/zatca-reference/detailed-technical-checked-20261114.pdf",
+      "review_scope": "Selected text pp48-50,70-72,77-78 for generation vs delivery, rejected sequence and correction identity/date, unknown outcomes/duplicates and303 exception. Visual review pp48/78. Fresh official download after web-reader timeouts; cover Nov2022 is not an upgrade of ZS02 May2023. No current API/sandbox/issuer approval. See COMPLETION_CHECKPOINTS.md."
     }
   ],
   "local_sdk": {
