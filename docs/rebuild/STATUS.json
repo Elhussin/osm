@@ -681,9 +681,17 @@
             },
             {
               "id": "final_artifact_lifecycle_contract",
-              "status": "pending",
+              "status": "done",
               "depends_on_milestones": ["regression_verification_portability"],
               "scope": "Define and test explicit final-artifact/source/current-claim/chain transition and recovery contract, separating test-only mathematical evidence from official profile/trust prerequisites. No authority from local preflight/proofs and no issuance/production bypass; preserve T069/T091/T094/QR gates before implementation of authoritative completion.",
+              "evidence": ["T120"],
+              "verification": "ADR0053 pure contract30 distinct cases passed on Windows/Linux (14new+16 EGS/XML regressions). Stable intent separate from moving-head CAS, exact binding/live-claim consistency, lost-response replay after later/exhausted head, unfinished blocking and no implicit repair/reset; hypothetical successor XML only. Standalone contract imports no Django. No DB/permission/concurrency/final artifact or actual second-slot proof; all authority flags false and kind checkpoint unresolved."
+            },
+            {
+              "id": "final_artifact_storage_foundation",
+              "status": "pending",
+              "depends_on_milestones": ["final_artifact_lifecycle_contract"],
+              "scope": "Additive test-scope PostgreSQL archive/head/completion storage foundation and authorized saved-source binding, immutable membership/claim/sequence guards and runtime grants. Prove migration preservation, permissions, failure/rollback and concurrency in PostgreSQL. Keep official checkpoint gates closed and do not release existing reservation or claim real second-slot progression before an atomic completion service is tested.",
               "evidence": []
             }
           ]
@@ -758,7 +766,7 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "Start final_artifact_lifecycle_contract after LOCAL portability T119: define/test final artifact/source/live-claim/chain recovery and official-evidence boundaries before authoritative writes. User deferred hosted CI to R14-M01; workflow preflight prepared but hosted resources/full run unverified. Current change targeted60 distinct relevant tests, not new full-suite/browser evidence. M05 stays in_progress, M06 pending, official SDK/profile/trust/QR/sandbox gates remain; no push/activation.",
+  "next_work": "Start final_artifact_storage_foundation after pure contract T120: additive test-scope archive/head/completion schema and authorized server-selected source/claim/receipt bindings, actual PostgreSQL guards/grants/migration/rollback/concurrency evidence before completion or slot release. T12030 distinct pure cases passed on Windows/Linux, not DB authority or a saved final artifact. M05 in_progress/M06 pending; checkpoints/T069/T091/T094/QR/trust/sandbox open, hosted CI deferred R14-M01. No push/activation.",
   "manual_testing": {
     "checked_on": "2026-11-14",
     "docker_web": "Web8101 image unchanged through ADR0051/T110; main DB recreated with512MB shm preserving volume during audit T117. Runtime verify/smoke/login passed after resource update and again after stopping independent audit-db55433 (volume retained). Browser46 full suite passed T111; no authenticated manual flow or full manual-data reconciliation claimed. No runtime fixtures/real keys or issuance activated; no new migrations,0027/0028 latest. Temporary wake requests cleared.",

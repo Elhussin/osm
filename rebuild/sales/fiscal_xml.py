@@ -12,13 +12,13 @@ from zoneinfo import ZoneInfo
 from django.core.exceptions import ValidationError
 from .amounts import calculate_document
 from .tax_codes import treatment
+from .fiscal_constants import FIRST_PIH
 
 NS = {"": "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2", "cac": "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2", "cbc": "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"}
 for prefix, uri in NS.items():
     ET.register_namespace(prefix, uri)
 
 UNIT_CODES = {"piece": "C62", "pair": "PR", "box": "XBX", "service": "E48"}
-FIRST_PIH = "NWZlY2ViNjZmZmM4NmYzOGQ5NTI3ODZjNmQ2OTZjNzljMmRiYzIzOWRkNGU5MWI0NjcyOWQ3M2EyN2ZiNTdlOQ=="
 # ZS06 section11.2.4 English vocabulary; classification and Arabic snapshot stay fixed.
 REASON_ENGLISH = {
     "VATEX-SA-29": "Financial services mentioned in Article 29 of the VAT Regulations",

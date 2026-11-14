@@ -1,5 +1,31 @@
 # سجل الاختبارات
 
+## T120 | passed
+Task: R10
+Step: R10-M05 final_artifact_lifecycle_contract (ADR0053), pure structural scope only
+Date: 2026-11-14
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k FinalArtifactLifecycleTests --failfast
+Initial13/13 cases passed in0.005s. Added the serializer bridge case and tightened known-receipt/head-conflict coverage before final validation. Preliminary combined30 cases/0.028s and native30/0.024s also passed; these repeat cases, not extra distinct coverage. No failed test attempt in this task.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test -k FinalArtifactLifecycleTests -k EgsContractTests -k FiscalXmlTests --failfast 2>&1 | Tee-Object -FilePath rebuild/.tools/finalization-contract-final-windows.log
+Final30/30 Windows cases passed in0.024s, exit0:14 new lifecycle cases +16 existing EGS/XML regressions. Explicit unused-DB skip, NOT missing-runtime/SQLite proof. Tests cover genesis and canonical raw32-byte Base64 successor PIH, unfinished-slot blocking/no expiry, strict UUID/digest/int/bool/limit rejection, independent financial/fiscal identity, scope/counter/predecessor mismatches, current-vs-attempt claim comparison, same-input recovery, stable intent excluding moving head, lost-reply/higher-head receipt recovery, source/candidate/context conflicts, partial/forked/active-completed-state rejection, exhausted-counter replay, context rotation without reset, kind-specific guard obligations and all authority flags false. Hypothetical counter2/PIH serializes through existing XML builder; current DB allocation remains counter1 only. Pure claim/scope consistency is NOT actor/tenant authorization, SQL fencing, row existence or ledger-ancestry proof.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python -c "import sys; from uuid import UUID; from sales.finalization_contract import ChainKey,ChainHead,plan_next_input; result=plan_next_input(ChainHead(ChainKey(UUID(int=1),UUID(int=2),UUID(int=3)),0), unfinished_reservation_id=None); assert result.counter==1 and not result.can_finalize; assert not any(n=='django' or n.startswith('django.') for n in sys.modules); print('PASS: standalone contract imports no Django; no database/process/approval dependency')"
+Passed standalone import/execution without Django/model initialization. FIRST_PIH moved unchanged into fiscal_constants and re-exported through fiscal_xml for existing callers; no XML/SDK profile change. In-process tests also reject file/process I/O during planning and cannot enable flags via constructor/replace.
+Command: copy only finalization_contract.py/fiscal_constants.py/fiscal_xml.py/test_finalization_contract.py into the existing ignored T119 allowlisted QA context; docker build -t optics-rebuild-portable-qa:local -f rebuild/.tools/portable-linux-context/Dockerfile rebuild/.tools/portable-linux-context
+Passed final local QA build (manifest list5663bfafb405b2c7586e8285d13dbbdd2c3584155e9cc17d4f41942184007a11). No new resource/binary/dependency/private material or real .env copied; earlier approved local context restrictions retained. Runtime web image not rebuilt or deployed by this pure step.
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_finalization_contract sales_tests.test_egs_contract sales_tests.test_fiscal_xml.FiscalXmlTests --verbosity 2 --noinput 2>&1 | Tee-Object -FilePath rebuild/.tools/finalization-contract-linux-final.log
+Final30/30 actual Linux cases passed in0.029s, exit0. Same30 distinct cases, NOT60; no DB setup, external engine/SDK/signing/provider calls or fresh compliance evidence in this run. No permissions/concurrency/atomic persistence/session isolation claim. No full current suite/browser/hosted CI rerun. Current unit reservation/input guards, roles, models, migrations and runtime approval/configuration remain unchanged; no archive was saved, source overwritten, counter consumed, reservation released or actual second DB document allocated. Standard/simplified completion checkpoints remain official-evidence requirements, not inferred from QA signing. Historical receipt retrieval obligations deliberately separate authorization/receipt identity from fresh-work profile/verification gates.
+Next: additive PostgreSQL storage foundation and saved-record binding/fences with real DB proof before any operational completion or slot release. M05 stays in_progress/M06 pending; official T069/T091/T094/QR/trust/sandbox and user-deferred hosted R14-M01 remain open. No cleanup/deletion of source/migrations/legacy/database/volume, no push/remotes/upload, no new HTTP/UI/endpoints or operator authority.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 lock --check
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+All exited0: Django config valid, no model changes, lock current, dependencies/completion evidence valid, legacy discovery unchanged781 files/10 specifications/6 boundaries (static only, no inventory refresh). No new runtime deployment/configuration or current-DB tests were required for this pure-value step; no passing database/compliance claim inferred from these checks.
+Command: git diff --cached --check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python -c "import os,runpy; os.chdir('..'); runpy.run_path('rebuild/.tools/check_staged_audit.py',run_name='__main__')"
+Both exited0;14 explicit source/docs files only, ignored artifact/local-secret scan passed. No raw SDK, .env, keys/certificates, generated QA context/image/logs or unrelated edits staged. No migration/role/template/session changes or push. Closed flags and proposed states are not capabilities, including when callers construct the pure values themselves.
+
 ## T119 | passed
 Task: R10
 Step: R10-M05 regression_verification_portability LOCAL scope (ADR0052; hosted CI deferred by user)
