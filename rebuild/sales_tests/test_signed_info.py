@@ -21,6 +21,7 @@ from sales.sdk_validation import validate_xml
 from sales.fiscal_xml import build_invoice_xml, FIRST_PIH
 from .fiscal_fixtures import financial_snapshot, fiscal_context
 from . import test_stamp_crypto as crypto_fixtures
+from scripts.verification_resources import engine_command, tool, sdk_root
 
 
 class SignedInfoTests(SimpleTestCase):
@@ -33,9 +34,7 @@ class SignedInfoTests(SimpleTestCase):
         self.cert = self.certificate(self.key)
 
     def engine(self, xml, **kwargs):
-        root = Path(__file__).resolve().parents[2]
-        process = subprocess.run(["docker", "compose", "--env-file", str(root/"rebuild/.env"), "-f", str(root/"rebuild/compose.yaml"),
-            "exec", "-T", "web", "pdm", "run", "python", "manage.py", "canonical_signed_info"], input=xml, capture_output=True, timeout=30, check=False)
+        process = subprocess.run(engine_command("pdm", "run", "python", "manage.py", "canonical_signed_info"), input=xml, capture_output=True, timeout=30, check=False)
         self.assertEqual(process.returncode, 0, "Actual SignedInfo engine unavailable/failed; raw fragment/process details suppressed")
         report = json.loads(process.stdout)
         canonical = base64.b64decode(report["canonical_base64"], validate=True)
@@ -70,7 +69,7 @@ class SignedInfoTests(SimpleTestCase):
         with self.assertRaises(CanonicalizerUnavailable): canonical_signed_info(f'<ds:SignedInfo xmlns:ds="{DS}"/>'.encode(), executable="missing")
 
     def test_mathematical_signed_info_both_curves_open_ssl_and_proof_limits(self):
-        openssl = Path("C:/Program Files/Git/usr/bin/openssl.exe")
+        openssl = tool("openssl")
         self.assertTrue(openssl.is_file(), "OpenSSL unavailable; verification blocked, not skipped")
         for key in (self.key, ec.generate_private_key(ec.SECP256R1())):
             xml, cert, canonical = self.signed(key)
@@ -131,11 +130,10 @@ class SignedInfoTests(SimpleTestCase):
         finally: doc.unlink()
 
     def test_actual_local_sdk_legacy_specimen_can_pass_sdk_but_not_strict_profile(self):
-        root = Path(__file__).resolve().parents[2]
-        sdk = root/"zatca-envoice-sdk-203/zatca-envoice-sdk-203"
-        java = next((root/"rebuild/.tools/java11").glob("*/bin/java.exe"))
+        sdk = sdk_root()
+        java = tool("java")
         xml, cert, _ = sign_synthetic_control(build_invoice_xml(financial_snapshot(), fiscal_context()), sdk_root=sdk, java=java,
-            openssl="C:/Program Files/Git/usr/bin/openssl.exe", legacy_time_control=True)
+            openssl=tool("openssl"), legacy_time_control=True)
         result, metadata = validate_xml(xml, sdk_root=sdk, java=java, previous_hash=FIRST_PIH, certificate=cert)
         self.assertTrue(result.passed, "Legacy QA SDK control unexpectedly failed; no approval inferred")
         self.assertEqual(metadata["version"], "3.0.8")

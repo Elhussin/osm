@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 from django.test import SimpleTestCase
+from scripts.verification_resources import tool
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
@@ -104,7 +105,7 @@ class StampCryptoTests(SimpleTestCase):
             with self.assertRaises(StampCryptoError): self.sign(certificate_der=cert)
 
     def test_real_openssl_cli_bidirectional_signatures_for_both_curves(self):
-        openssl = Path("C:/Program Files/Git/usr/bin/openssl.exe")
+        openssl = tool("openssl")
         self.assertTrue(openssl.is_file(), "OpenSSL unavailable; independent verification blocked, not skipped")
         def run(*args):
             result = subprocess.run([str(openssl), *map(str, args)], capture_output=True, timeout=20, check=False)

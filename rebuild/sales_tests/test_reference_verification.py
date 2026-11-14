@@ -14,6 +14,7 @@ from sales.reference_verification import verify_references, reference_inputs, EX
 from sales.signed_info import DS, XADES, XMLNS, SignedInfoError, signed_info_inputs, context_fragment
 from sales.stamp_crypto import sign_digest
 from . import test_signed_info as fixtures
+from scripts.verification_resources import engine_command
 
 
 class ReferenceVerificationTests(SimpleTestCase):
@@ -23,8 +24,7 @@ class ReferenceVerificationTests(SimpleTestCase):
     signed = fixtures.SignedInfoTests.signed
 
     def command(self, *args):
-        root = Path(__file__).resolve().parents[2]
-        return ["docker","compose","--env-file",str(root/"rebuild/.env"),"-f",str(root/"rebuild/compose.yaml"),"exec","-T","web",*args]
+        return engine_command(*args)
 
     def process(self, xml, *args):
         result = subprocess.run(self.command(*args),input=xml,capture_output=True,timeout=30,check=False)

@@ -3,6 +3,7 @@ from dataclasses import replace
 import hashlib
 import json
 from pathlib import Path
+from scripts.verification_resources import engine_command
 import subprocess
 import uuid
 from unittest.mock import patch
@@ -167,9 +168,7 @@ class GenerationHashTests(input_fixtures.GenerationInputTests):
                 MigrationExecutor(connection).migrate(leaves)
             def actual_engine(xml, **kwargs):
                 self.assertFalse(connection.in_atomic_block)
-                root = Path(__file__).resolve().parents[2]
-                command = ["docker", "compose", "--env-file", str(root/"rebuild/.env"), "-f", str(root/"rebuild/compose.yaml"),
-                    "exec", "-T", "web", "pdm", "run", "python", "manage.py", "canonical_invoice_hash", "--stdin"]
+                command = engine_command("pdm", "run", "python", "manage.py", "canonical_invoice_hash", "--stdin")
                 process = subprocess.run(command, input=xml, capture_output=True, timeout=60, check=False)
                 self.assertEqual(process.returncode, 0, "Actual Docker engine unavailable/failed; raw details suppressed")
                 report = json.loads(process.stdout)

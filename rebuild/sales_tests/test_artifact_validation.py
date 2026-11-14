@@ -1,6 +1,7 @@
 from copy import deepcopy
 from datetime import date
 from pathlib import Path
+from scripts.verification_resources import sdk_root, tool
 import uuid
 from unittest.mock import patch
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -173,9 +174,8 @@ class ArtifactValidationTests(reservation_fixtures.GenerationReservationTests):
             cursor.execute("SELECT to_regclass('public.sales_fiscalartifactvalidation')"); self.assertIsNone(cursor.fetchone()[0])
 
     def test_actual_sdk_exact_candidates_standard_pass_and_unsigned_simplified_fail(self):
-        root = Path(__file__).resolve().parents[2]
-        sdk = root/"zatca-envoice-sdk-203/zatca-envoice-sdk-203"
-        java = next((root/"rebuild/.tools/java11").glob("*/bin/java.exe"))
+        sdk = sdk_root()
+        java = tool("java")
         with tenant_context(self.a):
             for kind in ("simplified", "standard"):
                 if kind == "simplified":

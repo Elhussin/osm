@@ -3,6 +3,7 @@ from dataclasses import asdict
 import hashlib
 import json
 from pathlib import Path
+from scripts.verification_resources import sdk_root, reference_root
 import subprocess
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -48,11 +49,11 @@ class UblSchemaTests(SimpleTestCase):
     xmlsec = fixtures.SignaturePolicyTests.xmlsec
 
     def schemas(self, updated):
-        root = ROOT/"zatca-envoice-sdk-203/zatca-envoice-sdk-203/Data/Schemas"
+        root = sdk_root()/"Data/Schemas"
         data = {p.relative_to(root).as_posix():p.read_bytes() for p in sorted(root.rglob("*.xsd"))}
         self.assertEqual(tree_hash(data),BASE_HASH,"Original public SDK schema tree changed")
         if updated:
-            source = (ROOT/"rebuild/.tools/zatca-reference/xades132-201601.xsd").read_bytes()
+            source = (reference_root()/"xades132-201601.xsd").read_bytes()
             self.assertEqual(hashlib.sha256(source).hexdigest(),"5d491d4031fc98cdc2b515810c70578e9c52dfdc132f1ffa4a267a51084fcb68")
             remote = b"http://www.w3.org/TR/2008/REC-xmldsig-core-20080610/xmldsig-core-schema.xsd"
             self.assertEqual(source.count(remote),1)

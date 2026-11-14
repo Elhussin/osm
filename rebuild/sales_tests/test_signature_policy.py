@@ -11,6 +11,7 @@ from sales.signed_info import DS, XADES, SignedInfoError, context_fragment
 from sales.signature_policy import ExpectedSignaturePolicy, verify_signature_policy, policy_inputs
 from sales.reference_verification import SHA256
 from . import test_reference_verification as fixtures
+from scripts.verification_resources import reference_root
 
 
 POLICY_URI = "https://zatca.gov.sa/ar/E-Invoicing/SystemsDevelopers/Documents/20230519_ZATCA_Electronic_Invoice_Security_Features_Implementation_Standards_vF.pdf"
@@ -68,9 +69,8 @@ class SignaturePolicyTests(SimpleTestCase):
             return verify_signature_policy(xml,expected_policy=policy or self.policy,certificate_der=cert or self.cert,expected_signing_time=self.at,expected_curve=curve)
 
     def schema_check(self,xml):
-        root = Path(__file__).resolve().parents[2]
-        schema = root/"rebuild/.tools/zatca-reference/xades132-201601.xsd"
-        dsig = root/"rebuild/.tools/zatca-reference/xmldsig-2008.xsd"
+        schema = reference_root()/"xades132-201601.xsd"
+        dsig = reference_root()/"xmldsig-2008.xsd"
         self.assertEqual(hashlib.sha256(schema.read_bytes()).hexdigest(),"5d491d4031fc98cdc2b515810c70578e9c52dfdc132f1ffa4a267a51084fcb68")
         self.assertEqual(hashlib.sha256(dsig.read_bytes()).hexdigest(),"35cf8197da812c85e40d57891b35c94187569ed474a2dac813ce5090dafcd35c")
         doc = minidom.parseString(xml)
@@ -92,7 +92,7 @@ with tempfile.TemporaryDirectory(prefix="optics-policy-schema-qa-") as directory
         return json.loads(self.process(payload,"pdm","run","python","-c",script))
 
     def test_valid_policy_both_curves_independent_xmlsec_and_etsi_properties_schema(self):
-        path = Path(__file__).resolve().parents[1]/".tools/zatca-reference/security-standard-20230519.pdf"
+        path = reference_root()/"security-standard-20230519.pdf"
         self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),POLICY_HASH)
         for key in (self.key,ec.generate_private_key(ec.SECP256R1())):
             xml,cert = self.valid(key)

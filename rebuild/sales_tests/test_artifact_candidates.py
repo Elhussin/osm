@@ -3,6 +3,7 @@ import json
 import base64
 import re
 from pathlib import Path
+from scripts.verification_resources import engine_command
 import subprocess
 import uuid
 from unittest.mock import patch
@@ -41,9 +42,7 @@ class ArtifactCandidateTests(reservation_fixtures.GenerationReservationTests):
 
     def actual_engine(self, xml, **kwargs):
         self.assertFalse(connection.in_atomic_block)
-        root = Path(__file__).resolve().parents[2]
-        command = ["docker", "compose", "--env-file", str(root/"rebuild/.env"), "-f", str(root/"rebuild/compose.yaml"),
-            "exec", "-T", "web", "pdm", "run", "python", "manage.py", "canonical_invoice_hash", "--stdin"]
+        command = engine_command("pdm", "run", "python", "manage.py", "canonical_invoice_hash", "--stdin")
         process = subprocess.run(command, input=xml, capture_output=True, timeout=60, check=False)
         self.assertEqual(process.returncode, 0, "Actual Docker engine failed/unavailable; raw details suppressed")
         report = json.loads(process.stdout)

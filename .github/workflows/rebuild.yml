@@ -35,11 +35,20 @@ jobs:
       OSM_REBUILD_DB_HOST: 127.0.0.1
       OSM_REBUILD_DB_PORT: '5432'
       OSM_REBUILD_RUNTIME_DB_PASSWORD: synthetic-runtime-password-not-for-production
+      OSM_REBUILD_QA_ENGINE: native
+      OSM_REBUILD_QA_SDK_ROOT: ${{ github.workspace }}/rebuild/.tools/verification-resources/sdk
+      OSM_REBUILD_QA_REFERENCE_ROOT: ${{ github.workspace }}/rebuild/.tools/verification-resources/references
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+      - name: Install independent XML and crypto tools
+        run: sudo apt-get update && sudo apt-get install -y libxml2-utils xmlsec1 openssl
       - name: Install tested PDM version
         run: python -m pip install pdm==2.29.7
       - name: Install only the committed lock
@@ -47,6 +56,10 @@ jobs:
           pdm use -f python
           pdm lock --check
           pdm sync --clean
+      # Required SDK/public inputs are ignored and must be provisioned by an
+      # approved delivery step. Missing inputs fail here, never skip tests.
+      - name: Verify pinned resources and actual engines
+        run: pdm run verify-resources
       - name: Check configuration and migrations
         run: |
           pdm run check

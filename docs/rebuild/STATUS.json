@@ -9,7 +9,7 @@
     "R10-M03 technical previews verified by T057/T058. Approve the real tax matrix and complete XML/SDK verification before invoicing activation; rounding differences beyond one halala remain outside the supported preview scope. Existing catalog prices remain tax-exclusive.",
     "R10-M05 T069: real SDK3.0.8 controls executed; strict blocked and compatibility12/13 expectations met (overall failed). Negative rounding and canonical UTC-Z signing remain unverified. User confirms no newer local package. See zatca/SDK_COMPATIBILITY.md; no issuance/correction/submission enabled. Sandbox current contract, EGS and provider evidence remain R13 gates. T090 also reproduced legacy QA Type/DER encoding and SignedInfo-coverage incompatibility; SDK local pass alone is insufficient. See zatca/SIGNED_INFO.md. T105 now signs canonical UTC-Z locally with verified QA math; this does not establish SDK3.0.8/schema/provider compatibility or close T069.",
     "R10-M05 EGS: prepared units/documents, immutable first test input/hash, candidates and SDK diagnostics exist through T088; T098/T100 add local same-byte proof coordination/persistence, T102 deployment public context, T104 encrypted-file probe, T105 protected SignedInfo/UBL/XAdES/QA QR composition and atomically paired candidate/local proof. These remain TEST-only/unverified candidates, not authoritative final artifacts, issuer trust, production reservations or completed ICV/PIH chain/next document. Test file backend is not HSM/KMS/non-exportability. Official profile/issuer/sandbox evidence and final lifecycle/chain completion remain required; all publication writes must use current-claim fence in their transaction.",
-    "Verification portability: local521-case coverage reconciled T117 (518 full-shard passes plus3 exact standby-timeout retries T116), browser46/policy48 passed T111; not an uninterrupted green run or CI result. T077 collision-era results superseded without reuse. Clean-checkout CI still lacks required resources/portable tool resolution; regression_verification_portability is next. Never run concurrent suites on the same DB.",
+    "Verification: local baseline T117 remains recorded; T119 validates portable resource/preflight tooling with8 new boundaries plus actual Windows and native Linux controls (60 distinct relevant cases including5 PostgreSQL). Not a new full-suite/CI result. User chose LOCAL checks for now; approved hosted resource delivery/full CI deferred to R14-M01, and prepared workflow explicitly blocks if resources absent. Never run concurrent suites on the same DB.",
     "R14 operations: T114 exhausted Docker64MB shm, followed by PostgreSQL16.15 signal11/recovery. db/CI now512MB, heavy tests isolated on audit-db55433 and database cases passed. Production capacity, resource-exhaustion recovery and native engine fault handling are not proven by this change; retain load/restore/monitoring work and AccessLock throughput assessment.",
     "R10-M05 T091 transform profile: supported verifier uses explicit W3C-relative exclusions. ZS03 example has leading //; actual XPath controls prove a different/empty-coverage result. Independent xmlsec1 math success alone is not business coverage or ZATCA acceptance; provider/official-profile resolution still required. See zatca/REFERENCE_VERIFICATION.md.",
     "R10-M05 T094: original pinned SDK schema tree lacks current SigningCertificateV2 support in full signed invoice. Separate named QA UBL/ETSI201601 profile passed independently; original source remains unchanged. Provider acceptance of a selected schema/policy/transform profile is unverified; never silently fallback or claim a newer official SDK.",
@@ -673,9 +673,17 @@
             },
             {
               "id": "regression_verification_portability",
-              "status": "pending",
+              "status": "done",
               "depends_on_milestones": ["consolidated_validation_audit"],
-              "scope": "Reproducible cross-platform verification resource contract and engine/tool resolution; explicit failing preflight for absent SDK/public pinned resources, no skips/mocks replacing actual controls or sensitive SDK distribution. Clean-runner full verification remains required before claiming CI success.",
+              "scope": "User selected LOCAL verification for now: portable pinned resource/tool resolver and preflight, actual Windows/compose and native Linux engine/SDK/PostgreSQL regressions. No skip/mock substitution or sensitive SDK distribution. Hosted delivery/full clean-runner CI deferred to R14-M01; no CI-success claim.",
+              "evidence": ["T119"],
+              "verification": "ADR0052 user-scoped LOCAL completion:60 distinct affected cases passed (55 native Linux incl8 new boundary tests,5 PostgreSQL integration), plus repeated Windows8+5 compatibility executions. Actual pinned resources and real preflights on both transports, actual negative CLI exit1. No full current suite/browser or hosted CI claim. R14-M01 retains approved delivery/full hosted verification; no upload or keys activated."
+            },
+            {
+              "id": "final_artifact_lifecycle_contract",
+              "status": "pending",
+              "depends_on_milestones": ["regression_verification_portability"],
+              "scope": "Define and test explicit final-artifact/source/current-claim/chain transition and recovery contract, separating test-only mathematical evidence from official profile/trust prerequisites. No authority from local preflight/proofs and no issuance/production bypass; preserve T069/T091/T094/QR gates before implementation of authoritative completion.",
               "evidence": []
             }
           ]
@@ -728,7 +736,17 @@
       "depends_on": [
         "R13"
       ],
-      "evidence": []
+      "evidence": [],
+      "steps": [
+        {
+          "id": "R14-M01",
+          "title": "Approved hosted verification resource delivery and full CI regression",
+          "status": "pending",
+          "depends_on_steps": [],
+          "evidence": [],
+          "scope": "User deferred hosted verification on2026-11-14 in favor of local checks. Provide approved private SDK/public pinned resources without raw samples/secrets, then execute full clean hosted regression. Current workflow preflight must fail explicitly for absent inputs; no upload/push or remote secrets authorized."
+        }
+      ]
     },
     {
       "id": "R15",
@@ -740,7 +758,7 @@
     }
   ],
   "next_step": "R10-M05",
-  "next_work": "Start regression_verification_portability after completed LOCAL audit T117: portable resource/tool contract and explicit missing-resource preflight, then actual clean-runner verification without skips or sensitive SDK distribution. Consolidated521 unique cases passed after3 standby retries, browser46/policy48 passed; not uninterrupted suite/CI/compliance. Next final-artifact lifecycle/chain and official gates per VALIDATION_AUDIT.md. M05 remains in_progress and M06 pending; no push/activation.",
+  "next_work": "Start final_artifact_lifecycle_contract after LOCAL portability T119: define/test final artifact/source/live-claim/chain recovery and official-evidence boundaries before authoritative writes. User deferred hosted CI to R14-M01; workflow preflight prepared but hosted resources/full run unverified. Current change targeted60 distinct relevant tests, not new full-suite/browser evidence. M05 stays in_progress, M06 pending, official SDK/profile/trust/QR/sandbox gates remain; no push/activation.",
   "manual_testing": {
     "checked_on": "2026-11-14",
     "docker_web": "Web8101 image unchanged through ADR0051/T110; main DB recreated with512MB shm preserving volume during audit T117. Runtime verify/smoke/login passed after resource update and again after stopping independent audit-db55433 (volume retained). Browser46 full suite passed T111; no authenticated manual flow or full manual-data reconciliation claimed. No runtime fixtures/real keys or issuance activated; no new migrations,0027/0028 latest. Temporary wake requests cleared.",
