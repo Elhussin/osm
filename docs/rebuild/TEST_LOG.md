@@ -1,5 +1,36 @@
 # سجل الاختبارات
 
+## T133 | passed
+Task: R10
+Step: R10-M06 register_payment_reconciliation (ADR0058)
+Date: 2026-11-15
+Command: copy reconciliation/shift views, URLs, templates, CSS and test_reconciliation into ignored allowlisted QA context; docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_reconciliation --verbosity 2 --noinput --failfast
+11/11 passed in141.909s, exit0, real PostgreSQL16 in disposable optics-rebuild-portable-pg-20261114 (label shift-reconciliation-20261115,512MB shm/no host port/synthetic credentials). Empty/partial/multiple collection/full refund and exact two-line linked JE matching; no ERP/audit writes on read; cashier has no finance_journal queries or ledger totals; explicit ledger grant; handover after payment/pending rejection/recipient acceptance; saved variance and explicit approval without JE, count-time account cutoff; later-shift refund preserving original count; other same-branch cash JE warning excluded from physical expected, foreign-branch exclusion; low Decimal precision/materialized20-row movement pages; unknown/revoked/superuser/tenant denial before aggregate; GET-only/redacted HTTP and conditional link; competing read/payment and close/payment coherent outcomes. Only the pre-existing closed fiscal fixture boundary is isolated; successful payments/JEs/services/SQL are real.
+Command: copy final test_reconciliation (added actual21-event/21-other-JE pagination case) to allowlisted QA context; docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_reconciliation sales_tests.test_payments sales_tests.test_shifts --verbosity 1 --noinput --failfast
+Final46/46 passed in617.532s, exit0:12 new reconciliation cases +14 cash-payment +20 shift service/HTTP regressions, same disposable PostgreSQL16 server. Added actual21-event handover/cancel history and21 unlinked cash JEs, scoped totals105,20/1-page boundaries, redacted safe projection and independent plain HTTP pagination; final app source unchanged from browser acceptance. No simultaneous suites shared this DB. Earlier11-case subset repeated here, not counted twice. Combined with4 distinct browser cases below:50 distinct relevant cases (14 new,36 regressions), not a full global suite.
+Command: pwsh -NoProfile -File rebuild/.tools/run-payment-browser-qa.ps1 run test-browser -k ShiftReconciliationBrowserTests --failfast
+2/2 passed in26.051s, exit0, actual Chromium1248 with separate disposable PostgreSQL16 loopback55434/optics_rebuild_cash_browser,512MB shm/synthetic credentials. Desktop1440 matched count/close and phone390 no-JS variance submission/explicit approval through actual forms, statement navigation/redaction/no horizontal body overflow. Two ignored full-page screenshots visually inspected: shift-reconciliation-desktop.png and shift-reconciliation-phone.png. No mocked payment/journal posting or physical printer proof.
+Command: pwsh -NoProfile -File rebuild/.tools/run-payment-browser-qa.ps1 run test-browser -k CashShiftBrowserTests --failfast
+2/2 existing shift-browser regressions passed in30.184s, exit0: actual two-session handover/acceptance/balanced close and mobile-no-JS variance/disable guard/supervisor approval. Separate browser QA server removed only after exact container ID and QA label verification; development DB/volume untouched.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: preserve actual OSM_REBUILD_WEB_PORT; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web; restore process variable
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+All exit0. Existing8100 binding and independent rebuild DB volume retained; restricted runtime/DDL, non-root/excluded artifacts, health/readiness/invalid host/tenant login and detached crypto smoke passed. No migrations/new grants/runtime sale fixtures. This is development-container smoke, not authenticated real-data/manual acceptance or production deployment.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Both exit0: no migration changes; system check clean. No dependency, schema, role template or fiscal-gate changes. Statement matches linked shift movements, not whole-account/bank balances; other account entries require independent review. Opening custody and approved variance do not automatically post to GL. No runtime cash fixtures, real customer data, full global suite/hosted CI, SDK/provider/compliance proof or push. M06 completed locally with T126–T128/T132/T133; R10 remains in_progress for M07 delivery/returns, and official gates remain R13. No files deleted or legacy inventory refreshed. Exact-ID/QA-label verification precedes removal of the disposable native QA server; development database/volume retained.
+
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Passed2026-11-15 after completion records updated. Plan/dependency/evidence guard and negative controls passed; discovery baseline781 tracked legacy files/10 source-linked acceptance specs/6 boundaries unchanged. Diff whitespace clean (line-ending notices only). Command: python rebuild/.tools/check_staged_audit.py
+Passed:19 explicitly staged source/documentation files; ignored artifacts/scope and local-secret scan clean. These static checks do not replace the executed PostgreSQL/browser evidence.
+
+
 ## T132 | passed
 Task: R10
 Step: R10-M06 cash_payment_ui_and_receipts (ADR0057)

@@ -12,6 +12,7 @@ from finance import journal_views as journals
 from finance import report_views as reports
 from sales import views as sales
 from sales import shift_views as shifts
+from sales import reconciliation_views as reconciliation
 from sales import tax_views as taxes
 from sales import order_views as orders
 from sales import billing_views as billing
@@ -46,6 +47,7 @@ urlpatterns = [
     path("sales/quotes/<uuid:quote_id>/", taxes.quote_detail, name="sales-quote"),
     path("sales/shifts/", shifts.shift_list, name="sales-shifts"),
     path("sales/shifts/new/", shifts.shift_new, name="sales-shift-new"),
+    path("sales/shifts/<uuid:shift_id>/reconciliation/", reconciliation.reconciliation, name="sales-shift-reconciliation"),
     path("sales/shifts/<uuid:shift_id>/", shifts.shift_detail, name="sales-shift"),
     path("sales/registers/", sales.registers, name="sales-registers"),
     path("sales/registers/new/", sales.register_new, name="sales-register-new"),

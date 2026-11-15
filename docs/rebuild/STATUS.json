@@ -4,7 +4,7 @@
   "next_task": "R10",
   "blockers": [
     "R13: supplied Waseel v2 docs reviewed locally; resolve W01-W07 in docs/rebuild/waseel/REVIEW.md, including claims/customer endpoints, auth response and sandbox activation. Sample credentials have not been used or validated.",
-    "R10: device choices Q03-Q04 deferred by user. Q05 register shifts, custody, handover and count review verified in M02; payment-derived cash and reconciliation remain M06. First release is online-only.",
+    "R10: device choices Q03-Q04 deferred by user. Q05 register shifts, custody, handover and count review verified in M02; payment-derived cash/reconciliation now locally verified T133; delivery/returns remain M07. First release is online-only.",
     "R10/R13 ZATCA: Z01-Z06 in docs/rebuild/zatca/REVIEW.md require official XML/data dictionary/API/SDK review, tax classification and provider-environment evidence before invoicing/integration activation; local fiscal profile does not prove compliance.",
     "R10-M03 technical previews verified by T057/T058. Approve the real tax matrix and complete XML/SDK verification before invoicing activation; rounding differences beyond one halala remain outside the supported preview scope. Existing catalog prices remain tax-exclusive.",
     "R13-M01 T069: real SDK3.0.8 controls executed; strict blocked and compatibility12/13 expectations met (overall failed). Negative rounding and canonical UTC-Z signing remain unverified. User confirms no newer local package. See zatca/SDK_COMPATIBILITY.md; no issuance/correction/submission enabled. Sandbox current contract, EGS and provider evidence remain R13 gates. T090 also reproduced legacy QA Type/DER encoding and SignedInfo-coverage incompatibility; SDK local pass alone is insufficient. See zatca/SIGNED_INFO.md. T105 now signs canonical UTC-Z locally with verified QA math; this does not establish SDK3.0.8/schema/provider compatibility or close T069.",
@@ -721,13 +721,19 @@
           "acceptance_boundary": "ADR0056/user2026-11-15: local financial core only (T066 and retained regressions). Deferred official_validation and final_artifact_atomic_completion moved intact to R13-M01. This is not fiscal issuance, official trust or production acceptance."
         },
         {
-          "status": "in_progress",
+          "status": "done",
           "title": "Payments, register reconciliation and receipts",
           "depends_on_steps": [
             "R10-M05"
           ],
           "id": "R10-M06",
-          "evidence": ["T126", "T127", "T128", "T132"],
+          "evidence": [
+            "T126",
+            "T127",
+            "T128",
+            "T132",
+            "T133"
+          ],
           "depends_on_milestones": [
             "immutable_invoice_and_posting"
           ],
@@ -752,12 +758,15 @@
             },
             {
               "id": "register_payment_reconciliation",
-              "status": "pending",
+              "status": "done",
               "depends_on_milestones": [
                 "cash_collection_and_reversal"
               ],
-              "evidence": [],
-              "scope": "Payment-derived custody handover/count/variance review, ledger/cash matching and complete M06 workflow acceptance."
+              "evidence": [
+                "T133"
+              ],
+              "scope": "Payment-derived custody handover/count/variance review, ledger/cash matching and complete M06 workflow acceptance.",
+              "verification": "ADR0058/T133:12 new PostgreSQL cases +34 payment/shift regressions and4 Chromium/PostgreSQL cases (2 new+2 existing) passed:50 distinct,14 new/36 regressions. Real cash/JE posting, read/payment and close/payment concurrency, redacted GET-only/no writes, no ledger queries for cashier, branch/tenant/revocation/superuser denial, linked two-line/source matching, frozen count/variance approval cutoff, later-shift refund, other same-branch entries excluded from expected,21-record movement/history/other entries with20/page, desktop1440 and phone390 no-JS actual count/close/approval. Screenshots visually inspected; web8100 runtime/smoke passed. No schema/fiscal activation, whole-account/bank reconciliation or automatic variance JE."
             }
           ]
         },
@@ -849,11 +858,11 @@
       "evidence": []
     }
   ],
-  "next_step": "R10-M06",
-  "next_work": "Next R10-M06 register_payment_reconciliation: dedicated scoped per-shift collection/refund activity and JE/cash matching, frozen closing/handover counts and variance review with PostgreSQL/HTTP/browser evidence. Cash core T126-T128 and cash UI/receipts T132 complete; M06 remains in_progress until reconciliation acceptance, then M07 delivery/returns. No tax invoice creation/issuance/submission/correction enabled: financial invoice source must already exist; unfinished official_validation/final_artifact_atomic_completion remain R13-M01. No push; hosted CI deferred R14-M01.",
+  "next_step": "R10-M07",
+  "next_work": "R10-M07 next: delivery/stock issue and linked partial returns, then complete local cash-sale verification. M06 completed with T126-T128/T132/T133; preserve existing stock reservations, lot/serial identity and auditable reversal semantics. Start by reading R10 acceptance and selecting a bounded milestone, with explicit financial/stock atomicity, permissions, idempotency and concurrency tests. Fiscal issuance/submission/correction remain closed; unfinished official_validation/final_artifact_atomic_completion stay R13-M01. Device choices deferred; no push; hosted CI deferred R14-M01.",
   "manual_testing": {
     "checked_on": "2026-11-15",
-    "docker_web": "2026-11-15 ADR0057/T132: cash collection/refund/history and GET-only redacted receipts linked from existing posted financial invoice. Rebuilt web8100 preserving binding/DB volume; verify-runtime/container_smoke passed. No schema/grant/dependency change, runtime fixtures or authenticated manual money flow claimed. Physical printer/driver untested; financial invoice creation/fiscal activation remain closed. Reconciliation pending.",
+    "docker_web": "2026-11-15 ADR0058/T133: shift reconciliation linked from custody screen; cash movement/linked JE match and frozen count/variance snapshots with ledger-read separation. Rebuilt web8100 preserving binding/independent volume, verify-runtime/container_smoke passed. No schema/grant/dependency changes or runtime sale fixtures; no authenticated real-data/manual/printer acceptance. M06 locally done; M07 next, fiscal gates remain closed.",
     "database": "existing independent PostgreSQL volume retained",
     "tenant_login": "Ready tenant login page returned200 in container smoke. No authenticated user workflow or credentials claimed.",
     "runbook": "docs/rebuild/RUNBOOK.md"

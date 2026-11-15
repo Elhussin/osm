@@ -135,4 +135,5 @@ def shift_detail(request, shift_id):
             return redirect("sales-shift", shift_id=result.shift_id)
     history = Paginator(shift.events.select_related("created_by").order_by("-version"), 20).get_page(request.GET.get("history_page"))
     return page(request, "sales/shift.html", title="وردية " + shift.display_code, active_page="shifts", shift=shift, actions=actions,
-        current_expected=expected_cash(shift), form=form, history=history, status=422 if form.errors else 200)
+        current_expected=expected_cash(shift), form=form, history=history,
+        can_reconcile=allowed(request.user.pk,'invoice.read',[shift.branch_id]), status=422 if form.errors else 200)
