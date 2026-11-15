@@ -2,9 +2,9 @@
 from decimal import Decimal,localcontext
 from django.core.exceptions import PermissionDenied,ValidationError
 from django.db import transaction
-from django.db.models import Sum
+from django.db.models import Sum,Max
 from .returns import active_returns
-from .models import SaleReturnLine
+from .models import SaleReturnLine,SaleReturn
 from access.authorization import visible_branches
 from access.services import lock_access
 from .delivery_read import _catalog
@@ -52,4 +52,4 @@ def review_return(actor_id,*,delivery_id,selections=None):
         lookup={r['position']:r for r in rows}
         result['lines']=[lookup[r['position']]|r for r in result['lines']]
     return dict(invoice_id=invoice.pk,number=invoice.display_number,delivery_id=delivery.pk,rows=rows,
-        received=format(received,'.2f'),result=result)
+        received=format(received,'.2f'),result=result,return_version=SaleReturn.objects.filter(invoice=invoice).aggregate(n=Max('sequence'))['n'] or 0)

@@ -1,5 +1,40 @@
 # سجل الاختبارات
 
+## T144 | passed
+Task: R10
+Step: R10-M07 return_posting_ui and linked_partial_returns (ADR0063); M07/R10 remain in_progress
+Date: 2026-11-15
+Command: copy changed allowlisted application files/tests/templates to ignored portable-linux-context/app; docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_return_approval_http sales_tests.test_return_review_http sales_tests.test_returns.SaleReturnTests.test_partial_multiple_returns_lifo_and_replay_keep_prefix_totals sales_tests.test_returns.SaleReturnTests.test_replay_after_closed_shift_and_permissions_rechecked sales_tests.test_returns.SaleReturnTests.test_correction_replay_after_closed_shift_and_child_journal_key_conflict --verbosity 2 --noinput --failfast
+18/18 passed in287.381s, exit0:10 new real PostgreSQL HTTP approval/correction cases,5 review regressions,3 existing core replay/LIFO cases. Isolated disposable PostgreSQL16 optics-rebuild-portable-pg-20261114, label return-approval-ui-20261115,512MB shm/no host port/synthetic credentials. Review has no ERP write; actual signed preview to atomic stock/JE/cash return, forged POST prices/actor/source ignored, explicit confirmation/reason/eligible shift and signature/actor/expiry/stale-version denial. Intervening return requires fresh review, optional core expected_version rechecked under fence, absent version retains historical fingerprints. Exact request recovery after correction/closed shift and changed-reason denial, full correction confirmation/LIFO and no correction-of-correction. Live branch withdrawal/superuser/tenant/unknown denial before cash queries, readonly role history/detail with no ledger queries without ledger.read,21 records paginated20/1, GET-only details/no write and authenticated CSRF denials plus valid posts. Successful financial/stock posting real, only pre-existing fiscal invoice fixture gate isolated. T143 retains failed fixture invocation; no missing/empty suite counted as pass. Existing T142 zero/mixed/tracked/period/cash/concurrency/SQL proof retained, not rerun by this UI group.
+Command: pwsh -NoProfile -File rebuild/.tools/run-payment-browser-qa.ps1 run test-browser -k ReturnApprovalBrowserTests --failfast
+2/2 passed in38.104s, exit0. Actual Chromium1248 on Windows with distinct PostgreSQL16 optics-rebuild-payment-browser-pg loopback55434,512MB shm/label return-approval-ui-browser-20261115. Desktop1440 and phone390 without JavaScript: real full cash payment230, delivery2, signed review/explicit approval/refund115, correction receipt115, original marked corrected and shift cash330 matching JE movement. No body overflow/audit-reason disclosure. Six ignored screenshots (review approval/detail/cash matching at both sizes) visually inspected; no correction-form screenshot claimed.
+Command: pwsh -NoProfile -File rebuild/.tools/run-payment-browser-qa.ps1 run test-browser -k ReturnReviewBrowserTests --failfast
+2/2 retained browser regressions passed in33.484s, exit0. No simultaneous suites shared a database. Unique accepted relevant cases22 (18 PostgreSQL+4 browser),12 new/10 retained; earlier unretained output and T143 failed/empty attempts not counted.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Both exit0, no system issues/no schema drift. No new migrations, grants, roles, dependencies, legacy files/DB or deletions.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: preserve actual OSM_REBUILD_WEB_PORT binding; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web; restore process variable
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+All exit0, healthy8100 with independent volume/binding retained; runtime privileges, non-root/secrets exclusion, ready/live/invalid-host and tenant login plus two-curve detached check passed. No authenticated runtime sale fixture, actual deployment crypto trust, physical cash/printer/manual acceptance or fiscal issuance/submission claim.
+Limits: fully paid single-register cash invoice and resalable goods only, current original-register custody/cash/open period, latest-active-return correction with stock still available. UI accepts local accounting return, not an issued fiscal credit note. Official gates/SDK T069 and provider issues remain R13; full end-to-end local-sale acceptance remains next. No push/hosted CI or production release.
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+All passed2026-11-15 after task/evidence updates; discovery781 legacy files/10 linked specifications/6 boundaries, no inventory refresh or deletion. Exact two owned disposable QA container IDs and optics-rebuild.qa labels verified before docker stop; no runtime/legacy database or volume stopped/deleted. Staged scope/local-secret scan recorded before local commit; no push.
+
+## T143 | failed
+Task: R10
+Step: R10-M07 return_posting_ui (ADR0063)
+Date: 2026-11-15
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_return_approval_http sales_tests.test_return_review_http --verbosity 1 --noinput --failfast
+Stopped after8 tests in164.114s, exit1:7 passed, role-withdrawal fixture errored because revoke_role accepts assignment_id, not user_id/role_code/branch_id. Fixed fixture to resolve the existing RoleAssignment and revoke through the real service; no authorization implementation/assertion weakened. This attempt is not acceptance.
+Command: pwsh -NoProfile -File rebuild/.tools/run-payment-browser-qa.ps1 run test-browser -k 'ReturnApprovalBrowserTests or ReturnReviewBrowserTests' --failfast
+Selector mistake: Django -k treats this as a substring, selected0 cases (NO TESTS RAN). Not a passing verification even though command exited0. Reran each class explicitly; results recorded separately. Earlier unretained terminal output from initial native/browser attempts could not establish complete outcomes, so not counted as passes; waited for those processes to end before rerunning on the isolated servers.
+
 ## T142 | passed
 Task: R10
 Step: R10-M07 return_posting_core (ADR0062); linked_partial_returns remains in_progress

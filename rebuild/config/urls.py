@@ -24,6 +24,10 @@ from sales import candidate_views as candidates
 from sales import document_views as documents
 
 urlpatterns = [
+    path('sales/deliveries/<uuid:delivery_id>/returns/approve/', returns.approve, name='sales-return-approve'),
+    path('sales/invoices/<uuid:invoice_id>/returns/', returns.history, name='sales-returns'),
+    path('sales/returns/<uuid:return_id>/', returns.detail, name='sales-return'),
+    path('sales/returns/<uuid:return_id>/correct/', returns.correct, name='sales-return-correct'),
     path('sales/deliveries/<uuid:delivery_id>/return-review/', returns.return_review, name='sales-return-review'),
     path('sales/invoices/<uuid:invoice_id>/deliveries/', deliveries.deliveries, name='sales-deliveries'),
     path('sales/deliveries/<uuid:delivery_id>/', deliveries.detail, name='sales-delivery'),

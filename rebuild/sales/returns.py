@@ -80,11 +80,16 @@ def _publish(actor,document,period,original=None):
 
 
 @transaction.atomic
-def post_sale_return(actor_id,*,delivery_id,shift_id,lines,operation_key,reason):
+def post_sale_return(actor_id,*,delivery_id,shift_id,lines,operation_key,reason,expected_version=None):
     lock_access();delivery=_source(actor_id,delivery_id);invoice=delivery.invoice;lines=_lines(lines)
-    request=_request(actor_id,operation_key,reason,kind='sale_return',delivery_id=str(delivery.pk),shift_id=str(shift_id),lines=lines)
+    if expected_version is not None and (type(expected_version) is not int or expected_version<0):
+        raise ValidationError('إصدار مراجعة المرتجع غير صالح.')
+    extra={} if expected_version is None else {'expected_version':expected_version}
+    request=_request(actor_id,operation_key,reason,kind='sale_return',delivery_id=str(delivery.pk),shift_id=str(shift_id),lines=lines,**extra)
     previous=_prior(request)
     if previous:return previous
+    version=SaleReturn.objects.filter(invoice=invoice).aggregate(n=Max('sequence'))['n'] or 0
+    if expected_version is not None and expected_version!=version:raise ValidationError('تغيرت المرتجعات منذ المراجعة؛ أعد المعاينة.')
     if delivery.reverses_id or getattr(delivery,'correction',None) or InvoiceReversal.objects.filter(invoice=invoice).exists():
         raise ValidationError('التسليم أو الفاتورة غير متاحين للمرتجع.')
     shift=_shift(actor_id,shift_id,invoice.branch_id)
