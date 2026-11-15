@@ -1,5 +1,50 @@
 # سجل الاختبارات
 
+## T136 | passed
+Task: R10
+Step: R10-M07 delivery_core (ADR0059)
+Date: 2026-11-15
+Command: copy delivery/models/invoice/role/migrations/test sources into ignored allowlisted portable QA context; docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_deliveries --verbosity 2 --noinput --failfast
+Initial11/11 passed in159.081s, exit0, isolated disposable PostgreSQL16 optics-rebuild-portable-pg-20261114, QA label delivery-core-20261115,512MB shm/no host port/synthetic credentials. Real invoices/payment/stock/services/SQL, only the existing fiscal-activation fixture boundary isolated. Additive preservation, partial/multi-line stock and service delivery, full logistical correction, immutable history and no new financial JE; input/unpaid/reversed denial; permissions/withdrawal/superuser/tenant; replay/child preclaim and audit rollback; competing deliveries/corrections; tracked lot expiry and exact restored position; owner and independently restricted DB role; orphan/late-line/overdelivery/detached order issue SQL denial. T134/T135 retain failed initial encoding/SQL compile attempts. Additional pure-service correction, same-key concurrent recovery, direct unpaid SQL and forged event/correction-source checks added for final acceptance; first subset does not prove these added paths.
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_deliveries sales_tests.test_invoices.InvoiceCoreTests.test_reversal_preserves_original_and_prevents_order_cancel_and_generic_reverse sales_tests.test_invoices.InvoiceCoreTests.test_reversal_replay_and_rollback_and_permissions sales_tests.test_invoices.InvoiceCoreTests.test_reversal_gate_closed_and_late_reversal_line_corruption_rejected sales_tests.test_payments.CashPaymentTests.test_partial_full_collection_posting_and_no_fiscal_stock_side_effect sales_tests.test_payments.CashPaymentTests.test_refund_is_full_immutable_accounting_reversal_and_requires_permission sales_tests.test_orders.CashOrderTests.test_cashier_confirm_and_cancel_without_general_inventory_permission inventory_tests.test_reservations.ReservationTests.test_partial_issue_release_cancel_and_reverse_preserve_history inventory_tests.test_reservations.ReservationTests.test_permissions_rechecked_even_on_replay_and_inverse_owner_only --verbosity 2 --noinput --failfast
+Final22/22 passed in326.733s, exit0:14 new delivery cases +8 affected invoice/payment/order/reservation regressions. Added service-only correction/no stock events, same-operation concurrent recovery/one effect, direct SQL unpaid delivery rejection, unrelated stock event and malformed correction membership rejection; scoped correction lookup precedes access. Initial11-case subset repeated, not counted twice. No parallel suites shared the QA DB; no successful financial/stock posting mocked. Independent restricted runtime role successfully delivered/corrected under fixed-search-path deferred sealing trigger, while UPDATE/DELETE remained denied. Complete headers reject late lines even after explicit constraints flush. Device/HTTP/browser/partial financial return acceptance remains pending; no full global suite/CI/SDK/provider/compliance claim.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrate-all
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run configure-runtime
+Command: preserve actual OSM_REBUILD_WEB_PORT; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web; restore process variable
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+All exit0. Applied0035/0036 and restricted grants to independent rebuild tenant, web8100 healthy; same binding/DB volume retained, no data reset/seed or actual runtime sale/payment/delivery added. Non-root/excluded artifacts, live/ready/invalid host/tenant login/restricted DDL and detached crypto smoke passed. Core locally done only; no new UI/HTTP/printer/manual authenticated acceptance. No legacy files/DB/migrations changed/deleted, inventory refresh, push or release; official fiscal gates remain R13. Disposable QA container removal requires exact ID+QA label check.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Both exit0, no migration drift and system checks clean after explicit UTF8 repair. New unapplied migrations0035/0036 only; no legacy migrations modified/deleted. User explicitly confirmed full payment before delivery. No HTTP/browser or fiscal/financial-return activation in this core step; M07/R10 remain open. Final22-case evidence above supersedes initial subset; M07/R10 remain open for UI, partial financial returns and whole local sale acceptance.
+
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Passed2026-11-15 after core completion records updated: dependency/evidence guards and negative controls,781 tracked legacy files/10 source-linked acceptance specs/6 boundaries, clean whitespace (line-ending notices only). No legacy inventory refresh/deletions. These static checks supplement actual PostgreSQL evidence.
+Command: python rebuild/.tools/check_staged_audit.py
+Passed:16 explicitly staged source/documentation files, ignored-artifact/scope and local-secret scan clean.
+
+
+## T135 | failed
+Task: R10
+Step: R10-M07 delivery_core SQL compilation
+Date: 2026-11-15
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_deliveries --verbosity 2 --noinput --failfast
+Failed1/1 attempted case during tenant fixture migration in5.090s, ProgrammingError: PL/pgSQL IF CASE-expression required parentheses in new unapplied0036. No business test passed; public migrations alone did not exercise tenant SQL. Added parentheses, retained failed attempt. Isolated disposable PostgreSQL16 QA only; production/development DB untouched.
+
+## T134 | failed
+Task: R10
+Step: R10-M07 delivery_core preparation
+Date: 2026-11-15
+Command: Python source/ADR edits using Path.read_text/write_text without explicit encoding
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Failed: Windows cp1256 default wrote the newly added Arabic invoice-denial literal as non-UTF8; ADR update also raised UnicodeEncodeError and truncated its new uncommitted file. Django checks failed with SyntaxError in sales/invoices.py; no database migration/application test had run or passed. Restored tracked invoice source from HEAD bytes, reapplied only the authorized addition with explicit UTF8, rewrote the new ADR from the design, and validated all touched Python files as UTF8. Both commands rerun exit0 (no changes detected/system check clean). No legacy/runtime DB or existing documentation content lost. Later PostgreSQL evidence recorded separately; initial failed checks are retained.
+
 ## T133 | passed
 Task: R10
 Step: R10-M06 register_payment_reconciliation (ADR0058)

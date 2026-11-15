@@ -771,12 +771,19 @@
           ]
         },
         {
-          "status": "pending",
+          "status": "in_progress",
           "title": "Delivery, returns and complete cash-sale verification",
           "depends_on_steps": [
             "R10-M06"
           ],
-          "id": "R10-M07"
+          "id": "R10-M07",
+          "evidence": ["T136"],
+          "milestones": [
+            {"id": "delivery_core", "status": "done", "evidence": ["T136"], "scope": "Atomic partial/full delivery of frozen order lines, linked stock issues, full auditable delivery correction and PostgreSQL enforcement."},
+            {"id": "delivery_ui", "status": "pending", "evidence": [], "depends_on_milestones": ["delivery_core"]},
+            {"id": "linked_partial_returns", "status": "pending", "evidence": [], "depends_on_milestones": ["delivery_core"]},
+            {"id": "complete_local_cash_sale", "status": "pending", "evidence": [], "depends_on_milestones": ["delivery_ui", "linked_partial_returns"]}
+          ]
         }
       ]
     },
@@ -859,10 +866,10 @@
     }
   ],
   "next_step": "R10-M07",
-  "next_work": "R10-M07 next: delivery/stock issue and linked partial returns, then complete local cash-sale verification. M06 completed with T126-T128/T132/T133; preserve existing stock reservations, lot/serial identity and auditable reversal semantics. Start by reading R10 acceptance and selecting a bounded milestone, with explicit financial/stock atomicity, permissions, idempotency and concurrency tests. Fiscal issuance/submission/correction remain closed; unfinished official_validation/final_artifact_atomic_completion stay R13-M01. Device choices deferred; no push; hosted CI deferred R14-M01.",
+  "next_work": "R10-M07 delivery_ui next: dedicated invoice-linked partial/full delivery, full-payment status and remaining/delivered/corrected quantities, safe operation recovery and full logistical correction confirmation. Core accepted ADR0059/T136 (14 new PostgreSQL +8 regressions); user requires full payment before any new delivery. No financial returns/refunds from logistical correction, no automatic re-reservation/redelivery. After UI acceptance implement linked partial financial/stock returns then complete local cash-sale verification. M07/R10 remain in_progress; fiscal issuance/submission/correction closed, official validation/final artifact lifecycle stay R13-M01. Hardware/hosted CI deferred, no push.",
   "manual_testing": {
     "checked_on": "2026-11-15",
-    "docker_web": "2026-11-15 ADR0058/T133: shift reconciliation linked from custody screen; cash movement/linked JE match and frozen count/variance snapshots with ledger-read separation. Rebuilt web8100 preserving binding/independent volume, verify-runtime/container_smoke passed. No schema/grant/dependency changes or runtime sale fixtures; no authenticated real-data/manual/printer acceptance. M06 locally done; M07 next, fiscal gates remain closed.",
+    "docker_web": "2026-11-15 ADR0059/T136: delivery core only; no new HTTP/browser screen yet. Applied sales0035/0036 to independent rebuild tenant and configured restricted runtime grants; web8100 recreated preserving binding/volume, verify-runtime/container_smoke passed. No actual sale/payment/delivery fixtures or manual authenticated acceptance in runtime. Next delivery UI; M07/R10 open and fiscal activation closed.",
     "database": "existing independent PostgreSQL volume retained",
     "tenant_login": "Ready tenant login page returned200 in container smoke. No authenticated user workflow or credentials claimed.",
     "runbook": "docs/rebuild/RUNBOOK.md"

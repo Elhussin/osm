@@ -538,3 +538,27 @@ class FiscalGenerationArchive(models.Model):
     @property
     def production_ready(self):
         return False
+
+
+class SaleDelivery(models.Model):
+    """Immutable delivery or full logistical correction; no financial posting."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    sealed = models.BooleanField(default=False, editable=False)
+    invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name='deliveries')
+    reverses = models.OneToOneField('self', null=True, blank=True, on_delete=models.PROTECT, related_name='correction')
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class SaleDeliveryLine(models.Model):
+    delivery = models.ForeignKey(SaleDelivery, on_delete=models.PROTECT, related_name='lines')
+    position = models.PositiveSmallIntegerField()
+    quantity = models.PositiveIntegerField()
+    stock_event = models.OneToOneField('inventory.ReservationEvent', null=True, blank=True, on_delete=models.PROTECT, related_name='delivery_line')
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['delivery','position'],name='sales_delivery_line_position'),
+            models.CheckConstraint(condition=Q(position__gte=1,position__lte=40,quantity__gte=1,quantity__lte=1000000),name='sales_delivery_line_bounds')]

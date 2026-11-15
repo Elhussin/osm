@@ -131,6 +131,15 @@ def reverse_invoice_posting(actor_id, *, invoice_id, entry_date, operation_key, 
         return prior
     if day < invoice.issued_on or InvoiceReversal.objects.filter(invoice=invoice).exists():
         raise ValidationError("تاريخ العكس يسبق الأصل أو سبق عكسه.")
+    # Additive migration tests may temporarily precede the delivery tables.
+    from django.db import connection
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT to_regclass(%s)", [connection.schema_name + ".sales_saledelivery"])
+        has_deliveries = cursor.fetchone()[0] is not None
+    if has_deliveries:
+        from .models import SaleDelivery
+        if SaleDelivery.objects.filter(invoice=invoice,reverses__isnull=True,correction__isnull=True).exists():
+            raise ValidationError("صحح التسليم المرتبط قبل عكس المستند المالي.")
     _require_reversal_activation()
     period, original = journals._open_period(day), invoice.posted_entry
     entry_key = uuid.uuid5(request[0], "invoice-reversal-journal")
