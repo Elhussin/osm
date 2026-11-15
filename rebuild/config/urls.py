@@ -14,6 +14,7 @@ from sales import views as sales
 from sales import shift_views as shifts
 from sales import reconciliation_views as reconciliation
 from sales import delivery_views as deliveries
+from sales import return_views as returns
 from sales import tax_views as taxes
 from sales import order_views as orders
 from sales import billing_views as billing
@@ -23,6 +24,7 @@ from sales import candidate_views as candidates
 from sales import document_views as documents
 
 urlpatterns = [
+    path('sales/deliveries/<uuid:delivery_id>/return-review/', returns.return_review, name='sales-return-review'),
     path('sales/invoices/<uuid:invoice_id>/deliveries/', deliveries.deliveries, name='sales-deliveries'),
     path('sales/deliveries/<uuid:delivery_id>/', deliveries.detail, name='sales-delivery'),
     path('sales/deliveries/<uuid:delivery_id>/correct/', deliveries.correct, name='sales-delivery-correct'),

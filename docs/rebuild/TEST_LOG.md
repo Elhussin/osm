@@ -1,5 +1,34 @@
 # سجل الاختبارات
 
+## T138 | passed
+Task: R10
+Step: R10-M07 return_review (ADR0061), linked_partial_returns still in_progress
+Date: 2026-11-15
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run manage-migration test sales_tests.test_return_values --verbosity 1 --noinput
+8/8 pure cases passed in0.003s, exit0, Windows. Integer-halalah post-document-discount net/group-VAT/rounding allocation, deterministic remainder ties/multiple groups, signed rounding/quantity partitions closing exactly, low Decimal precision/large values, zero/unregistered input, invalid/prior/source/group/payment failures and receivable-versus-cash-credit balance. Does not prove DB/session isolation or official credit-note compliance. Earlier8 repeat in native group below, not counted twice.
+Command: copy return_values/review/views/template/delivery link/urls/tests to ignored allowlisted QA context; docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_return_values sales_tests.test_return_review_http sales_tests.test_delivery_http.SaleDeliveryHttpTests.test_correction_permission_confirmation_replay_and_source_history --verbosity 2 --noinput --failfast
+14/14 passed in105.975s, exit0:8 pure cases +5 new HTTP/PostgreSQL +1 affected correction regression. Actual disposable PostgreSQL16 optics-rebuild-portable-pg-20261114, label return-review-20261115,512MB shm/no host port/synthetic credentials. Live role/branch/withdrawal/superuser/tenant/unknown scope before payment aggregate, corrected/correction-source conflict, exact source credit, prior full payment reversal cannot generate new cashback, strict invalid/partial-delivery cap, server-selected source despite forged price/actor/IDs, redaction, GET+POST no ERP/audit/stock/JE/payment writes, CSRF rejection then positive ephemeral preview. Original invoices/delivery/payment fixtures execute real services/SQL; only pre-existing fiscal-activation fixture boundaries isolated. Not an executed return writer/refund/reversal or preview reservation.
+Command: pwsh -NoProfile -File rebuild/.tools/run-payment-browser-qa.ps1 run test-browser -k ReturnReviewBrowserTests --failfast
+2/2 passed in29.507s, exit0, actual Windows Chromium1248 and distinct loopback55434 disposable PostgreSQL16 optics_rebuild_cash_browser, label return-review-browser-20261115,512MB shm/synthetic credentials. Desktop1440 and phone390 no-JS navigate eligible delivery link, select partial quantity, POST actual preview, show115.00 and explicit no-approval/no-ERP-write notice, body no horizontal overflow. Two ignored full-page screenshots visually inspected. No successful financial posting mocked; no physical device/real customer data claim. Unique total16 cases:8 pure,6 PostgreSQL,2 browser (15 new+1 regression), not a new full global-suite/hosted CI/provider test.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Both exit0, no schema drift. No new migrations/grants/dependencies/role templates/fiscal activation, no legacy change/deletion/inventory refresh. User explicitly selected combined atomic return approval+cash refund, resalable goods only; damaged goods deferred. This stage completes review only; actual immutable stock/financial/cash writer, reversal, approval UI and complete-sale acceptance remain M07.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: preserve actual OSM_REBUILD_WEB_PORT; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web; restore process variable
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+All exit0. Independent rebuild volume/binding8100 preserved, non-root/restricted directory+DDL/excluded artifacts/live/ready/invalid host/tenant login and detached crypto smoke passed. No new runtime financial/delivery/return fixtures or authenticated manual acceptance. QA servers removed only after exact container ID+label checks, no legacy/development DB reset, no push or production release.
+
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Passed2026-11-15 after review-only completion records updated. Plan/dependency/evidence guards/negative controls passed;781 tracked legacy files/10 source-linked acceptance specs/6 boundaries unchanged. No blind inventory refresh/deletions; whitespace clean (line-ending notices only). These static checks do not substitute for the executed pure/PostgreSQL/browser evidence.
+Command: python rebuild/.tools/check_staged_audit.py
+Passed:19 explicitly staged source/documentation files, ignored-artifact/scope and local-secret scan clean.
+
+
 ## T137 | passed
 Task: R10
 Step: R10-M07 delivery_ui (ADR0060)
