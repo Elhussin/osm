@@ -153,9 +153,9 @@ def _check_balance():
         cursor.execute("SET CONSTRAINTS finance_journal_header_balance, finance_journal_line_balance DEFERRED")
 
 
-def _publish(actor_id, *, branch_id, period, entry_date, reference, description, debit, credit, rows, revision=None, reverses=None, invoice=None):
+def _publish(actor_id, *, branch_id, period, entry_date, reference, description, debit, credit, rows, revision=None, reverses=None, invoice=None, payment=None):
     entry = JournalEntry.objects.create(number=_number(), branch_id=branch_id, period=period, entry_date=entry_date, revision=revision,
-        draft_id=revision.draft_id if revision else None, reverses=reverses, invoice=invoice, reference=reference, description=description,
+        draft_id=revision.draft_id if revision else None, reverses=reverses, invoice=invoice, payment=payment, reference=reference, description=description,
         total_debit=debit, total_credit=credit, created_by_id=actor_id)
     JournalLine.objects.bulk_create([JournalLine(entry=entry, position=index + 1, **row) for index, row in enumerate(rows)])
     return entry
@@ -207,7 +207,7 @@ def reverse_journal(actor_id, *, entry_id, entry_date, operation_key, reason):
     except (JournalEntry.DoesNotExist, ValueError, ValidationError):
         raise ValidationError("القيد غير متاح.") from None
     _branch(actor_id, original.branch_id)
-    if original.invoice_id:
+    if original.invoice_id or original.payment_id:
         raise ValidationError("قيد الفاتورة يصحح من مسار المستند المرتبط؛ لا عكس يدوي مستقل.")
     day = _date(entry_date)
     if day < original.entry_date:

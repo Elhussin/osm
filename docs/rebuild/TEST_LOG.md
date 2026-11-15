@@ -1,5 +1,64 @@
 # سجل الاختبارات
 
+## T128 | passed
+Task: R10
+Step: R10-M06 cash_collection_and_reversal final open-period SQL guard (ADR0056)
+Date: 2026-11-15
+Review follow-up: service already required an open refund period, but the direct SQL refund insertion needed the same creation-time guard. Added forward sales0034 (0033 was already deployed; never rewrote it). The new trigger checks the refund JE period on INSERT only, preserving historical refunds after later period closure.
+Command: copy0034/test_payments.py/db_roles.py into ignored QA context; docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_payments.CashPaymentTests.test_closed_refund_period_rejected_by_service_and_direct_sql sales_tests.test_payments.CashPaymentTests.test_refund_is_full_immutable_accounting_reversal_and_requires_permission sales_tests.test_payments.CashPaymentTests.test_refund_in_new_shift_preserves_original_close_and_cash_floor sales_tests.test_payments.CashPaymentTests.test_runtime_grants_and_additive_migration_preserve_invoice --verbosity 2 --noinput
+4/4 passed in45.867s, exit0, a fresh disposable PostgreSQL server with the same isolated QA network/DB name and512MB shm (label cash-refund-period-20261115). One new negative service/direct-SQL case rejects closed refund period with the exact new SQL error and no reversal/cash change; three repeated positive refund/new-shift/runtime/additive-migration cases verify the new guard does not block valid work. No mocked successful accounting. Total across T126–T128:63 distinct passing PostgreSQL cases,14 new and49 regressions; repeated executions not additional coverage. No failed automated attempt.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run migrate-all
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run configure-runtime
+Command: preserve current OSM_REBUILD_WEB_PORT binding; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web; restore process variable
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+All exited0. Applied0034 forward and granted new function, image/role/smoke healthy; existing8100 binding and rebuild volume retained. No cash fixtures, actual payments, issuer keys or fiscal activation introduced. Logs: ignored cash-payments-period-build.log/period-tests.log/period-runtime-build.log/migrate.log/grants.log/up.log. Core cash milestone accepted only; dedicated UI/receipts/reconciliation remain M06 pending. Official release gates remain R13-M01, hosted CI deferred R14-M01, no push.
+
+
+Command: read-only Django stdin via docker compose run -T --rm admin pdm run python -
+Confirmed0034 applied in the one ready tenant, no runtime cash payment/refund fixtures and fiscal readiness false. Earlier0033 verification also confirmed both new cash tables absent in public. Verified exact IDs/labels before stopping each disposable QA container (initial cash-payments-20261115 and final cash-refund-period-20261115); --rm removed only their synthetic QA resources, no rebuild runtime volume touched.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+All final checks passed2026-11-15, exit0; line-ending notices only. Discovery unchanged:781 legacy tracked files,10 source-linked acceptance specs,6 boundary checks. No inventory refresh, file deletion or migration removal. Staged scope/ignored-artifact/local-secret scan passed before local commit; no push. Next task and unchanged official/hosted-CI blockers retained in STATUS.
+
+## T127 | passed
+Task: R10
+Step: R10-M06 cash_collection_and_reversal regressions/ledger HTTP/runtime; local M05 acceptance (ADR0056)
+Date: 2026-11-15
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_invoices.InvoiceCoreTests sales_tests.test_shifts.ShiftWorkflowTests finance_tests.test_journals.JournalTests --verbosity 2 --noinput
+49/49 passed in643.032s, exit0:16 invoice-core,16 custody/shift and17 manual-journal cases, actual isolated PostgreSQL on the same private QA server after T126 destroyed its test DB. Includes preserved manual/invoice sources and migrations, accounting/reversal/counter/concurrency/period/rollback/permission/runtime constraints, initial fiscal activation still denied, branch/company/HTTP and old custody/count behavior. No unrelated full crypto/SDK/browser suite rerun. Log: ignored cash-payments-regressions.log.
+Command: copy journal_views.py and extended test_payments.py into ignored QA app context; docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_payments.CashPaymentTests.test_ledger_http_hides_generic_reverse_and_rejects_forged_cash_reverse sales_tests.test_invoices.InvoiceCoreTests.test_http_read_only_scope_privacy_and_generic_reverse_block finance_tests.test_journals.JournalTests.test_scoped_http_lists_lookups_revision_branch_choices_and_csrf --verbosity 2 --noinput
+3/3 passed in64.411s, exit0. One new PostgreSQL-backed HTTP case proves no generic manual reversal form for payment JE, forged reverse POST403, cashier ledger access403 and unchanged payment/cash after rejection. Two existing invoice/manual-ledger HTTP regressions repeated after guard change, not additional distinct coverage. Logs: ignored cash-payments-http-build.log/cash-payments-http.log. Total T126/T127:62 distinct passing PostgreSQL cases (13 new+49 existing), not64 or preliminary10 extra. Dedicated payment UI/receipts and browser acceptance still pending. No failed automated test attempt in this task.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run migrate-all
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run configure-runtime
+Command: preserve actual docker port binding via OSM_REBUILD_WEB_PORT; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web; restore process variable
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+All exited0. Applied finance0009–0011/sales0032–0033 forward, configured runtime and recreated only web, preserving current8100 binding and existing rebuild database volume. Runtime restricted-directory/DDL denial, non-root/live/ready/invalid-host, excluded secrets/artifacts, detached-crypto and tenant-login checks passed. No actual payment fixture or fiscal key/config/activation seeded in runtime. Logs: ignored cash-payments-runtime-build-final.log/migrate.log/grants.log/up.log.
+User direction2026-11-15 explicitly authorized fixing order/continuing daily functions. M05 now local invoice/accounting acceptance using retained T066 plus these16 current invoice regressions. The unfinished official_validation (blocked/T069) and final_artifact_atomic_completion (pending) objects moved intact into R13-M01. No failure/evidence erased, no fiscal gate or SQL archive INSERT opened, no official compliance claim. M06 remains in_progress; only cash_collection_and_reversal completed. Next: dedicated scoped payment/refund screens and redacted receipts, then register reconciliation and M07. Hosted CI remains deferred R14-M01; no push.
+
+## T126 | passed
+Task: R10
+Step: R10-M06 cash_collection_and_reversal, PostgreSQL core (ADR0056)
+Date: 2026-11-15
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_payments --verbosity 2 --noinput --failfast
+Initial10/10 passed in124.507s. Then added concurrent refund, nil/child-key and shift-capacity boundaries and strengthened SQL revalidation of later refund-line changes. This preliminary subset is not additional distinct coverage; no failed test attempt.
+Command: copy changed finance/sales/directory source, additive migrations and test_payments.py only into existing ignored allowlisted QA app context; docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: docker run -d --rm --name optics-rebuild-portable-pg-20261114 --network optics-rebuild_default --shm-size=512m --label optics-rebuild.qa=cash-payments-20261115 -e POSTGRES_USER=optics_rebuild_owner -e POSTGRES_PASSWORD=synthetic-portable-owner-only -e POSTGRES_DB=optics_rebuild_portable_linux postgres:16
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_payments --verbosity 2 --noinput
+12/12 core cases passed in148.182s, exit0, actual isolated PostgreSQL16/test_optics_rebuild_portable_linux on private Docker network,512MB shm/no host port/synthetic credentials. Logs: ignored cash-payments-tests-initial.log, cash-payments-build-final.log, cash-payments-tests-final.log. No concurrent suites on that DB. Tests isolate ONLY existing closed fiscal invoice creation/correction gates in synthetic accounting fixtures, not payment services/JE/SQL. No SDK/compliance proof or production bypass.
+Covers positive partial/full collections with explicit JournalEntry.payment and exact cash-debit/receivable-credit (no duplicate revenue/VAT/stock/invoice); no overpayment, invalid money/zero/nil key, preclaimed child key or expected-cash overflow; same-key replay after shift close but current branch authorization before replay; custody/pending handover/closed period; one full auditable reversal requiring payment.reverse, no superuser bypass, sufficient cash and original register in a new shift after original closure without rewriting old counts; restored invoice balance after refund; audit/line failure rollback of cash records/JE/lines/operations/audit/counter; concurrent collection and refund; unknown/foreign tenant denial; active-payment block on invoice reversal, generic journal reversal denial; owner SQL orphan/overpayment/immutability and late original/refund line corruption rejection; independently restricted runtime positive collection/refund plus UPDATE/DELETE denial; additive migrations preserve existing invoice digest/JE count and no cash table in public. User-authorized local acceptance split moves unfinished official_validation/final_artifact_atomic_completion unchanged into R13-M01, not done.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Both exited0. A read-only runtime migration-history query confirmed0033 applied tenant count0 before finalizing its tested source; no applied runtime migration rewritten.
+Limits: internal cash core only. Dedicated collection/refund UI/receipt/reconciliation acceptance remains pending and M06 in_progress. No card/bank/change/partial refund/prepayment/credit-sales workflow or fiscal credit note/stock return implemented. Fiscal issuance/submission/correction stay closed. No legacy DB/files, resets, secret/raw SDK copy, migration removal, push or production activation. Relevant existing invoice/shift/manual-journal and new ledger-route HTTP checks are recorded separately before completion.
+
 ## T125 | passed
 Task: R10
 Step: scope/order review requested by user; documentation verification only, no functional milestone completion

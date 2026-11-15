@@ -39,8 +39,13 @@ def _valid_register(register):
 
 
 def expected_cash(shift):
-    # Opening custody is the only cash source until the payment module exists.
-    return shift.opening_cash
+    from django.db.models import Sum
+    from .models import CashPayment, CashPaymentReversal
+    received = CashPayment.objects.filter(shift=shift).aggregate(total=Sum('amount'))['total'] or 0
+    refunded = CashPaymentReversal.objects.filter(shift=shift).aggregate(total=Sum('payment__amount'))['total'] or 0
+    with localcontext() as ctx:
+        ctx.prec = 50
+        return shift.opening_cash + received - refunded
 
 
 def shift_snapshot(shift):

@@ -1,5 +1,7 @@
 # معايير القبول والاختبارات
 
+2026-11-15 ADR0056/user choice: R10 accepts the complete local daily-sale/accounting/stock workflow separately from fiscal integration activation. Deferred official validation and final artifact writer retain unfinished status in R13-M01. Local acceptance never enables real tax issuance/submission/correction, which remain release-gated. M06 requires cash collection/reversal JE exactness, custody/cash balance, no overcollection/duplicate posting, audited reversal, concurrency/rollback/permissions/tenancy on PostgreSQL plus dedicated screens/receipts/reconciliation before completion.
+
 ## تعريف الإنجاز لكل مهمة
 1. تحقق المخرجات المحددة في PLAN.md مع توثيق قراراتها.
 2. إضافة اختبارات سلوك فعلية للنجاح والفشل والصلاحيات، وتشغيلها.

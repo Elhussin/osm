@@ -461,6 +461,37 @@ class FiscalArtifactProof(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
 
+class CashPayment(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name="cash_payments")
+    shift = models.ForeignKey(CashShift, on_delete=models.PROTECT, related_name="cash_payments")
+    amount = models.DecimalField(max_digits=18, decimal_places=2)
+    received_on = models.DateField()
+    period = models.ForeignKey("finance.AccountingPeriod", on_delete=models.PROTECT)
+    cash_account = models.ForeignKey("finance.Account", on_delete=models.PROTECT, related_name="cash_receipts")
+    receivable_account = models.ForeignKey("finance.Account", on_delete=models.PROTECT, related_name="settled_receivables")
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=Q(amount__gt=0) & ~Q(cash_account=F("receivable_account")), name="sales_cash_payment_valid")]
+
+
+class CashPaymentReversal(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    payment = models.OneToOneField(CashPayment, on_delete=models.PROTECT, related_name="reversal")
+    shift = models.ForeignKey(CashShift, on_delete=models.PROTECT, related_name="cash_refunds")
+    entry = models.OneToOneField("finance.JournalEntry", on_delete=models.PROTECT, related_name="cash_payment_reversal")
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
 class FiscalArchiveHead(models.Model):
     egs_preparation = models.OneToOneField(EgsUnitPreparation, primary_key=True, on_delete=models.PROTECT, related_name="archive_head")
     counter = models.PositiveBigIntegerField(default=0)

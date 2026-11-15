@@ -1,5 +1,7 @@
 # R02 — التهديدات وخطة إثبات العزل
 
+ADR0056/T126–T128:14 new PostgreSQL cash/ledger-HTTP/closed-refund-period cases plus49 existing invoice/shift/manual-journal cases passed (63 distinct). Cover branch/tenant/unknown IDs, custody/pending handover, authorization before replay/refund/superuser denial, runtime grants, source/amount/late-line/deferred guards, collection/refund concurrency, rollback/counter, additive preservation/public absence, manual-ledger HTTP denial and service/direct-SQL closed refund-period denial. Successful accounting paths are real PostgreSQL; only the pre-existing fiscal boundary is isolated in synthetic invoice fixtures, with explicit failure injection for rollback tests. Dedicated payment/receipt UI and complete reconciliation acceptance remain pending.
+
 ADR0055/T124:10 new pure checkpoint-policy tests plus30 existing pure lifecycle/EGS/XML cases passed on Windows/Linux. Closed flags reject caller enablement and raw HTTP/SDK/generic-success inputs; no database, permission, provider-response authentication or concurrency proof from this stage. PostgreSQL authority/grants are unchanged from T123.
 
 ADR0054/T123:11 PostgreSQL cases verify genesis permissions before replay, branch withdrawal, revoked integration role, superuser denial, cross-company no file read, role/current-claim changes during public context load, immutable genesis/runtime archive-write denial and migration/public-schema isolation. These stage checks do not replace I01-I20 or prove saved final-artifact authority. No final archive can be inserted at this stage.

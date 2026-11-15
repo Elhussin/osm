@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-14",
+  "updated": "2026-11-15",
   "current_task": "R10",
   "next_task": "R10",
   "blockers": [
@@ -7,13 +7,13 @@
     "R10: device choices Q03-Q04 deferred by user. Q05 register shifts, custody, handover and count review verified in M02; payment-derived cash and reconciliation remain M06. First release is online-only.",
     "R10/R13 ZATCA: Z01-Z06 in docs/rebuild/zatca/REVIEW.md require official XML/data dictionary/API/SDK review, tax classification and provider-environment evidence before invoicing/integration activation; local fiscal profile does not prove compliance.",
     "R10-M03 technical previews verified by T057/T058. Approve the real tax matrix and complete XML/SDK verification before invoicing activation; rounding differences beyond one halala remain outside the supported preview scope. Existing catalog prices remain tax-exclusive.",
-    "R10-M05 T069: real SDK3.0.8 controls executed; strict blocked and compatibility12/13 expectations met (overall failed). Negative rounding and canonical UTC-Z signing remain unverified. User confirms no newer local package. See zatca/SDK_COMPATIBILITY.md; no issuance/correction/submission enabled. Sandbox current contract, EGS and provider evidence remain R13 gates. T090 also reproduced legacy QA Type/DER encoding and SignedInfo-coverage incompatibility; SDK local pass alone is insufficient. See zatca/SIGNED_INFO.md. T105 now signs canonical UTC-Z locally with verified QA math; this does not establish SDK3.0.8/schema/provider compatibility or close T069.",
-    "R10-M05 EGS: prepared units/documents, immutable first test input/hash, candidates and SDK diagnostics exist through T088; T098/T100 add local same-byte proof coordination/persistence, T102 deployment public context, T104 encrypted-file probe, T105 protected SignedInfo/UBL/XAdES/QA QR composition and atomically paired candidate/local proof. These remain TEST-only/unverified candidates, not authoritative final artifacts, issuer trust, production reservations or completed ICV/PIH chain/next document. Test file backend is not HSM/KMS/non-exportability. Official profile/issuer/sandbox evidence and final lifecycle/chain completion remain required; all publication writes must use current-claim fence in their transaction.",
+    "R13-M01 T069: real SDK3.0.8 controls executed; strict blocked and compatibility12/13 expectations met (overall failed). Negative rounding and canonical UTC-Z signing remain unverified. User confirms no newer local package. See zatca/SDK_COMPATIBILITY.md; no issuance/correction/submission enabled. Sandbox current contract, EGS and provider evidence remain R13 gates. T090 also reproduced legacy QA Type/DER encoding and SignedInfo-coverage incompatibility; SDK local pass alone is insufficient. See zatca/SIGNED_INFO.md. T105 now signs canonical UTC-Z locally with verified QA math; this does not establish SDK3.0.8/schema/provider compatibility or close T069.",
+    "R13-M01 EGS: prepared units/documents, immutable first test input/hash, candidates and SDK diagnostics exist through T088; T098/T100 add local same-byte proof coordination/persistence, T102 deployment public context, T104 encrypted-file probe, T105 protected SignedInfo/UBL/XAdES/QA QR composition and atomically paired candidate/local proof. These remain TEST-only/unverified candidates, not authoritative final artifacts, issuer trust, production reservations or completed ICV/PIH chain/next document. Test file backend is not HSM/KMS/non-exportability. Official profile/issuer/sandbox evidence and final lifecycle/chain completion remain required; all publication writes must use current-claim fence in their transaction.",
     "Verification: local baseline T117 remains recorded; T119 validates portable resource/preflight tooling with8 new boundaries plus actual Windows and native Linux controls (60 distinct relevant cases including5 PostgreSQL). Not a new full-suite/CI result. User chose LOCAL checks for now; approved hosted resource delivery/full CI deferred to R14-M01, and prepared workflow explicitly blocks if resources absent. Never run concurrent suites on the same DB.",
     "R14 operations: T114 exhausted Docker64MB shm, followed by PostgreSQL16.15 signal11/recovery. db/CI now512MB, heavy tests isolated on audit-db55433 and database cases passed. Production capacity, resource-exhaustion recovery and native engine fault handling are not proven by this change; retain load/restore/monitoring work and AccessLock throughput assessment.",
-    "R10-M05 T091 transform profile: supported verifier uses explicit W3C-relative exclusions. ZS03 example has leading //; actual XPath controls prove a different/empty-coverage result. Independent xmlsec1 math success alone is not business coverage or ZATCA acceptance; provider/official-profile resolution still required. See zatca/REFERENCE_VERIFICATION.md.",
-    "R10-M05 T094: original pinned SDK schema tree lacks current SigningCertificateV2 support in full signed invoice. Separate named QA UBL/ETSI201601 profile passed independently; original source remains unchanged. Provider acceptance of a selected schema/policy/transform profile is unverified; never silently fallback or claim a newer official SDK.",
-    "R10-M05 T096: qa-rawhash-raw64-spki-certsig-v1 is diagnostic only. Raw hash32bytes, XMLDSig SignatureValue association, DER SPKI and certificate.signature byte binding are not verified provider QR encoding/issuer trust. No automatic alternate encodings or claim that SignedInfo signature independently signs tag6. Official/provider representation and coverage evidence remains required."
+    "R13-M01 T091 transform profile: supported verifier uses explicit W3C-relative exclusions. ZS03 example has leading //; actual XPath controls prove a different/empty-coverage result. Independent xmlsec1 math success alone is not business coverage or ZATCA acceptance; provider/official-profile resolution still required. See zatca/REFERENCE_VERIFICATION.md.",
+    "R13-M01 T094: original pinned SDK schema tree lacks current SigningCertificateV2 support in full signed invoice. Separate named QA UBL/ETSI201601 profile passed independently; original source remains unchanged. Provider acceptance of a selected schema/policy/transform profile is unverified; never silently fallback or claim a newer official SDK.",
+    "R13-M01 T096: qa-rawhash-raw64-spki-certsig-v1 is diagnostic only. Raw hash32bytes, XMLDSig SignatureValue association, DER SPKI and certificate.signature byte binding are not verified provider QR encoding/issuer trust. No automatic alternate encodings or claim that SignedInfo signature independently signs tag6. Official/provider representation and coverage evidence remains required."
   ],
   "tasks": [
     {
@@ -330,8 +330,8 @@
           "verified_code_commit": "266bbebcd46114f605d84dd947a9ba2270ff14cd"
         },
         {
-          "status": "in_progress",
-          "title": "Immutable invoices and atomic accounting posting",
+          "status": "done",
+          "title": "Immutable internal invoices and atomic accounting posting (local acceptance)",
           "depends_on_steps": [
             "R10-M04"
           ],
@@ -406,12 +406,6 @@
                 "T068"
               ],
               "scope": "Internal document contract or unsigned deterministic XML only; SDK acceptance and live issuance remain blocked by T069."
-            },
-            {
-              "status": "blocked",
-              "id": "official_validation",
-              "verification_log": "T069",
-              "reason": "Local SDK3.0.8 rejects negative payable rounding and cannot sign canonical UTC-Z issue time. User has no newer package and requests documenting gap. Compatibility QA specimen is not canonical verification; issuance remains disabled."
             },
             {
               "id": "document_validation_report",
@@ -668,57 +662,103 @@
                 "candidate_diagnostics_ui"
               ],
               "scope": "User-requested full PostgreSQL/policy/browser regression and focused tenancy/financial/stock/fiscal review; fix findings and define explicit M05 closure vs R13 gates. No push or activation.",
-              "evidence": ["T111", "T116", "T117"],
+              "evidence": [
+                "T111",
+                "T116",
+                "T117"
+              ],
               "verification": "LOCAL521-case latest-pass coverage reconciled T117:518 full-shard passes plus3 unchanged-timeout retries T116 after standby. All399 database-enabled cases passed on dedicated audit-db55433/shm512MB; full retry logs T115 remain failed, uninterrupted_green_run=false. Browser46/policy48 passed T111. T112 incomplete/T113 setup failures/T114 memory/native-crash failure retained. Runtime db512MB volume retained and runtime/smoke passed. CI portability, official gates and production capacity/recovery remain open; M05 not closed."
             },
             {
               "id": "regression_verification_portability",
               "status": "done",
-              "depends_on_milestones": ["consolidated_validation_audit"],
+              "depends_on_milestones": [
+                "consolidated_validation_audit"
+              ],
               "scope": "User selected LOCAL verification for now: portable pinned resource/tool resolver and preflight, actual Windows/compose and native Linux engine/SDK/PostgreSQL regressions. No skip/mock substitution or sensitive SDK distribution. Hosted delivery/full clean-runner CI deferred to R14-M01; no CI-success claim.",
-              "evidence": ["T119"],
+              "evidence": [
+                "T119"
+              ],
               "verification": "ADR0052 user-scoped LOCAL completion:60 distinct affected cases passed (55 native Linux incl8 new boundary tests,5 PostgreSQL integration), plus repeated Windows8+5 compatibility executions. Actual pinned resources and real preflights on both transports, actual negative CLI exit1. No full current suite/browser or hosted CI claim. R14-M01 retains approved delivery/full hosted verification; no upload or keys activated."
             },
             {
               "id": "final_artifact_lifecycle_contract",
               "status": "done",
-              "depends_on_milestones": ["regression_verification_portability"],
+              "depends_on_milestones": [
+                "regression_verification_portability"
+              ],
               "scope": "Define and test explicit final-artifact/source/current-claim/chain transition and recovery contract, separating test-only mathematical evidence from official profile/trust prerequisites. No authority from local preflight/proofs and no issuance/production bypass; preserve T069/T091/T094/QR gates before implementation of authoritative completion.",
-              "evidence": ["T120"],
+              "evidence": [
+                "T120"
+              ],
               "verification": "ADR0053 pure contract30 distinct cases passed on Windows/Linux (14new+16 EGS/XML regressions). Stable intent separate from moving-head CAS, exact binding/live-claim consistency, lost-response replay after later/exhausted head, unfinished blocking and no implicit repair/reset; hypothetical successor XML only. Standalone contract imports no Django. No DB/permission/concurrency/final artifact or actual second-slot proof; all authority flags false and kind checkpoint unresolved."
             },
             {
               "id": "final_artifact_storage_foundation",
               "status": "done",
-              "depends_on_milestones": ["final_artifact_lifecycle_contract"],
+              "depends_on_milestones": [
+                "final_artifact_lifecycle_contract"
+              ],
               "scope": "Additive test-scope PostgreSQL archive/head/completion storage foundation and authorized saved-source binding, immutable membership/claim/sequence guards and runtime grants. Prove migration preservation, permissions, failure/rollback and concurrency in PostgreSQL. Keep official checkpoint gates closed and do not release existing reservation or claim real second-slot progression before an atomic completion service is tested.",
-              "evidence": ["T123"],
+              "evidence": [
+                "T123"
+              ],
               "verification": "ADR0054:44 distinct cases passed:11 new PostgreSQL (190.044s) and33 regressions (56.638s,3 PostgreSQL/30 pure). New cases cover genesis idempotency/concurrency/atomic audit, branch/tenant/revoked-role authorization, saved-source/public-context/live-claim binding, closed owner archive INSERT and restricted runtime grants, additive migration/source preservation/public absence. Applied0031 forward AccessLock repair preserving already-applied0030; runtime8100 healthy. No stored final archive, receipt reader, slot release, actual next document or compliance proof."
             },
             {
               "id": "final_artifact_checkpoint_policy",
               "status": "done",
-              "depends_on_milestones": ["final_artifact_storage_foundation"],
+              "depends_on_milestones": [
+                "final_artifact_storage_foundation"
+              ],
               "scope": "Review pinned official generation/clearance/reporting/rejection checkpoints and implement tested pure requirements and outcome planning, with explicit denial of runtime authority. Separate immutable generation sequence from buyer release and provider responses; identify unresolved current API/trust/303/duplicate handling. No writer or slot release from this policy.",
-              "evidence": ["T124"],
+              "evidence": [
+                "T124"
+              ],
               "verification": "ADR0055/T124:40 distinct pure cases passed on Windows/Linux (10 new+30 lifecycle/EGS/XML regressions); generation vs buyer checkpoints, elapsed UTC24h deadline, preserved identity on unknown/rejection, correction date distinction, closed success/303 and invalid raw codes/warnings. Fresh official ZS08 pinned and selected pages reviewed. Requirements are not trusted evidence or DB authorization; SQL/grants unchanged and no writer/receipt reader/second slot implemented."
-            },
-            {
-              "id": "final_artifact_atomic_completion",
-              "status": "pending",
-              "depends_on_milestones": ["final_artifact_checkpoint_policy"],
-              "scope": "Implement verified evidence authority under ADR0055 kind-specific checkpoints, an additive atomic archive/head/reservation/audit writer and authorized historical receipt replay with PostgreSQL failure/concurrency/recovery proof. Do not open runtime archive INSERT, release reservations or allocate a real next document from local QA/SDK flags; unresolved provider/profile/issuer gates must remain explicit.",
-              "evidence": []
             }
-          ]
+          ],
+          "acceptance_boundary": "ADR0056/user2026-11-15: local financial core only (T066 and retained regressions). Deferred official_validation and final_artifact_atomic_completion moved intact to R13-M01. This is not fiscal issuance, official trust or production acceptance."
         },
         {
-          "status": "pending",
+          "status": "in_progress",
           "title": "Payments, register reconciliation and receipts",
           "depends_on_steps": [
             "R10-M05"
           ],
-          "id": "R10-M06"
+          "id": "R10-M06",
+          "evidence": ["T126", "T127", "T128"],
+          "depends_on_milestones": [
+            "immutable_invoice_and_posting"
+          ],
+          "local_scope": "User approved2026-11-15: local payment/accounting/shift verification proceeds after local M05 acceptance using T066; unfinished official portions are deferred to R13 without enabling fiscal activation. Runtime issuance/submission/correction remain closed; R13 official evidence remains a release gate.",
+          "milestones": [
+            {
+              "id": "cash_collection_and_reversal",
+              "status": "done",
+              "evidence": ["T126", "T127", "T128"],
+              "verification": "ADR0056:14 new distinct PostgreSQL cases (12 core148.182s +1 ledger HTTP +1 closed refund-period SQL),49 invoice/shift/manual-journal regressions643.032s and2 repeated HTTP regressions64.411s group.63 distinct cases passed, including creation-time closed refund-period denial in service and SQL (0034/T128). Explicit JE source, partial/full/no overpay, atomic full reversal, custody/cash/capacity, authorization before replay, collection/refund concurrency, rollback/counter, raw SQL late-line/orphan/immutability/runtime grants and additive preservation. Internal core only; UI/receipts/reconciliation and fiscal activation remain separate/pending.",
+              "scope": "Atomic cash collection and full auditable reversal linked to invoice/shift/JE, no overpayment, authorization/idempotency/concurrency/rollback/SQL/runtime/migration evidence."
+            },
+            {
+              "id": "cash_payment_ui_and_receipts",
+              "status": "pending",
+              "depends_on_milestones": [
+                "cash_collection_and_reversal"
+              ],
+              "evidence": [],
+              "scope": "Dedicated authorized collection/refund screens and redacted receipts, HTTP/CSRF and mobile/desktop browser acceptance; no fiscal activation bypass."
+            },
+            {
+              "id": "register_payment_reconciliation",
+              "status": "pending",
+              "depends_on_milestones": [
+                "cash_collection_and_reversal"
+              ],
+              "evidence": [],
+              "scope": "Payment-derived custody handover/count/variance review, ledger/cash matching and complete M06 workflow acceptance."
+            }
+          ]
         },
         {
           "status": "pending",
@@ -752,7 +792,34 @@
       "depends_on": [
         "R12"
       ],
-      "evidence": []
+      "evidence": [],
+      "steps": [
+        {
+          "id": "R13-M01",
+          "title": "Official fiscal evidence and atomic generation lifecycle release gates",
+          "status": "pending",
+          "depends_on_steps": [],
+          "evidence": [],
+          "milestones": [
+            {
+              "status": "blocked",
+              "id": "official_validation",
+              "verification_log": "T069",
+              "reason": "Local SDK3.0.8 rejects negative payable rounding and cannot sign canonical UTC-Z issue time. User has no newer package and requests documenting gap. Compatibility QA specimen is not canonical verification; issuance remains disabled."
+            },
+            {
+              "id": "final_artifact_atomic_completion",
+              "status": "pending",
+              "depends_on_milestones": [
+                "final_artifact_checkpoint_policy"
+              ],
+              "scope": "Implement verified evidence authority under ADR0055 kind-specific checkpoints, an additive atomic archive/head/reservation/audit writer and authorized historical receipt replay with PostgreSQL failure/concurrency/recovery proof. Do not open runtime archive INSERT, release reservations or allocate a real next document from local QA/SDK flags; unresolved provider/profile/issuer gates must remain explicit.",
+              "evidence": []
+            }
+          ],
+          "scope": "Deferred from R10-M05 intact under ADR0056 and explicit user choice. Preserve all fiscal gates and existing failures. Complete official validation/profile/trust/current adapter/sandbox and atomic lifecycle before fiscal activation/release; local R10 acceptance does not certify compliance."
+        }
+      ]
     },
     {
       "id": "R14",
@@ -781,11 +848,11 @@
       "evidence": []
     }
   ],
-  "next_step": "R10-M05",
-  "next_work": "Scope review requested by user: M05 expanded integration preparation while M06/M07 remain pending. Semantic dependency cycle: M05 official-evidence completion waits for R13, R13 is sequenced after R10. User preference requested: recommended separate local functional acceptance from fiscal activation and continue M06 from tested invoice/accounting core, or retain fiscal/archive-first route. Await direction before changing dependencies. No additional preparatory milestones, writer completion, gate opening or business-code change claimed in this review. Existing atomic completion pending; official/hosted-CI blockers retained.",
+  "next_step": "R10-M06",
+  "next_work": "Next R10-M06 cash_payment_ui_and_receipts: implement dedicated authorized cash collection/full-reversal screens and redacted receipts on completed cash core T126/T127, with HTTP/CSRF/mobile/desktop proof and no fiscal bypass. Then register_payment_reconciliation and M07 delivery/returns.63 distinct PostgreSQL cases passed for cash core+relevant regressions; M06 stays in_progress. M05 accepted locally under explicit user choice/ADR0056; deferred official_validation/final_artifact_atomic_completion preserved unfinished in R13-M01. No issuance/submission/correction activation or push; hosted CI deferred R14-M01.",
   "manual_testing": {
-    "checked_on": "2026-11-14",
-    "docker_web": "2026-11-14 ADR0054/T123: actual current web port8100 preserved (user configuration had changed from earlier8101). Rebuilt image, applied forward0031 to public/one ready tenant, configured restricted grants; verify-runtime and container_smoke passed. Existing rebuild database volume retained, no authenticated manual-data workflow or real keys/issuance activated.",
+    "checked_on": "2026-11-15",
+    "docker_web": "2026-11-15 ADR0056/T126-T128: rebuilt cash-core image; applied finance0009-0011/sales0032-0034 and configured runtime grants; current web8100 binding and rebuild DB volume preserved. verify-runtime/container_smoke passed. No actual cash fixtures/real keys/fiscal activation or authenticated manual payment workflow seeded/claimed. Dedicated payment/receipt UI and reconciliation remain pending.",
     "database": "existing independent PostgreSQL volume retained",
     "tenant_login": "Ready tenant login page returned200 in container smoke. No authenticated user workflow or credentials claimed.",
     "runbook": "docs/rebuild/RUNBOOK.md"

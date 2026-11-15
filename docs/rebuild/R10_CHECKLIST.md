@@ -1,5 +1,9 @@
 # R10 — مسار البيع النقدي
 
+2026-11-15 — T126–T128: اكتملت النواة الداخلية للتحصيل النقدي والعكس مع63 حالة PostgreSQL مختلفة ناجحة (14 جديدة و49 انحدار)، وترحيلات ومنح وحاوية8100 سليمة. تبقى M06 مفتوحة لشاشة الدفع والإيصال ومطابقة الوردية؛ الإصدار والإرسال والتصحيح الرسمي لم تُفعّل. لا دفعات أو قيود فعلية أضيفت إلى بيانات التشغيل أثناء الاختبار.
+
+2026-11-15 ADR0056: M05 local invoice/accounting core accepted using retained T066/regressions. Unfinished official_validation/final_artifact_atomic_completion moved intact to R13-M01; fiscal gates unchanged. M06 in_progress: internal partial/full cash collection and full reversal, explicit JE payment source, cash/receivable lines and shift-derived expected cash under atomic services/SQL. Dedicated payment UI/receipts and reconciliation workflow remain pending; do not claim complete M06 or operational fiscal selling from internal fixtures.
+
 ### نواة الفاتورة والقيد — مكتملة داخليًا وفق ADR0023 وT066؛ الإصدار مغلق وM05 مستمرة
 
 - فاتورة ثابتة واحدة لكل طلب مؤكد، بأصل الطلب وإصداره ومعاينته وملف البائع وإعداد الفرع والفترة ولقطة مالية ومبالغ وبصمة داخلية؛ لا بيانات وصفة أو صورة أو ملف عميل شخصي.
