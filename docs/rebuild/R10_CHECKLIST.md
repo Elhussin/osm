@@ -1,5 +1,7 @@
 # R10 — مسار البيع النقدي
 
+2026-11-15 — ADR0057/T132: اكتملت شاشة التحصيل النقدي وسجل الدفعات والعكس الكامل، وسندا القبض والرد للقراءة والطباعة، مرتبطة بالمستند المالي المرحّل. الصلاحيات والاختيارات مقيدة بالفرع والعهدة، وإعادة الطلب تسترجع السند بعد إغلاق الوردية دون تكرار. السند يخفي البيانات الطبية والشخصية وأسباب التدقيق والحسابات، والمستند المعكوس يظهر رصيد تحصيل صفرًا. نجحت14 حالة مختلفة ذات صلة (10 HTTP/PostgreSQL و4 متصفح)، مع هاتف390 دون JS وسطح1440 ومعاينة الطباعة؛ الصور راجعت بصريًا والمحاولات الفاشلة في تجهيز المتصفح محفوظة T129–T131. حاوية8100 محدثة وسليمة؛ لا ترحيلات أو فتح إنشاء/إصدار الفواتير أو بيانات تشغيل تجريبية. التالي مطابقة الصندوق؛ M06 لا تزال مفتوحة.
+
 2026-11-15 — T126–T128: اكتملت النواة الداخلية للتحصيل النقدي والعكس مع63 حالة PostgreSQL مختلفة ناجحة (14 جديدة و49 انحدار)، وترحيلات ومنح وحاوية8100 سليمة. تبقى M06 مفتوحة لشاشة الدفع والإيصال ومطابقة الوردية؛ الإصدار والإرسال والتصحيح الرسمي لم تُفعّل. لا دفعات أو قيود فعلية أضيفت إلى بيانات التشغيل أثناء الاختبار.
 
 2026-11-15 ADR0056: M05 local invoice/accounting core accepted using retained T066/regressions. Unfinished official_validation/final_artifact_atomic_completion moved intact to R13-M01; fiscal gates unchanged. M06 in_progress: internal partial/full cash collection and full reversal, explicit JE payment source, cash/receivable lines and shift-derived expected cash under atomic services/SQL. Dedicated payment UI/receipts and reconciliation workflow remain pending; do not claim complete M06 or operational fiscal selling from internal fixtures.

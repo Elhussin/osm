@@ -1,5 +1,54 @@
 # سجل الاختبارات
 
+## T132 | passed
+Task: R10
+Step: R10-M06 cash_payment_ui_and_receipts (ADR0057)
+Date: 2026-11-15
+Command: copy payment_views/invoice_views/urls/templates/static/test_payment_http into existing ignored allowlisted QA app context; docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_payment_http --verbosity 2 --noinput
+Initial7/7 HTTP cases passed in80.931s, exit0. After review, added display of zero collectible balance/no collection form for a financially reversed invoice, preserving original financial amount/history. Earlier combined9 cases112.957s passed before that addition. Those repeated subsets do not increase unique coverage.
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_payment_http sales_tests.test_invoices.InvoiceCoreTests.test_activation_closed_without_writes_or_counter_consumption sales_tests.test_invoices.InvoiceCoreTests.test_http_read_only_scope_privacy_and_generic_reverse_block --verbosity 2 --noinput
+Final10/10 passed in114.348s, exit0, real isolated PostgreSQL16/private Docker server optics-rebuild-portable-pg-20261114, label payment-ui-20261115,512MB shm/no host port, synthetic credentials.8 new HTTP cases +2 existing invoice/fiscal-gate regressions. Coverage: actual partial collection/full refund/independent receipts and amounts, immutable original amount after refund; repeated POST recovery after closed shift without new posting; overpayment/malformed amount/unknown shift and server-selected actor/invoice despite forged fields; pending custody and access revoked after form; lookup/permission before payment queries/counts; tenant/unknown IDs, conditional ledger links and source/operation/reason/contact/clinical/account redaction; GET-only receipts/no ERP writes; scoped21-record history with20/page; authenticated CSRF deny then valid positive POST; no collection of reversed invoice/zero displayed collectible balance. Successful money/JE/SQL not mocked; only existing closed fiscal invoice/correction fixture boundaries isolated. Logs ignored payment-ui-http-initial.log/http-final.log/http-accepted.log.
+Command: pwsh -NoProfile -File rebuild/.tools/run-payment-browser-qa.ps1 run test-browser -k CashPaymentBrowserTests -k InvoiceRecordBrowserTests --failfast
+4/4 actual Chromium cases passed in35.301s after correcting the print fixture (2 new+2 existing invoice browser cases). Subsequent visual review found the no-JS print button needed explicit author-CSS hidden handling; scoped print/footer styling and HTMX removal of receipt body class were also verified in the affected flow.
+Command: pwsh -NoProfile -File rebuild/.tools/run-payment-browser-qa.ps1 run test-browser -k CashPaymentBrowserTests --failfast
+Final affected2/2 passed in25.744s, exit0: desktop1440 actual collection/refund with print counter0→1 and print-media hiding navigation, real HTMX sidebar navigation preserving window marker/removing receipt style, and phone390 no-JS collection/refund with hidden JS-only print control/browser-menu fallback and no body overflow. Windows Chromium1248 uses a distinct disposable loopback PostgreSQL server55434/optics_rebuild_cash_browser,512MB shm/synthetic credentials, not the HTTP server's DB. No successful payment/refund mocked.7 ignored screenshots (collection/receipt/refund desktop+phone and print-media) visually inspected after final render. Logs ignored payment-ui-browser-final.log/browser-accepted.log. T129–T131 retain failed fixture assertions; not erased or counted as passing runs.
+Unique relevant acceptance:14 cases,10 PostgreSQL HTTP and4 Chromium/PostgreSQL (10 new+4 regressions), NOT repeated7/9/4/2 subsets added together. No physical printer/driver/PDF export or payment-terminal proof; device choice remains deferred. No new schema, dependency, role template, issuance/submission/correction activation, SDK/provider evidence, actual customer data or runtime seed. UI uses existing cash services; reconciliation remains pending, M06 in_progress. Dedicated cash receipts require an existing posted financial record and do not open financial/tax invoice creation or a bypass of fiscal gates. No global full-suite/hosted CI rerun/push; hosted resources remain deferred R14-M01.
+
+
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: preserve actual OSM_REBUILD_WEB_PORT binding; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web; restore process variable
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+All exited0 on final source. Rebuilt/recreated web only, preserved8100 and existing rebuild volume. Runtime restricted-role/DDL checks, non-root/excluded-secret/artifact checks, live/ready/invalid-host/tenant login and existing detached crypto roundtrip passed. No new migrations or grants; actual authenticated money workflow not exercised on operational data. Read-only runtime stdin verified all4 cash routes resolve to sales.payment_views and fiscal readiness remains false in1 ready tenant.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Final source checks passed2026-11-15, exit0, line-ending notices only. No model drift; discovery unchanged781 legacy files/10 source-linked acceptance specs/6 boundaries. Verified exact IDs and labels before docker stop of only the two disposable QA servers; --rm cleanup leaves runtime volume untouched. No inventory refresh, tracked-file deletion, legacy changes or reset. Staged scope/ignored-artifact/local-secret scan passed before local commit. Next reconciliation and unchanged official/hosted-CI blockers recorded in STATUS; no push.
+
+## T131 | failed
+Task: R10
+Step: R10-M06 cash_payment_ui_and_receipts, print-scope browser assertion
+Date: 2026-11-15
+Command: pwsh -NoProfile -File rebuild/.tools/run-payment-browser-qa.ps1 run test-browser -k CashPaymentBrowserTests --failfast
+Stopped after1 case/13.659s: test expected overview heading to equal its navigation label, but existing overview H1 is the user greeting. Corrected locator to wait for /account/ and the actual greeting, retaining HTMX marker preservation and receipt-body-class removal assertions. Payment/refund/accounting logic unchanged. Ignored payment-ui-browser-print-final.log retained; not acceptance evidence.
+
+## T130 | failed
+Task: R10
+Step: R10-M06 cash_payment_ui_and_receipts, intermediate browser fixture
+Date: 2026-11-15
+Command: pwsh -NoProfile -File rebuild/.tools/run-payment-browser-qa.ps1 run test-browser -k CashPaymentBrowserTests -k InvoiceRecordBrowserTests --failfast
+3 cases executed in25.621s:2 existing invoice browser cases passed, new desktop case failed print count2 vs1. App handler rebinding protection did not fix the fixture issue: Playwright evaluate auto-invokes a returned function from the assignment-expression mock. Confirmed separately in real Chromium: initial counter1 with assignment expression,0 with a wrapped setup function. Fixed setup and added an explicit initial-zero assertion, without weakening single-click count1. Ignored payment-ui-browser-fixed.log retained.
+
+## T129 | failed
+Task: R10
+Step: R10-M06 cash_payment_ui_and_receipts, initial browser fixture
+Date: 2026-11-15
+Environment: Windows PDM/Chromium1248; synthetic test env and DB credentials, dedicated PostgreSQL server optics-rebuild-payment-browser-pg, loopback55434, database optics_rebuild_cash_browser/test_optics_rebuild_cash_browser,512MB shm. Separate server from native HTTP QA, no concurrent suites on one DB.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test-browser -k CashPaymentBrowserTests --failfast
+1 case failed in16.702s at print mock count2 vs1. Later confirmed fixture evaluation already invoked the returned mock once before click; no duplicate cash posting or proven app double-print defect. Initial attribution to HTMX rebinding was corrected. Fixture root cause/final proof in T130/T132. Ignored payment-ui-browser-initial.log retained. No actual printer/production data/provider called.
+
 ## T128 | passed
 Task: R10
 Step: R10-M06 cash_collection_and_reversal final open-period SQL guard (ADR0056)

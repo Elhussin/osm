@@ -70,3 +70,16 @@
     });
   });
 })();
+
+(() => {
+  const setup = () => {
+    document.body.classList.toggle("cash-receipt-page", Boolean(document.querySelector(".cash-receipt")));
+    document.querySelectorAll("[data-print-cash-receipt]").forEach(button => { button.hidden = false; });
+  };
+  setup();
+  if (window.__cashReceiptPrintBound) return;
+  window.__cashReceiptPrintBound = true;
+  document.addEventListener("click", event => { if (event.target.closest("[data-print-cash-receipt]")) window.print(); });
+  document.addEventListener("DOMContentLoaded", setup);
+  document.addEventListener("htmx:afterSwap", setup);
+})();

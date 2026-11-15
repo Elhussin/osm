@@ -727,7 +727,7 @@
             "R10-M05"
           ],
           "id": "R10-M06",
-          "evidence": ["T126", "T127", "T128"],
+          "evidence": ["T126", "T127", "T128", "T132"],
           "depends_on_milestones": [
             "immutable_invoice_and_posting"
           ],
@@ -742,11 +742,12 @@
             },
             {
               "id": "cash_payment_ui_and_receipts",
-              "status": "pending",
+              "status": "done",
               "depends_on_milestones": [
                 "cash_collection_and_reversal"
               ],
-              "evidence": [],
+              "evidence": ["T132"],
+              "verification": "ADR0057/T132:14 distinct accepted cases (10 PostgreSQL HTTP:8 new+2 regressions;4 Chromium/PostgreSQL:2 new+2 regressions). Final HTTP10/114.348s, browser4/35.301s and final affected2/25.744s. Authorized collection/refund/replay/CSRF, scoped/redacted GET receipts and history, reversed invoice zero collectible balance, mobile390 no-JS/desktop1440/print/HTMX scope;7 screenshots visually inspected. Failed fixture attempts T129-T131 retained. No schema/fiscal gate change, actual printer or real-data/manual acceptance; reconciliation remains pending.",
               "scope": "Dedicated authorized collection/refund screens and redacted receipts, HTTP/CSRF and mobile/desktop browser acceptance; no fiscal activation bypass."
             },
             {
@@ -849,10 +850,10 @@
     }
   ],
   "next_step": "R10-M06",
-  "next_work": "Next R10-M06 cash_payment_ui_and_receipts: implement dedicated authorized cash collection/full-reversal screens and redacted receipts on completed cash core T126/T127, with HTTP/CSRF/mobile/desktop proof and no fiscal bypass. Then register_payment_reconciliation and M07 delivery/returns.63 distinct PostgreSQL cases passed for cash core+relevant regressions; M06 stays in_progress. M05 accepted locally under explicit user choice/ADR0056; deferred official_validation/final_artifact_atomic_completion preserved unfinished in R13-M01. No issuance/submission/correction activation or push; hosted CI deferred R14-M01.",
+  "next_work": "Next R10-M06 register_payment_reconciliation: dedicated scoped per-shift collection/refund activity and JE/cash matching, frozen closing/handover counts and variance review with PostgreSQL/HTTP/browser evidence. Cash core T126-T128 and cash UI/receipts T132 complete; M06 remains in_progress until reconciliation acceptance, then M07 delivery/returns. No tax invoice creation/issuance/submission/correction enabled: financial invoice source must already exist; unfinished official_validation/final_artifact_atomic_completion remain R13-M01. No push; hosted CI deferred R14-M01.",
   "manual_testing": {
     "checked_on": "2026-11-15",
-    "docker_web": "2026-11-15 ADR0056/T126-T128: rebuilt cash-core image; applied finance0009-0011/sales0032-0034 and configured runtime grants; current web8100 binding and rebuild DB volume preserved. verify-runtime/container_smoke passed. No actual cash fixtures/real keys/fiscal activation or authenticated manual payment workflow seeded/claimed. Dedicated payment/receipt UI and reconciliation remain pending.",
+    "docker_web": "2026-11-15 ADR0057/T132: cash collection/refund/history and GET-only redacted receipts linked from existing posted financial invoice. Rebuilt web8100 preserving binding/DB volume; verify-runtime/container_smoke passed. No schema/grant/dependency change, runtime fixtures or authenticated manual money flow claimed. Physical printer/driver untested; financial invoice creation/fiscal activation remain closed. Reconciliation pending.",
     "database": "existing independent PostgreSQL volume retained",
     "tenant_login": "Ready tenant login page returned200 in container smoke. No authenticated user workflow or credentials claimed.",
     "runbook": "docs/rebuild/RUNBOOK.md"

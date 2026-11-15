@@ -40,4 +40,5 @@ def invoice_detail(request, invoice_id):
     history_rows = [_diagnostic_row(attempt) for attempt in history]
     return page(request, "sales/invoice.html", title=invoice.display_number, active_page="billing", invoice=invoice, rows=rows,
         entry=entry, reversal=reversal, validation_history=history, validation_rows=history_rows,
-        show_candidates=allowed(request.user.pk,'provider.configure') and allowed(request.user.pk,'invoice.confirm',[invoice.branch_id]))
+        show_candidates=allowed(request.user.pk,'provider.configure') and allowed(request.user.pk,'invoice.confirm',[invoice.branch_id]),
+        show_cash=allowed(request.user.pk,'payment.read',[invoice.branch_id]))

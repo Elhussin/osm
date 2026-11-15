@@ -16,12 +16,17 @@ from sales import tax_views as taxes
 from sales import order_views as orders
 from sales import billing_views as billing
 from sales import invoice_views as invoices
+from sales import payment_views as payments
 from sales import candidate_views as candidates
 from sales import document_views as documents
 
 urlpatterns = [
     path("sales/billing/<uuid:order_id>/document/", documents.document_setup, name="sales-document"),
     path("sales/invoices/", invoices.invoice_list, name="sales-invoices"),
+    path("sales/invoices/<uuid:invoice_id>/cash/", payments.cash_payments, name="sales-cash-payments"),
+    path("sales/payments/<uuid:payment_id>/", payments.cash_receipt, name="sales-cash-receipt"),
+    path("sales/payments/<uuid:payment_id>/refund/", payments.cash_receipt, {"refund": True}, name="sales-cash-refund-receipt"),
+    path("sales/payments/<uuid:payment_id>/reverse/", payments.cash_reverse, name="sales-cash-reverse"),
     path("sales/invoices/<uuid:invoice_id>/candidates/", candidates.candidate_list, name="sales-candidates"),
     path("sales/invoices/<uuid:invoice_id>/work/<uuid:reservation_id>/candidates/<uuid:candidate_id>/", candidates.candidate_detail, name="sales-candidate"),
     path("sales/invoices/<uuid:invoice_id>/", invoices.invoice_detail, name="sales-invoice"),
