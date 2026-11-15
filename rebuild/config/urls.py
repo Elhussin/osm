@@ -13,6 +13,7 @@ from finance import report_views as reports
 from sales import views as sales
 from sales import shift_views as shifts
 from sales import reconciliation_views as reconciliation
+from sales import delivery_views as deliveries
 from sales import tax_views as taxes
 from sales import order_views as orders
 from sales import billing_views as billing
@@ -22,6 +23,9 @@ from sales import candidate_views as candidates
 from sales import document_views as documents
 
 urlpatterns = [
+    path('sales/invoices/<uuid:invoice_id>/deliveries/', deliveries.deliveries, name='sales-deliveries'),
+    path('sales/deliveries/<uuid:delivery_id>/', deliveries.detail, name='sales-delivery'),
+    path('sales/deliveries/<uuid:delivery_id>/correct/', deliveries.correct, name='sales-delivery-correct'),
     path("sales/billing/<uuid:order_id>/document/", documents.document_setup, name="sales-document"),
     path("sales/invoices/", invoices.invoice_list, name="sales-invoices"),
     path("sales/invoices/<uuid:invoice_id>/cash/", payments.cash_payments, name="sales-cash-payments"),

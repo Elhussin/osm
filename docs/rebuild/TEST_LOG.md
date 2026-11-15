@@ -1,5 +1,37 @@
 # سجل الاختبارات
 
+## T137 | passed
+Task: R10
+Step: R10-M07 delivery_ui (ADR0060)
+Date: 2026-11-15
+Command: copy delivery_read/delivery_views/invoice_views/urls/templates/static/test_delivery_http into ignored allowlisted portable context; docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_delivery_http --verbosity 2 --noinput --failfast
+Initial10/10 HTTP/PostgreSQL cases passed in168.814s, exit0, disposable PostgreSQL16 optics-rebuild-portable-pg-20261114 (label delivery-ui-20261115,512MB shm/no host port/synthetic credentials). Real full-payment/stock/JE/service/SQL, only pre-existing closed fiscal fixture boundaries isolated. Partial/full/mixed stock/service success; unpaid/reversed/input/overdelivery failures without writes; actor/invoice/positions server-derived despite forged fields; authorized replay after exhausted quantities/correction/refund/financial reversal; correction permission/required confirmation/immutable original links; current branch withdrawal/superuser/unknown/tenant denial before aggregation, readonly accountant role without writer forms; redacted GET-only detail/no ERP writes, actual21/20 scoped history and materialized DTOs; CSRF denial then successful delivery and correction. Final affected-suite evidence below; initial subset repeated and not counted twice.
+Command: copy final scoped correction template/CSS to portable QA context; docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_delivery_http sales_tests.test_invoices.InvoiceCoreTests.test_http_read_only_scope_privacy_and_generic_reverse_block sales_tests.test_invoices.InvoiceCoreTests.test_activation_closed_without_writes_or_counter_consumption --verbosity 2 --noinput --failfast
+Final12/12 passed in175.416s, exit0:10 new HTTP cases+2 affected invoice/fiscal-gate regressions. Final UI source, current source/scope/data and activation-denial checks preserved. Combined with4 distinct browser cases below:16 distinct relevant cases (12 new/4 regressions), not initial10+12+2+4 added together, no new global-suite result.
+Command: pwsh -NoProfile -File rebuild/.tools/run-payment-browser-qa.ps1 run test-browser -k SaleDeliveryBrowserTests --failfast
+Initial2/2 actual Chromium cases passed in52.764s, exit0. Visual review found checkbox alignment needed a scoped style adjustment; no business writer changed.
+Command: pwsh -NoProfile -File rebuild/.tools/run-payment-browser-qa.ps1 run test-browser -k SaleDeliveryBrowserTests -k InvoiceRecordBrowserTests --failfast
+Final4/4 passed in74.264s, exit0 (2 new delivery flows+2 existing invoice browser regressions). Desktop1440 and phone390 without JavaScript: invoice link, unpaid state/no delivery form, real full cash payment then partial/full stock issue, redacted detail/history, explicit checkbox correction, original/correction navigation and corrected quantity never reopening remaining. No horizontal body overflow; six ignored full-page screenshots visually reviewed (delivery-workspace/confirm/corrected desktop+phone), with final aligned checkbox. Independent disposable loopback55434 PostgreSQL16 optics_rebuild_cash_browser (label delivery-ui-browser-20261115,512MB shm/synthetic credentials), not shared with native HTTP tests. Successful payment/stock/accounting not mocked. Earlier2 repeated in final4, not additive unique coverage; no physical printer/driver, real customer data, fiscal provider, hosted CI or full global-suite claim.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: preserve actual OSM_REBUILD_WEB_PORT; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web; restore process variable
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+All exit0. Web8100 recreated preserving actual binding/independent DB volume; runtime restricted directory/DDL, non-root/excluded artifacts, live/ready/invalid host/tenant login and detached crypto smoke passed. No schema/grant/dependency changes or actual runtime money/stock/delivery fixtures. No authenticated real-data/manual/printer acceptance, production activation or push. Both disposable QA servers removed only after exact container ID and QA label verification, development DB/volume untouched.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Both exit0, clean system checks/no migration drift. No schema/grant/dependency/role-template or fiscal-gate changes; UI delegates all writes to T136 core. Logistical correction does not refund money or create credit note/re-reservation. M07/R10 remain open for linked partial financial returns and complete local-sale acceptance.
+
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Passed2026-11-15 after UI completion records updated. Dependency/evidence guards/negative controls passed; discovery baseline781 tracked legacy files/10 source-linked acceptance specs/6 boundaries unchanged. Clean whitespace (line-ending notices only); no legacy change/deletion/inventory refresh. These static checks supplement actual HTTP/PostgreSQL/browser evidence.
+Command: python rebuild/.tools/check_staged_audit.py
+Passed:22 explicitly staged source/documentation files, ignored-artifact/scope and local-secret scan clean.
+
+
 ## T136 | passed
 Task: R10
 Step: R10-M07 delivery_core (ADR0059)
