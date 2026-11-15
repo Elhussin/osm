@@ -55,12 +55,12 @@ def line_values(quote):
         rounding=cents(totals['payable_rounding'],signed=True)
         if abs(rounding)>1:raise ReturnValueError('rounding outside supported source')
         inclusive=[n+v for n,v in zip(net,vat)]
-        portions=_allocate(abs(rounding),inclusive)
-        portions=[-v if rounding<0 else v for v in portions]
+        cash=[cents(row['requested_gross']) for row in rows]
+        portions=[c-n-v for c,n,v in zip(cash,net,vat)]
         if (sum(net)!=cents(totals['net']) or sum(vat)!=cents(totals['vat'])
-            or sum(inclusive)!=cents(totals['tax_inclusive']) or sum(inclusive)+rounding!=cents(totals['payable'])):
+            or sum(inclusive)!=cents(totals['tax_inclusive']) or sum(portions)!=rounding or sum(cash)!=cents(totals['payable'])):
             raise ReturnValueError('source totals mismatch')
-        return [dict(position=i+1,quantity=q,net=n,vat=v,rounding=r) for i,(q,n,v,r) in enumerate(zip(quantities,net,vat,portions))]
+        return [dict(position=i+1,quantity=q,net=n,vat=v,rounding=r,cash=c) for i,(q,n,v,r,c) in enumerate(zip(quantities,net,vat,portions,cash))]
     except (KeyError,TypeError,IndexError) as error:raise ReturnValueError('invalid source') from error
 
 
@@ -80,10 +80,11 @@ def value_return(quote,selections,*,consumed=None,paid):
         seen.add(p);row=source[p-1];before=_integer(consumed.get(p,0))
         if before+q>row['quantity']:raise ReturnValueError('quantity exceeds source')
         values={}
-        for field in ('net','vat','rounding'):
-            amount=row[field];sign=-1 if amount<0 else 1
-            values[field]=sign*(abs(amount)*(before+q)//row['quantity']-abs(amount)*before//row['quantity'])
-        values['credit']=sum(values.values())
+        for field in ('net','vat'):
+            amount=row[field]
+            values[field]=amount*(before+q)//row['quantity']-amount*before//row['quantity']
+        values['credit']=row['cash']*(before+q)//row['quantity']-row['cash']*before//row['quantity']
+        values['rounding']=values['credit']-values['net']-values['vat']
         if values['credit']<0:raise ReturnValueError('negative allocation')
         result.append(dict(position=p,quantity=q,**{k:money(v) for k,v in values.items()}))
     totals={k:sum(cents(r[k],signed=k=='rounding') for r in result) for k in ('net','vat','rounding','credit')}
@@ -91,8 +92,7 @@ def value_return(quote,selections,*,consumed=None,paid):
     if received>gross:raise ReturnValueError('payment exceeds source')
     # Prior prefixes must reflect server-derived active approved returns, and
     # paid must be net of all actual cash refunds when a posting store exists.
-    prior=sum((1 if row[k]>=0 else -1)*(abs(row[k])*consumed.get(row['position'],0)//row['quantity'])
-        for row in source for k in ('net','vat','rounding'))
+    prior=sum(row['cash']*consumed.get(row['position'],0)//row['quantity'] for row in source)
     balance=gross-received-prior-totals['credit']
     return dict(lines=sorted(result,key=lambda r:r['position']),totals={k:money(v) for k,v in totals.items()},
         cash_refundable=money(max(0,-balance)),receivable_after=money(max(0,balance)))

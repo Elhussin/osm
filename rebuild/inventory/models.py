@@ -39,6 +39,7 @@ class StockMovement(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     receipt = models.ForeignKey(StockReceipt, null=True, on_delete=models.PROTECT, related_name="movements")
     reservation_event = models.OneToOneField("ReservationEvent", null=True, on_delete=models.PROTECT, related_name="movement")
+    sale_return_line = models.OneToOneField("sales.SaleReturnLine", null=True, on_delete=models.PROTECT, related_name="movement")
     operation = models.ForeignKey("StockOperation", null=True, on_delete=models.PROTECT, related_name="movements")
     branch = models.ForeignKey("access.Branch", on_delete=models.PROTECT)
     position = models.ForeignKey("StockPosition", null=True, on_delete=models.PROTECT)
@@ -50,7 +51,7 @@ class StockMovement(models.Model):
     variant_snapshot = models.JSONField()
 
     class Meta:
-        constraints = [models.CheckConstraint(condition=Q(receipt__isnull=False, reservation_event__isnull=True, operation__isnull=True) | Q(receipt__isnull=True, reservation_event__isnull=False, operation__isnull=True) | Q(receipt__isnull=True, reservation_event__isnull=True, operation__isnull=False), name="inventory_movement_one_source"), models.UniqueConstraint(fields=["operation", "branch", "variant"], name="inventory_operation_branch_variant"), models.UniqueConstraint(fields=["receipt", "variant"], name="inventory_document_variant_unique"), models.CheckConstraint(condition=~Q(delta=0) & Q(before__gte=0, after__gte=0, reserved_after__gte=0) & Q(after=F("before") + F("delta")) & Q(reserved_after__lte=F("after")), name="inventory_movement_consistent")]
+        constraints = [models.CheckConstraint(condition=Q(receipt__isnull=False, reservation_event__isnull=True, operation__isnull=True, sale_return_line__isnull=True) | Q(receipt__isnull=True, reservation_event__isnull=False, operation__isnull=True, sale_return_line__isnull=True) | Q(receipt__isnull=True, reservation_event__isnull=True, operation__isnull=False, sale_return_line__isnull=True) | Q(receipt__isnull=True, reservation_event__isnull=True, operation__isnull=True, sale_return_line__isnull=False), name="inventory_movement_one_source"), models.UniqueConstraint(fields=["operation", "branch", "variant"], name="inventory_operation_branch_variant"), models.UniqueConstraint(fields=["receipt", "variant"], name="inventory_document_variant_unique"), models.CheckConstraint(condition=~Q(delta=0) & Q(before__gte=0, after__gte=0, reserved_after__gte=0) & Q(after=F("before") + F("delta")) & Q(reserved_after__lte=F("after")), name="inventory_movement_consistent")]
 
 
 class StockOperation(models.Model):

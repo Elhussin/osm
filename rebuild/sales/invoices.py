@@ -140,6 +140,8 @@ def reverse_invoice_posting(actor_id, *, invoice_id, entry_date, operation_key, 
         from .models import SaleDelivery
         if SaleDelivery.objects.filter(invoice=invoice,reverses__isnull=True,correction__isnull=True).exists():
             raise ValidationError("صحح التسليم المرتبط قبل عكس المستند المالي.")
+    from .returns import active_returns
+    if active_returns(invoice.pk).exists():raise ValidationError('صحح المرتجعات النافذة قبل عكس الفاتورة.')
     _require_reversal_activation()
     period, original = journals._open_period(day), invoice.posted_entry
     entry_key = uuid.uuid5(request[0], "invoice-reversal-journal")

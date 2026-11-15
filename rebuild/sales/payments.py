@@ -113,6 +113,8 @@ def reverse_cash(actor_id, *, payment_id, shift_id, operation_key, reason):
     prior = _prior(CashPaymentReversal, request)
     if prior:
         return prior
+    from .returns import active_returns
+    if active_returns(payment.invoice_id).exists():raise ValidationError('صحح المرتجعات النافذة قبل عكس التحصيل.')
     shift = _shift(actor_id, shift_id, payment.invoice.branch_id)
     from .shifts import expected_cash
     if shift.register_id != payment.shift.register_id or expected_cash(shift) < payment.amount:

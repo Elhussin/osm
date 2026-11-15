@@ -2,11 +2,11 @@
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Q, Sum, Prefetch
+from django.db.models import Q, Sum, Prefetch, Exists, OuterRef
 from access.authorization import require, allowed, visible_branches
 from access.services import lock_access
 from .invoices import invoices_for
-from .models import Invoice, InvoiceReversal, SaleDelivery, SaleDeliveryLine
+from .models import Invoice, InvoiceReversal, SaleDelivery, SaleDeliveryLine, SaleReturn, SaleReturnLine
 from .payments import outstanding
 
 
@@ -41,9 +41,11 @@ def _header(actor_id, invoice):
 
 
 def _document(row,catalog,can_correct):
+    has_returns=row.has_returns
     correction=getattr(row,'correction',None)
     return dict(id=row.pk,at=row.created_at,correction=bool(row.reverses_id),original_id=row.reverses_id,
-        corrected_id=correction.pk if correction else None,can_correct=can_correct and not row.reverses_id and correction is None,
+        corrected_id=correction.pk if correction else None,can_return=can_correct and not row.reverses_id and correction is None,
+        can_correct=can_correct and not row.reverses_id and correction is None and not has_returns,
         lines=[catalog[line.position]|dict(quantity=line.quantity) for line in row.lines.all()])
 
 
@@ -53,12 +55,14 @@ def delivery_workspace(actor_id, *,invoice_id, page=1):
     invoice=_invoice(actor_id,invoice_id); header=_header(actor_id,invoice); catalog=_catalog(invoice)
     totals={r['position']:r for r in SaleDeliveryLine.objects.filter(delivery__invoice=invoice).values('position').annotate(
         delivered=Sum('quantity',filter=Q(delivery__reverses__isnull=True)),corrected=Sum('quantity',filter=Q(delivery__reverses__isnull=False)))}
+    returned=dict(SaleReturnLine.objects.filter(document__invoice=invoice,document__reverses__isnull=True,document__correction__isnull=True)
+        .values('delivery_line__position').annotate(n=Sum('quantity')).values_list('delivery_line__position','n'))
     rows=[]
     for pos,item in catalog.items():
         total=totals.get(pos,{})
         delivered,corrected=total.get('delivered') or 0,total.get('corrected') or 0
-        rows.append(item|dict(delivered=delivered,corrected=corrected,active=delivered-corrected,remaining=item['sold']-delivered))
-    history=Paginator(SaleDelivery.objects.filter(invoice=invoice).select_related('correction')
+        rows.append(item|dict(delivered=delivered,corrected=corrected,active=delivered-corrected-returned.get(pos,0),returned=returned.get(pos,0),remaining=item['sold']-delivered))
+    history=Paginator(SaleDelivery.objects.filter(invoice=invoice).annotate(has_returns=Exists(SaleReturn.objects.filter(delivery_id=OuterRef('pk'),reverses__isnull=True,correction__isnull=True))).select_related('correction')
         .prefetch_related(Prefetch('lines',queryset=SaleDeliveryLine.objects.order_by('position'))).order_by('-created_at','id'),20).get_page(page)
     history.object_list=[_document(row,catalog,header['can_correct']) for row in history]
     return dict(invoice=header,rows=rows,history=history,can_deliver=header['can_record'] and header['paid']
@@ -71,7 +75,7 @@ def delivery_detail(actor_id, *,delivery_id):
     # Read scope must be checked before looking up the requested document.
     scope=invoices_for(actor_id).filter(branch__in=visible_branches(actor_id,'payment.read'))
     try:
-        row=SaleDelivery.objects.filter(invoice__in=scope).select_related('correction').get(pk=delivery_id)
+        row=SaleDelivery.objects.filter(invoice__in=scope).annotate(has_returns=Exists(SaleReturn.objects.filter(delivery_id=OuterRef('pk'),reverses__isnull=True,correction__isnull=True))).select_related('correction').get(pk=delivery_id)
     except (SaleDelivery.DoesNotExist,ValueError,ValidationError):
         raise PermissionDenied from None
     invoice=_invoice(actor_id,row.invoice_id)

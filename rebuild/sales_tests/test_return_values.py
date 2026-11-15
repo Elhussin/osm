@@ -1,13 +1,15 @@
 from copy import deepcopy
 from decimal import localcontext
 from django.test import SimpleTestCase
-from sales.return_values import value_return,line_values,cents,money,ReturnValueError
+from sales.return_values import value_return,line_values,cents,money,ReturnValueError,_allocate
 
 
 def quote(nets=('1.00',),vat='0.15',rounding='0.00',quantities=None):
     ns=[cents(n) for n in nets];v=cents(vat);r=cents(rounding,signed=True)
-    return dict(rows=[dict(quantity=q,taxable_net=n,line_vat='9.99',tax={'category':'S','rate':'15.00'})
-        for n,q in zip(nets,quantities or [1]*len(ns))],vat_breakdown=[dict(category='S',rate='15.00',taxable=money(sum(ns)),tax=vat)],
+    vs=_allocate(v,ns);rs=_allocate(abs(r),[n+t for n,t in zip(ns,vs)])
+    cash=[money(n+t+(a if r>=0 else -a)) for n,t,a in zip(ns,vs,rs)]
+    return dict(rows=[dict(quantity=q,taxable_net=n,requested_gross=c,line_vat='9.99',tax={'category':'S','rate':'15.00'})
+        for n,q,c in zip(nets,quantities or [1]*len(ns),cash)],vat_breakdown=[dict(category='S',rate='15.00',taxable=money(sum(ns)),tax=vat)],
         totals=dict(net=money(sum(ns)),vat=vat,tax_inclusive=money(sum(ns)+v),payable_rounding=rounding,payable=money(sum(ns)+v+r)))
 
 
@@ -73,3 +75,11 @@ class ReturnValueTests(SimpleTestCase):
         self.assertEqual(result['totals']['credit'],'999999999999999.00')
         for value in ('1.001','1','NaN','1e2',True,1.0):
             with self.assertRaises(ReturnValueError):cents(value)
+
+    def test_each_line_preserves_paid_gross_when_group_tax_and_rounding_compensate(self):
+        q=quote(('0.03','0.03'),vat='0.01',rounding='0.01')
+        q['rows'][0]['requested_gross']='0.04';q['rows'][1]['requested_gross']='0.04'
+        first=value_return(q,[dict(position=1,quantity=1)],paid='0.08')
+        second=value_return(q,[dict(position=2,quantity=1)],consumed={1:1},paid='0.04')
+        self.assertEqual((first['totals']['credit'],second['totals']['credit']),('0.04','0.04'))
+        self.assertEqual((first['totals']['rounding'],second['totals']['rounding']),('0.00','0.01'))

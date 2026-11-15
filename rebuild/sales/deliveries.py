@@ -100,6 +100,8 @@ def reverse_delivery(actor_id, *, delivery_id, operation_key, reason):
     if previous: return previous
     if original.reverses_id or SaleDelivery.objects.filter(reverses=original).exists():
         raise ValidationError('لا يمكن عكس عملية مصححة أو عكس التصحيح.')
+    from .returns import active_returns
+    if active_returns(original.invoice_id).filter(delivery=original).exists():raise ValidationError('صحح المرتجعات النافذة قبل تصحيح التسليم.')
     correction=SaleDelivery.objects.create(invoice_id=original.invoice_id,reverses=original,created_by_id=actor_id,
         operation_key=request[0],payload_digest=request[1],reason=request[2])
     for row in original.lines.select_related('stock_event__reservation').order_by('position'):

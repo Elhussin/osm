@@ -1,5 +1,62 @@
 # سجل الاختبارات
 
+## T142 | passed
+Task: R10
+Step: R10-M07 return_posting_core (ADR0062); linked_partial_returns remains in_progress
+Date: 2026-11-15
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_returns --verbosity 2 --noinput --failfast
+Initial10/10 passed in165.726s, exit0 before paid-line policy correction/0039; baseline atomic return/stock/cash/JE, LIFO/counters/replay/permissions/restricted runtime/additive preservation. Not final evidence for later small-rounding/tracked/zero cases; repeated in final group below. Failed T139–T141 retained separately.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run manage-migration test sales_tests.test_return_values --verbosity 1 --noinput
+9/9 pure Windows cases passed in0.003s after correction preserving each frozen requested_gross. Net/VAT/cash use quantity prefixes and derived signed rounding, closing exactly; regression rejects shifting a halalah from one paid line to another. These9 repeat natively below, not additional distinct cases, not a DB/fiscal proof.
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_returns.SaleReturnTests.test_paid_line_values_preserved_with_positive_and_negative_document_rounding --verbosity 2 --noinput --failfast
+1/1 passed in13.161s after0039 correction: actual positive/negative rounding invoice+payment+two partial returns/corrections, each cash credit equals saved gross. Pre-existing negative invoice guard now permits balanced ledger totals = payable+max(-rounding,0), AR stays payable. Target repeated in final group, not counted twice; T069 SDK/official credit-note issues remain unresolved.
+Command: copy final return/models/services/readers/guards/role/migrations/tests to ignored allowlisted QA context; docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_returns sales_tests.test_return_values sales_tests.test_return_review_http sales_tests.test_payments.CashPaymentTests.test_runtime_grants_and_additive_migration_preserve_invoice sales_tests.test_payments.CashPaymentTests.test_refund_in_new_shift_preserves_original_close_and_cash_floor finance_tests.test_journals.JournalTests.test_runtime_executes_complete_posting_and_reversal_but_cannot_mutate_history sales_tests.test_reconciliation.ShiftReconciliationTests.test_cashier_has_no_ledger_queries_and_grant_is_explicit sales_tests.test_reconciliation.ShiftReconciliationTests.test_count_variance_approval_and_frozen_account_window sales_tests.test_delivery_http.SaleDeliveryHttpTests.test_correction_permission_confirmation_replay_and_source_history --verbosity 2 --noinput --failfast
+Final39/39 passed in519.117s, exit0:19 new PostgreSQL return cases+11 affected PostgreSQL regressions+9 pure allocation cases. Isolated disposable PostgreSQL16 optics-rebuild-portable-pg-20261114 (label return-core-20261115,512MB shm/no host port/synthetic credentials). Actual full/partial/multiple/zero stock/non-stock/lot/serial returns and exact JE+cash/statement effects; resalable expiry denial; full single-register payment/mixed-register/period/custody/cash denial; idempotency/closed-shift correction replay/child-key conflict; independent same-key and competing return/correction serialization; audit/movement failure rollback including JE counter; immutable original/payment/delivery/invoice/generic-JE source fences; SQL orphan/wrong valuation/missing movement/late line/edit/raw source reversal rejection; independently restricted runtime positive write+update denial, additive original-history preservation/public absence. Original closed counts remain215 while later payout shift85/correction shift125; linked cash ledger matches and no ledger queries for cashier. Read/review now derives active prior quantities/net cash, returned item count and correction-link hiding. Successful stock/financial posting real, only pre-existing fiscal fixture gates isolated. No simultaneous suites shared native DB; no whole global-suite claim.
+Command: pwsh -NoProfile -File rebuild/.tools/run-payment-browser-qa.ps1 run test-browser -k SaleReturnBrowserTests --failfast
+Initial2/2 passed in44.237s; repeated after0039 on final schema, final2/2 passed in49.048s, exit0. Actual Windows Chromium1248 and distinct disposable PostgreSQL16 loopback55434 optics_rebuild_cash_browser (label return-core-browser-20261115,512MB shm/synthetic credentials). Seed real source/payment/delivery/partial combined return only in test fixture, then actual desktop1440 and phone390 no-JS cash statement shows return payout, expected215 and linked ledger match, no audit-reason disclosure/body overflow; original-delivery correction link hidden while partial-return review remains available, next preview115 reflects actual prior return. Two ignored screenshots visually inspected. No approval UI exists yet and no authenticated real-data/manual/printer acceptance implied.
+Unique accepted coverage41 (30 PostgreSQL,9 pure,2 browser),22 new/19 retained; earlier10/1/9/2 subsets repeated, not summed. Current scope fully paid single-register cash invoice/resalable goods; mixed or partly refunded original payments denied, explicit original rounding account required if needed. Last-active-return correction only, stock must remain available. No public return writer/fiscal credit note/provider/SDK/hosted CI proof; M07/R10 remain open for approve/correct UI and complete local sale.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Both exit0, system clean/no migration drift. Only additive new sales0037–0039/finance0012/inventory0005, existing applied0007 unchanged. No dependency/role-template/legacy file/database changes or deletions.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrate-all
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run configure-runtime
+Command: preserve actual OSM_REBUILD_WEB_PORT; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web; restore process variable
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+All exit0. New schema/grants applied to independent rebuild tenant; existing volume and8100 binding retained. Restricted DDL/directory, non-root/excluded artifacts/live/ready/invalid host/tenant login and detached crypto smoke passed. No financial/return fixture seeded into runtime, actual authenticated manual acceptance or fiscal activation. QA cleanup only after exact container ID+label verification; no push/production release.
+
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Passed2026-11-15 after core completion and next UI task recorded. Dependency/evidence guards and negative controls passed;781 tracked legacy files/10 source-linked acceptance specs/6 boundaries unchanged. No inventory refresh/deletion; whitespace clean (line-ending notices only). These static checks supplement executed database/browser evidence.
+Command: python rebuild/.tools/check_staged_audit.py
+Passed:38 explicitly staged source/documentation files, ignored-artifact/scope and local-secret scan clean.
+
+
+## T141 | failed
+Task: R10
+Step: R10-M07 return_posting_core forward guard replacement
+Date: 2026-11-15
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_returns.SaleReturnTests.test_paid_line_values_preserved_with_positive_and_negative_document_rounding --verbosity 2 --noinput --failfast
+Failed1/1 during tenant migration in5.508s. New0039 extraction included an already-existing trigger function, causing DuplicateFunction sales_validate_invoice. Corrected extraction boundary to replace only sales_assert_invoice and finance_validate_journal. No invoice/return case passed; disposable test DB only, runtime untouched. Original applied0007 preserved.
+
+## T140 | failed
+Task: R10
+Step: R10-M07 return_posting_core signed-rounding regression
+Date: 2026-11-15
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_returns sales_tests.test_return_values sales_tests.test_return_review_http sales_tests.test_payments.CashPaymentTests.test_runtime_grants_and_additive_migration_preserve_invoice sales_tests.test_payments.CashPaymentTests.test_refund_in_new_shift_preserves_original_close_and_cash_floor finance_tests.test_journals.JournalTests.test_runtime_executes_complete_posting_and_reversal_but_cannot_mutate_history sales_tests.test_reconciliation.ShiftReconciliationTests.test_cashier_has_no_ledger_queries_and_grant_is_explicit sales_tests.test_reconciliation.ShiftReconciliationTests.test_count_variance_approval_and_frozen_account_window sales_tests.test_delivery_http.SaleDeliveryHttpTests.test_correction_permission_confirmation_replay_and_source_history --verbosity 2 --noinput --failfast
+Stopped after8 cases in132.511s (7 passed,1 error), not a passing37-case suite. Tiny negative-rounding invoice fixture exposed pre-existing0007 guards comparing invoice payable with total ledger debits/credits. For negative rounding, both ledger totals are payable+abs(negative rounding); source receivable remains payable. Fixture failed before return posting. Added forward0039 correcting both invoice-assert and extended journal-source predicates, preserving historical migrations. This is local ledger correctness, not resolution of SDK T069/official negative-rounding compatibility. Isolated PostgreSQL only, no runtime migration yet.
+
+## T139 | failed
+Task: R10
+Step: R10-M07 return_posting_core SQL execution
+Date: 2026-11-15
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_returns.SaleReturnTests.test_combined_return_and_full_correction_preserve_originals_and_match_cash --verbosity 2 --noinput --failfast
+Failed1/1 in14.266s: new unapplied0038 SQL used alias t colliding with unassigned PL/pgSQL record t in custody lookup. Tenant migrations compiled but first combined writer correctly failed/rolled back; not a passing posting test. Renamed SQL table alias to h, retained failure. Disposable PostgreSQL16 only; runtime/legacy DB untouched.
+
 ## T138 | passed
 Task: R10
 Step: R10-M07 return_review (ADR0061), linked_partial_returns still in_progress

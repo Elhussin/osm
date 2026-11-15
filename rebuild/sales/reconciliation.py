@@ -8,7 +8,7 @@ from django.utils import timezone
 from access.authorization import allowed, require
 from access.services import lock_access
 from finance.models import JournalEntry, JournalLine
-from .models import CashShift, ShiftEvent, CashPayment, CashPaymentReversal
+from .models import CashShift, ShiftEvent, CashPayment, CashPaymentReversal, SaleReturn
 from .shifts import shifts_for
 
 ZERO = Decimal('0.00')
@@ -51,11 +51,12 @@ def _valid_sources(rows, shift, refund=False):
 def _ledger(shift, receipts, refunds, received, returned, receipt_count, refund_count, cutoff, other_page):
     cash_account = shift.register_snapshot['cash_account_id']
     linked = JournalEntry.objects.filter(branch_id=shift.branch_id).filter(
-        Q(payment__shift=shift) | Q(cash_payment_reversal__shift=shift))
+        Q(payment__shift=shift) | Q(cash_payment_reversal__shift=shift) | Q(sale_return__shift=shift))
     lines = JournalLine.objects.filter(entry__in=linked, account_id=cash_account)
     sums = lines.aggregate(debit=Sum('debit'), credit=Sum('credit'))
     debit, credit = sums['debit'] or ZERO, sums['credit'] or ZERO
-    invalid = receipt_count - _valid_sources(receipts, shift) + refund_count - _valid_sources(refunds, shift, True)
+    invalid = receipts.count() - _valid_sources(receipts, shift) + refunds.count() - _valid_sources(refunds, shift, True)
+    invalid += SaleReturn.objects.filter(shift=shift,sealed=False).count()
     other = JournalLine.objects.filter(account_id=cash_account, entry__branch_id=shift.branch_id,
         entry__created_at__gte=shift.opened_at, entry__created_at__lte=cutoff).exclude(entry__in=linked)
     other_sums = other.aggregate(debit=Sum('debit'), credit=Sum('credit'))
@@ -96,8 +97,14 @@ def shift_reconciliation(actor_id, *, shift_id, page=1, events_page=1, other_pag
     cutoff = count.created_at if count else timezone.now()
     receipt_count, received = _totals(receipts,'amount')
     refund_count, returned = _totals(refunds,'payment__amount')
+    return_receipts=SaleReturn.objects.filter(shift=shift,reverses__isnull=False)
+    return_payouts=SaleReturn.objects.filter(shift=shift,reverses__isnull=True)
+    n,incoming_returns=_totals(return_receipts,'credit'); receipt_count+=n
+    m,outgoing_returns=_totals(return_payouts,'credit'); refund_count+=m
     with localcontext() as ctx:
         ctx.prec=50
+        received+=incoming_returns
+        returned+=outgoing_returns
         net = received-returned
         expected = shift.opening_cash+net
     columns = ('id','at','kind','amount_value','invoice_number','payment_ref')
@@ -105,7 +112,11 @@ def shift_reconciliation(actor_id, *, shift_id, page=1, events_page=1, other_pag
         amount_value=F('amount'),invoice_number=F('invoice__number'),payment_ref=F('pk')).values(*columns)
     outgoing = refunds.annotate(at=F('created_at'),kind=Value('refund',output_field=CharField()),
         amount_value=F('payment__amount'),invoice_number=F('payment__invoice__number'),payment_ref=F('payment_id')).values(*columns)
-    movements = incoming.union(outgoing,all=True).order_by('-at','id','kind')
+    extra=[]
+    for records,kind in ((return_receipts,'return_correction'),(return_payouts,'sale_return')):
+        extra.append(records.annotate(at=F('created_at'),kind=Value(kind,output_field=CharField()),amount_value=F('credit'),
+            invoice_number=F('invoice__number'),payment_ref=F('pk')).values(*columns))
+    movements = incoming.union(outgoing,*extra,all=True).order_by('-at','id','kind')
     ledger = _ledger(shift, receipts, refunds, received, returned, receipt_count, refund_count, cutoff, other_page) if allowed(actor_id,'ledger.read',[shift.branch_id]) else None
     return dict(shift_id=shift.pk, code=shift.display_code, branch=shift.branch.name,
         register=shift.register_snapshot['code'], state=shift.state, state_label=shift.get_state_display(),

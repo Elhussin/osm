@@ -2,6 +2,9 @@
 from decimal import Decimal,localcontext
 from django.core.exceptions import PermissionDenied,ValidationError
 from django.db import transaction
+from django.db.models import Sum
+from .returns import active_returns
+from .models import SaleReturnLine
 from access.authorization import visible_branches
 from access.services import lock_access
 from .delivery_read import _catalog
@@ -24,7 +27,10 @@ def review_return(actor_id,*,delivery_id,selections=None):
     if delivery.reverses_id or getattr(delivery,'correction',None) or InvoiceReversal.objects.filter(invoice=invoice).exists():
         raise ValidationError('التسليم مصحح أو المستند معكوس؛ لا يمكن مراجعته للمرتجع.')
     catalog=_catalog(invoice)
-    rows=[catalog[r.position]|dict(delivered=r.quantity) for r in delivery.lines.order_by('position')]
+    active=active_returns(invoice.pk)
+    consumed=dict(SaleReturnLine.objects.filter(document__in=active).values('delivery_line__position').annotate(n=Sum('quantity')).values_list('delivery_line__position','n'))
+    returned=dict(SaleReturnLine.objects.filter(document__in=active,delivery_line__delivery=delivery).values('delivery_line_id').annotate(n=Sum('quantity')).values_list('delivery_line_id','n'))
+    rows=[catalog[r.position]|dict(delivered=r.quantity-returned.get(r.pk,0)) for r in delivery.lines.order_by('position')]
     if selections is not None:
         if not isinstance(selections,list):raise ValidationError('اختيار الكميات غير صالح.')
         eligible={r['position']:r['delivered'] for r in rows}
@@ -33,14 +39,13 @@ def review_return(actor_id,*,delivery_id,selections=None):
                 raise ValidationError('الكمية تتجاوز بنود عملية التسليم المختارة.')
     with localcontext() as ctx:
         ctx.prec=50
-        received=invoice.payable-outstanding(invoice)
-    # No approved partial return exists in this release. Later atomic writer
-    # must derive active consumed quantities/net payments from its own records.
+        received=invoice.payable-outstanding(invoice)-(active.aggregate(n=Sum('credit'))['n'] or Decimal(0))
+    # Prior quantities and net cash are derived from the actual active returns.
     try:
         totals=invoice.snapshot['quote']['totals']
         if any(cents(totals[k],signed=k=='payable_rounding')!=cents(format(getattr(invoice,k),'.2f'),signed=k=='payable_rounding')
             for k in ('net','vat','tax_inclusive','payable_rounding','payable')):raise ReturnValueError('invoice header mismatch')
-        result=value_return(invoice.snapshot['quote'],selections,paid=format(received,'.2f')) if selections is not None else None
+        result=value_return(invoice.snapshot['quote'],selections,consumed=consumed,paid=format(received,'.2f')) if selections is not None else None
     except (ReturnValueError,KeyError,TypeError):
         raise ValidationError('تعذّر التحقق من مبالغ المرتجع أو اختيار الكميات.') from None
     if result:

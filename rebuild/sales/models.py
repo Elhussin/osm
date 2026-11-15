@@ -562,3 +562,42 @@ class SaleDeliveryLine(models.Model):
     class Meta:
         constraints = [models.UniqueConstraint(fields=['delivery','position'],name='sales_delivery_line_position'),
             models.CheckConstraint(condition=Q(position__gte=1,position__lte=40,quantity__gte=1,quantity__lte=1000000),name='sales_delivery_line_bounds')]
+
+
+class SaleReturn(models.Model):
+    """Local combined credit/stock/cash operation; not an issued fiscal credit note."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name='returns')
+    delivery = models.ForeignKey(SaleDelivery, on_delete=models.PROTECT, related_name='returns')
+    shift = models.ForeignKey(CashShift, on_delete=models.PROTECT, related_name='sale_returns')
+    reverses = models.OneToOneField('self', null=True, on_delete=models.PROTECT, related_name='correction')
+    sequence = models.PositiveIntegerField()
+    day = models.DateField()
+    net = models.DecimalField(max_digits=18, decimal_places=2)
+    vat = models.DecimalField(max_digits=18, decimal_places=2)
+    rounding = models.DecimalField(max_digits=18, decimal_places=2)
+    credit = models.DecimalField(max_digits=18, decimal_places=2)
+    sealed = models.BooleanField(default=False, editable=False)
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['invoice','sequence'],name='sales_return_sequence'),
+            models.CheckConstraint(condition=Q(sequence__gte=1,net__gte=0,vat__gte=0,credit__gte=0)&Q(credit=F('net')+F('vat')+F('rounding')),name='sales_return_amounts')]
+
+
+class SaleReturnLine(models.Model):
+    document = models.ForeignKey(SaleReturn, on_delete=models.PROTECT, related_name='lines')
+    delivery_line = models.ForeignKey(SaleDeliveryLine, on_delete=models.PROTECT, related_name='returns')
+    quantity = models.PositiveIntegerField()
+    net = models.DecimalField(max_digits=18, decimal_places=2)
+    vat = models.DecimalField(max_digits=18, decimal_places=2)
+    rounding = models.DecimalField(max_digits=18, decimal_places=2)
+    credit = models.DecimalField(max_digits=18, decimal_places=2)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['document','delivery_line'],name='sales_return_source_line'),
+            models.CheckConstraint(condition=Q(quantity__gte=1,quantity__lte=1000000,net__gte=0,vat__gte=0,credit__gte=0)&Q(credit=F('net')+F('vat')+F('rounding')),name='sales_return_line_amounts')]
