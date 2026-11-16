@@ -26,6 +26,10 @@ def ui_context(request):
     result["can_orders"] = result["can_quotes"] and result["can_customers"]
     result["can_billing"] = any(permits(principal, context, "invoice.read", ResourceScope(context.company_id, frozenset([pk])), grants) for pk in branch_ids)
     result["can_posting_setup"] = result["can_billing"] and flags["can_ledger"]
+    result["can_cost_setup"] = any(
+        permits(principal, context, "cost.read", ResourceScope(context.company_id, frozenset([pk])), grants)
+        and permits(principal, context, "ledger.read", ResourceScope(context.company_id, frozenset([pk])), grants)
+        for pk in branch_ids)
     branches = list(Branch.objects.filter(pk__in=branch_ids).order_by("code"))
     selected = next((b for b in branches if str(b.pk) == request.session.get("selected_branch")), None)
     result.update(flags, is_signed_in=True, user_branches=branches, selected_branch=selected)

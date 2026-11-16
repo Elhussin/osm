@@ -1,5 +1,44 @@
 # سجل الاختبارات
 
+## T155 | passed
+Task: R11
+Step: R11-M03 purchase_cost_setup_ui only (ADR0069); M03/R11 remain in_progress
+Date: 2026-11-16
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_cost_setup_http inventory_tests.test_cost_setup.CostSetupTests.test_close_block_schedule_and_historical_replay_never_fall_back_or_activate inventory_tests.test_cost_setup.CostSetupTests.test_stored_recovery_actor_content_stale_version_and_live_owner_withdrawal --verbosity 2 --noinput --failfast
+10/10 passed in135.988s on disposable native PostgreSQL16,512MB shm (8 new HTTP+2 retained core). Scoped index/session selection, configure/block/closed period/historical replay/current health, field/action/stale/key failures, forged authority, no JE/stock effects; GET materialization and redacted20-row history; owner/accountant/branch/admin/superuser/tenant-cookie/live withdrawal/ownership recovery boundaries before lookup. CSRF rejection and valid configure/block proved, no policy weakened. T153/T154 failed attempts retained separately.
+Command: pwsh -NoProfile -File rebuild/.tools/run-payment-browser-qa.ps1 run test-browser -k CostSetupBrowserTests --failfast
+2/2 new Chromium cases passed in25.723s on independent disposable PostgreSQL with512MB shm. Desktop1440 and phone390 without JavaScript: real configure, block and independent accountant read-only session. Visually inspected all6 ignored cost-setup configured/blocked/reader desktop/phone screenshots; no body overflow. No successful write mock. Distinct relevant cases12,10 new/2 retained; not a full-suite/CI or policy rerun.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web (preserved existing8100 binding via OSM_REBUILD_WEB_PORT)
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+All exit0; no model/migration/dependency/role/grant change. Runtime rebuilt/recreated healthy8100, existing isolated volume retained; non-root/runtime grants, health/invalid-host, detached crypto and tenant-login smoke passed. No real configuration, opening or purchase fixture seeded; no authenticated runtime manual acceptance claimed.
+Limits: setup only; can_post/can_value remain false. No opening ledger/JE, valuation/COGS/purchase posting, ZATCA/Waseel/SDK/provider verification or production activation. Next opening_cost_posting then opening UI/reconciliation, with date/value/stock version and valued/unvalued movement safeguards. No legacy edits/deletions, migration removal, raw provider files/secrets or remote changes/push.
+
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Final checks passed2026-11-16, exit0: plan/dependency/evidence/negative controls;781 tracked legacy files,10 linked acceptance specifications and6 boundaries. No inventory refresh or deletion. Static checks supplement actual PostgreSQL/browser evidence.
+
+## T154 | failed
+Task: R11
+Step: R11-M03 purchase_cost_setup_ui PostgreSQL rerun
+Date: 2026-11-16
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_cost_setup_http inventory_tests.test_cost_setup.CostSetupTests.test_close_block_schedule_and_historical_replay_never_fall_back_or_activate inventory_tests.test_cost_setup.CostSetupTests.test_stored_recovery_actor_content_stale_version_and_live_owner_withdrawal --verbosity 2 --noinput --failfast
+Stopped after8 cases in117.606s, exit1 (7 passed,1 failed): cross-tenant cookie-injection test reused the same Django Client cookie jar for B, whose empty session response removed A's cookie before a later navigation assertion. Isolated copied-cookie attack in a separate Client and added an explicit A-page200 assertion before live branch withdrawal, so subsequent denial proves lost branch access rather than lost authentication. No middleware, policy or application permission changed. Remaining core regressions had not run in this failed attempt.
+
+## T153 | failed
+Task: R11
+Step: R11-M03 purchase_cost_setup_ui initial acceptance (ADR0069)
+Date: 2026-11-16
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_cost_setup_http --verbosity 2 --noinput --failfast
+Stopped after2 cases in27.569s, exit1 (1 passed,1 failed): ownership-recovery test compared AuditEvent count across an intervening successful login, which legitimately adds one authentication audit. Fixed test to assert no effects after old-owner denial, then capture a separate baseline after new-owner login before the denied replay. No audit disabled or authorization assertion removed.
+Command: pwsh -NoProfile -File rebuild/.tools/run-payment-browser-qa.ps1 run test-browser -k CostSetupBrowserTests --failfast
+Stopped after1 case in15.407s, exit1: configure/block date fields had duplicate accessible names. StyledForm copied initial labels into aria-label before BlockForm changed its visible labels. Updated block date/reason aria-label to the actual separate labels; browser selector/assertion kept strict. Initial attempts are not acceptance. Added saved-period display, explicit current account/period review messages and scoped session-branch default before final rerun.
+
 ## T152 | passed
 Task: R11
 Step: R11-M03 purchase_cost_setup_core only (ADR0068); M03/R11 remain in_progress

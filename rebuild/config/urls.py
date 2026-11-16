@@ -7,6 +7,7 @@ from catalog import views as catalog
 from suppliers import views as suppliers
 from inventory import views as inventory
 from inventory import reservation_views, operation_views, label_views, tracking_views
+from inventory import cost_views
 from finance import views as finance
 from finance import setup_views as accounting
 from finance import journal_views as journals
@@ -25,6 +26,8 @@ from sales import candidate_views as candidates
 from sales import document_views as documents
 
 urlpatterns = [
+    path('inventory/cost-setup/', cost_views.index, name='cost-setup'),
+    path('inventory/cost-setup/<uuid:branch_id>/', cost_views.workspace, name='cost-setup-branch'),
     path('suppliers/', suppliers.index, name='suppliers'),
     path('suppliers/new/', suppliers.create, name='supplier-new'),
     path('suppliers/<uuid:supplier_id>/', suppliers.detail, name='supplier'),
