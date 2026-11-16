@@ -11,7 +11,7 @@ from types import MappingProxyType
 COMPANY_ACTIONS = frozenset({
     "company.manage", "members.manage", "roles.manage", "branches.manage",
     "ownership.transfer", "provider.configure", "catalog.read", "catalog.manage",
-    "ledger.read", "ledger.post", "audit.read",
+    "ledger.read", "ledger.post", "audit.read", "supplier.read", "supplier.manage",
 })
 BRANCH_ACTIONS = frozenset({
     "customer.read", "customer.write", "prescription.read", "prescription.write",
@@ -33,7 +33,7 @@ ROLES = MappingProxyType({
     "owner": Role("company", ALL_ACTIONS),
     "company_admin": Role("company", frozenset({"company.manage", "members.manage", "roles.manage", "branches.manage", "audit.read"})),
     "catalog_reader": Role("company", frozenset({"catalog.read"})),
-    "accountant": Role("company", frozenset({"invoice.read", "payment.read", "payment.record", "payment.reverse", "ledger.read", "ledger.post", "reports.read", "data.export"})),
+    "accountant": Role("company", frozenset({"invoice.read", "payment.read", "payment.record", "payment.reverse", "ledger.read", "ledger.post", "reports.read", "data.export", "supplier.read"})),
     "integration_admin": Role("company", frozenset({"provider.configure"})),
     "branch_manager": Role("branch", frozenset({"customer.read", "customer.write", "invoice.read", "invoice.create", "invoice.confirm", "payment.read", "payment.record", "payment.reverse", "stock.read", "stock.reserve", "stock.issue", "stock.count", "stock.transfer", "stock.receive", "reports.read"})),
     "cashier": Role("branch", frozenset({"customer.read", "customer.write", "invoice.read", "invoice.create", "invoice.confirm", "payment.read", "payment.record"})),

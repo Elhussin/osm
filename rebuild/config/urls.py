@@ -4,6 +4,7 @@ from identity import views as identity
 from workspace import views as workspace
 from clinical import views as clinical
 from catalog import views as catalog
+from suppliers import views as suppliers
 from inventory import views as inventory
 from inventory import reservation_views, operation_views, label_views, tracking_views
 from finance import views as finance
@@ -24,6 +25,10 @@ from sales import candidate_views as candidates
 from sales import document_views as documents
 
 urlpatterns = [
+    path('suppliers/', suppliers.index, name='suppliers'),
+    path('suppliers/new/', suppliers.create, name='supplier-new'),
+    path('suppliers/<uuid:supplier_id>/', suppliers.detail, name='supplier'),
+    path('suppliers/<uuid:supplier_id>/edit/', suppliers.edit, name='supplier-edit'),
     path('sales/deliveries/<uuid:delivery_id>/returns/approve/', returns.approve, name='sales-return-approve'),
     path('sales/invoices/<uuid:invoice_id>/returns/', returns.history, name='sales-returns'),
     path('sales/returns/<uuid:return_id>/', returns.detail, name='sales-return'),

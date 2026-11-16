@@ -16,6 +16,8 @@
 !clinical/**
 !catalog/
 !catalog/**
+!suppliers/
+!suppliers/**
 !inventory/
 !inventory/**
 !finance/

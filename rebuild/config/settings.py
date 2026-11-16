@@ -29,6 +29,7 @@ TENANT_APPS = (
     "django.contrib.messages", "workspace.apps.WorkspaceConfig",
     "clinical.apps.ClinicalConfig",
     "catalog.apps.CatalogConfig",
+    "suppliers.apps.SuppliersConfig",
     "inventory.apps.InventoryConfig",
     "finance.apps.FinanceConfig",
     "sales.apps.SalesConfig",

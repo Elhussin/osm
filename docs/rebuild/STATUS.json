@@ -3,6 +3,7 @@
   "current_task": "R11",
   "next_task": "R11",
   "blockers": [
+    "R11-M03/Q16: inventory cost method, opening valuation date/approved costs for existing quantity-only stock and purchase account mappings remain undecided. Supplier directory M02 is accepted independently; do not default cost to zero, infer cost from sale prices or rewrite posted R10 history. Later Q17 supplier funding and Q18 credit-exposure/overdue policies must be resolved before their writers.",
     "R13: supplied Waseel v2 docs reviewed locally; resolve W01-W07 in docs/rebuild/waseel/REVIEW.md, including claims/customer endpoints, auth response and sandbox activation. Sample credentials have not been used or validated.",
     "R10: device choices Q03-Q04 deferred by user. Q05 register shifts, custody, handover and count review verified in M02; payment-derived cash/reconciliation now locally verified T133; delivery/returns and composed local cycle accepted in M07/T145; official fiscal activation still R13. First release is online-only.",
     "R10/R13 ZATCA: Z01-Z06 in docs/rebuild/zatca/REVIEW.md require official XML/data dictionary/API/SDK review, tax classification and provider-environment evidence before invoicing/integration activation; local fiscal profile does not prove compliance.",
@@ -799,7 +800,7 @@
       "evidence": [],
       "steps": [
         {"id": "R11-M01", "title": "Source review, domain boundaries and staged acceptance plan", "status": "done", "depends_on_steps": [], "evidence": ["T146"]},
-        {"id": "R11-M02", "title": "Supplier directory, immutable permission templates and scoped workspace", "status": "pending", "depends_on_steps": ["R11-M01"], "evidence": []},
+        {"id": "R11-M02", "title": "Supplier directory, immutable permission templates and scoped workspace", "status": "done", "depends_on_steps": ["R11-M01"], "evidence": ["T150"]},
         {"id": "R11-M03", "title": "Inventory valuation, opening-cost and purchase posting policy", "status": "pending", "depends_on_steps": ["R11-M02"], "evidence": []},
         {"id": "R11-M04", "title": "Purchase draft, valuation preview and tracked input validation", "status": "pending", "depends_on_steps": ["R11-M03"], "evidence": []},
         {"id": "R11-M05", "title": "Atomic combined supplier invoice, goods receipt and payable posting", "status": "pending", "depends_on_steps": ["R11-M04"], "evidence": []},
@@ -879,11 +880,11 @@
       "evidence": []
     }
   ],
-  "next_step": "R11-M02",
-  "next_work": "R11-M02 supplier directory next after non-functional discovery/planning M01 (ADR0065/T146). Define immutable supplier permission templates and branch visibility before tenant model; separate supplier from clinical customer, stable tenant-unique code, strict inputs/version/idempotency/audit/deactivation, bounded server-rendered workspace, PostgreSQL scope/failure/concurrency/grants plus HTTP/CSRF/mobile evidence. No stock/payable/opening balance from supplier CRUD. User2026-11-16 chose goods receipt and supplier invoice TOGETHER ONLY: M04 draft/preview, M05 atomic combined stock/cost/JE/payable writer, no GRNI or standalone pre-invoice receiving. R11 M03 valuation/opening costs/account maps, M06 supplier funding method and M07 credit scope/overdue policy still need decisions before their writers, not blockers to supplier foundation. R10 local evidence retained; no official issuance/credit-note/submission under R13, no push/hosted CI or runtime seeds.",
+  "next_step": "R11-M03",
+  "next_work": "R11-M03 next: resolve Q16 inventory valuation method, opening date/approved acquisition costs for existing quantity-only balances and explicit purchase account mappings before implementing valuation or purchase posting. Do not infer zero cost, use sale prices as cost, rewrite R10 journals or fabricate historical COGS. M02 supplier directory accepted ADR0066/T150:63 distinct local cases (12 PostgreSQL incl9 new+3 regressions,49 policy incl1 new,2 new browser); owner manages/company accountant reads shared identity only, no branch balances or clinical data. Immutable code/version snapshots, live authorization before replay, restricted runtime/SQL/concurrency and browser no-JS proved; T147-T149 failures retained/fixed. User combined supplier invoice+receipt policy remains binding M05. R11 stays in_progress, M03-M09 pending; no official fiscal activation, push/hosted CI or runtime seed.",
   "manual_testing": {
     "checked_on": "2026-11-16",
-    "docker_web": "2026-11-16 T145: existing healthy web8100 unchanged (test/docs-only acceptance task); verify-runtime/container_smoke passed. No image rebuild, migration/grant/dependency change or runtime seed. Local composed cycle accepted using explicit test-only financial source bridge; full new sale manual checkout remains blocked at actual invoice issuance under R13, not enabled by local R10 completion. Existing-source authorized cash/delivery/return/correction/reconciliation screens remain available; no authenticated real-data or physical printer acceptance claimed.",
+    "docker_web": "2026-11-16 ADR0066/T150: supplier directory installed in healthy8100, applied tenant suppliers0001/0002 and refreshed runtime grants. Fixed .dockerignore new-app omission after recorded startup failure T149; final rebuild/up/verify-runtime/container_smoke passed, independent data volume and8100 binding retained. Owner can create/edit/deactivate supplier; company accountant identity read only. No runtime supplier fixtures or authenticated real-data acceptance seeded/claimed; no stock/payable/JE from directory. New invoice issuance/credit-note/submission remain closed under R13.",
     "database": "existing independent PostgreSQL volume retained",
     "tenant_login": "Ready tenant login page returned200 in container smoke. No authenticated user workflow or credentials claimed.",
     "runbook": "docs/rebuild/RUNBOOK.md"

@@ -1,5 +1,58 @@
 # سجل الاختبارات
 
+## T150 | passed
+Task: R11
+Step: R11-M02 supplier directory, immutable permissions and workspace (ADR0066)
+Date: 2026-11-16
+Command: copy allowlisted changed application/tests/templates to ignored portable-linux-context/app; docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test suppliers_tests.test_suppliers access_tests.test_access.AccessTests.test_owner_can_delegate_company_wide_accounting_and_recover_own_account access_tests.test_access.AccessTests.test_role_permission_state_not_cached_across_requests workspace_tests.test_workspace.WorkspaceTests.test_admin_cannot_change_owner_email_or_select_more_powerful_role --verbosity 2 --noinput --failfast
+11/11 passed in256.745s, exit0:8 new real PostgreSQL supplier cases+3 affected access/workspace regressions. Disposable PostgreSQL16 optics-rebuild-portable-pg-20261114 label supplier-20261116,512MB shm/no host port/synthetic credentials. Normalize tenant-unique immutable code, deactivate/reactivate and full immutable history/version, exact request recovery after later edits, changed key payload/stale version/invalid fields/duplicate denial; no JournalEntry/StockMovement effects. Independent concurrent same-key and competing-version connections; audit failure rollback. Raw SQL stable identity/revision immutability/orphan header and missing current revision rejected; actual restricted NOLOGIN role can create/edit but cannot update identity/delete header/mutate revisions. Additive0002 guard migration preserves preexisting supplier snapshot and owner identity; no public supplier table. Owner/company accountant/read-only, branch/companyadmin/superuser denial, live company-role revocation, company identity deliberately survives branch membership removal, A owner denied in B and B owner can reuse same code in its own schema. HTTP GET-only details/no read writes, reason hidden,22 supplier rows paged20/2 and21 revisions paged20/1/search, authenticated CSRF denial plus valid create, denied edit without CSRF. T148 retains original failed fixture.
+Command: pwsh -NoProfile -File rebuild/.tools/run-payment-browser-qa.ps1 run manage-migration test suppliers_tests.test_suppliers.SupplierTests.test_stored_write_recovery_rechecks_ownership_and_actor_before_lookup --verbosity 2 --noinput --failfast
+1/1 additional new PostgreSQL case passed in56.306s, exit0 on Windows Python against the separate loopback55434 disposable supplier-browser-20261116 server. Actual transfer_ownership removes original owner's supplier authority; stored save recovery denies before any supplier lookup even with is_superuser=True. New owner cannot reuse old actor's request key; no extra revision/header. This is a database service test through the isolated wrapper, not a browser case. Never ran simultaneous suites on the same database.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test-policy
+49/49 pure cases passed in0.007s, exit0:1 new all-role supplier read/manage matrix plus48 existing. Initial48/0.006s preceded new case and is not additional unique coverage. Owner both, company accountant read only; no default grants to branch or company-admin roles. Pure policy does not prove DB/session isolation.
+Command: pwsh -NoProfile -File rebuild/.tools/run-payment-browser-qa.ps1 run test-browser -k SupplierBrowserTests --failfast
+Initial2/2 passed in74.448s; final2/2 passed in76.718s, exit0 after supplier-scoped checkbox alignment and button variants. Actual Windows Chromium1248 and separate disposable PostgreSQL16 label supplier-browser-20261116,512MB shm/loopback55434. Desktop1440 and phone390 no-JS: create normalized supplier without mandatory personal/tax identifier, edit/deactivate, retained versions, independent company accountant login with no edit link, search inactive record. Six final ignored supplier-form/detail/reader-{desktop,phone}.png screenshots visually reviewed; no body overflow. Successful writes real, no business posting stubs. Distinct accepted cases63 (12 PostgreSQL,49 policy,2 browser),12 new/51 retained; subsets/reruns and failed T147-T149 not summed as passes. No global-suite/CI claim.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 lock --check
+All exit0; no migration drift/dependency/lock change. PDM default test command now includes suppliers_tests. New tenant-only app, suppliers0001/0002 and runtime grants; immutable existing role names retained, only reviewed supplier actions added.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrate-all
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run configure-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: preserve actual OSM_REBUILD_WEB_PORT; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web; restore process variable
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+Final all exit0, healthy8100 with independent data volume/binding preserved. Applied tenant supplier migrations and refreshed privileges; T149 startup failure fixed by allowlisting only new supplier app in Docker, keeping secrets/tools/test artifacts excluded. Non-root/live/ready/invalid-host/tenant login/runtime privileges/detached crypto checks passed. No real authenticated supplier workflow or fixture seeded in runtime, no financial/stock/legacy data changes, deletions, provider calls, push or hosted CI. Supplier tax reference is text, not registration/recoverability/compliance proof. Official R13 gates unchanged; R11-M03 valuation/opening decisions next and R11 stays in_progress.
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Passed2026-11-16 after completion/evidence updates;781 tracked legacy files/10 linked specifications/6 boundaries, no inventory refresh or deletion. Two owned disposable QA containers stopped only after exact ID/optics-rebuild.qa label checks; independent runtime database/volume and unrelated containers retained. Staged scope and local-secret scan required before local commit.
+
+## T149 | failed
+Task: R11
+Step: R11-M02 local Docker packaging
+Date: 2026-11-16
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: preserve actual OSM_REBUILD_WEB_PORT; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web; restore process variable
+Build succeeded but web exited1 at startup, ModuleNotFoundError: suppliers. Existing explicit .dockerignore allowlist excluded the new tenant application, while settings referenced it. Added only suppliers/ and suppliers/** to the allowlist; tests/tools/secrets stay excluded. Supplier migrations and grants had applied successfully to the independent rebuild database; no data reset or volume change. Runtime acceptance remains failed until rebuilt image/startup/runtime/smoke checks pass. Core/browser/policy results are separate and do not erase this failed packaging attempt.
+
+## T148 | failed
+Task: R11
+Step: R11-M02 supplier PostgreSQL acceptance first attempt
+Date: 2026-11-16
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test suppliers_tests --verbosity 2 --noinput --failfast
+Stopped after6 cases in147.882s, exit1: five passed, cross-tenant duplicate-code fixture attempted to use company A owner UUID inside company B and correctly received PermissionDenied. Fixed fixture to assert this denial first and resolve company B owner before testing tenant-local duplicate code. No authorization check weakened. Later runtime/SQL cases had not run; first attempt is not acceptance.
+
+## T147 | failed
+Task: R11
+Step: R11-M02 supplier directory (ADR0066), initial static check
+Date: 2026-11-16
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Initial invocations failed during URL import: a local helper wrote newly inserted Arabic labels using Windows default encoding, producing non-UTF8 bytes in workspace/labels.py. Restored this file from the current committed bytes and reapplied only intended labels through UTF8 patch; repeated both commands passed (system clean/no migration drift). No schema/database reset or weakened check. Functional acceptance remains separate; this failure is retained.
+
 ## T146 | passed
 Task: R11
 Step: R11-M01 source review and staged acceptance plan only (non-functional discovery task, ADR0065)

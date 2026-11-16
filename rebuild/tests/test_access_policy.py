@@ -97,6 +97,17 @@ class AccessPolicyTests(unittest.TestCase):
         self.assertTrue(permits(p, context, "invoice.read", resource, grants))
 
 
+    def test_supplier_directory_is_explicit_company_identity_permission(self):
+        principal=Principal('u','c',frozenset({'b'}))
+        context=CompanyContext('c',frozenset({'b'}))
+        resource=ResourceScope('c')
+        for name,role in ROLES.items():
+            grants=(Grant('u','c',name,'b' if role.scope=='branch' else None),)
+            for action in ('supplier.read','supplier.manage'):
+                expected=name=='owner' or name=='accountant' and action=='supplier.read'
+                self.assertEqual(permits(principal,context,action,resource,grants),expected,(name,action))
+
+
 def matrix_test(case):
     def test(self):
         principal, context, resource, grants = make_case(case)
