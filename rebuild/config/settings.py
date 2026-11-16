@@ -60,6 +60,8 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 FILE_UPLOAD_HANDLERS = ["clinical.images.BoundedUploadHandler", "django.core.files.uploadhandler.MemoryFileUploadHandler", "django.core.files.uploadhandler.TemporaryFileUploadHandler"]
 FILE_UPLOAD_MAX_MEMORY_SIZE = 512 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
+# Opening review: two bounded fields per500 variants plus intent/CSRF fields.
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 1100
 DATA_UPLOAD_MAX_NUMBER_FILES = 1
 MESSAGE_STORAGE = "django.contrib.messages.storage.session.SessionStorage"
 INVITE_DELIVERY = os.environ.get("OSM_REBUILD_INVITE_DELIVERY", "manual")

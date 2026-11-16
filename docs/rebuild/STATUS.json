@@ -3,7 +3,7 @@
   "current_task": "R11",
   "next_task": "R11",
   "blockers": [
-    "R11-M03/Q16: moving-average arithmetic/setup/review and atomic opening/correction accepted T151/T152/T155/T157/T160. Current active opening is a FROZEN intermediate cutover: all branch stock/reservation/setup mutations blocked, no daily valued movements or source-aware adapters yet. Approval/correction UI and source/pool/JE/stock reconciliation pending; do not approve real operational cutover. Actual dates/maps/acquisition values remain operator-approved inputs, no zero/sale-price default or rewritten R10 COGS. Q17 supplier funding and Q18 credit policies unresolved before their writers.",
+    "R11-M05 operating valuation cutover: M03 policy/configuration/initial opening+UI/reconciliation accepted through T162. Active opening remains a FROZEN branch; no daily valued stock adapter/book/COGS enabled. M05 must cover all R08/R10 quantity/return/reversal/transfer/count/delivery flows, old unvalued sources, reconciliation/readiness labels and restricted SQL/concurrency before releasing denials. Actual date/maps/acquisition values are explicit operator inputs; no zero/sale-price default or reconstructed R10 COGS. Q17 supplier funding and Q18 credit policies remain unresolved before their writers.",
     "R13: supplied Waseel v2 docs reviewed locally; resolve W01-W07 in docs/rebuild/waseel/REVIEW.md, including claims/customer endpoints, auth response and sandbox activation. Sample credentials have not been used or validated.",
     "R10: device choices Q03-Q04 deferred by user. Q05 register shifts, custody, handover and count review verified in M02; payment-derived cash/reconciliation now locally verified T133; delivery/returns and composed local cycle accepted in M07/T145; official fiscal activation still R13. First release is online-only.",
     "R10/R13 ZATCA: Z01-Z06 in docs/rebuild/zatca/REVIEW.md require official XML/data dictionary/API/SDK review, tax classification and provider-environment evidence before invoicing/integration activation; local fiscal profile does not prove compliance.",
@@ -801,16 +801,16 @@
       "steps": [
         {"id": "R11-M01", "title": "Source review, domain boundaries and staged acceptance plan", "status": "done", "depends_on_steps": [], "evidence": ["T146"]},
         {"id": "R11-M02", "title": "Supplier directory, immutable permission templates and scoped workspace", "status": "done", "depends_on_steps": ["R11-M01"], "evidence": ["T150"]},
-        {"id": "R11-M03", "title": "Inventory valuation, opening-cost and purchase posting policy", "status": "in_progress", "depends_on_steps": ["R11-M02"], "evidence": [], "milestones": [
+        {"id": "R11-M03", "title": "Inventory valuation, opening-cost and purchase posting policy", "status": "done", "depends_on_steps": ["R11-M02"], "evidence": ["T151", "T152", "T155", "T157", "T160", "T162"], "milestones": [
           {"id": "cost_policy_contract", "status": "done", "evidence": ["T151"], "scope": "Resolve valuation method and define value conservation, physical tracking independence, opening/reversal boundaries; pure arithmetic evidence is not database/posting acceptance."},
           {"id": "purchase_cost_setup_core", "status": "done", "evidence": ["T152"], "depends_on_milestones": ["cost_policy_contract"]},
           {"id": "purchase_cost_setup_ui", "status": "done", "evidence": ["T155"], "depends_on_milestones": ["purchase_cost_setup_core"]},
           {"id": "opening_cost_review", "status": "done", "evidence": ["T157"], "depends_on_milestones": ["purchase_cost_setup_ui"]},
           {"id": "opening_cost_posting", "status": "done", "evidence": ["T160"], "depends_on_milestones": ["opening_cost_review"]},
-          {"id": "opening_cost_ui_and_reconciliation", "status": "pending", "evidence": [], "depends_on_milestones": ["opening_cost_posting"]}
+          {"id": "opening_cost_ui_and_reconciliation", "status": "done", "evidence": ["T162"], "depends_on_milestones": ["opening_cost_posting"]}
         ]},
         {"id": "R11-M04", "title": "Purchase draft, valuation preview and tracked input validation", "status": "pending", "depends_on_steps": ["R11-M03"], "evidence": []},
-        {"id": "R11-M05", "title": "Atomic combined supplier invoice, goods receipt and payable posting", "status": "pending", "depends_on_steps": ["R11-M04"], "evidence": []},
+        {"id": "R11-M05", "title": "Atomic combined supplier invoice, goods receipt and payable posting", "status": "pending", "depends_on_steps": ["R11-M04"], "evidence": [], "scope": "Before any daily valued cutover: source-aware operating value book and all R08/R10 receipt/issue/transfer/count/reversal/delivery/return/COGS paths, old-unvalued handling, SQL/runtime/concurrency/reconciliation/readiness labels. Never bypass frozen opening with settings/env flags, zero-fill or rewritten historic costs."},
         {"id": "R11-M06", "title": "Supplier settlement, purchase returns and source reconciliation", "status": "pending", "depends_on_steps": ["R11-M05"], "evidence": []},
         {"id": "R11-M07", "title": "Wholesale customer terms, prices and credit-exposure policy", "status": "pending", "depends_on_steps": ["R11-M02"], "evidence": []},
         {"id": "R11-M08", "title": "Wholesale credit sale, due balances and allocated collection", "status": "pending", "depends_on_steps": ["R11-M06", "R11-M07"], "evidence": []},
@@ -887,11 +887,11 @@
       "evidence": []
     }
   ],
-  "next_step": "R11-M03",
-  "next_work": "R11-M03 opening_cost_ui_and_reconciliation after atomic opening core/ADR0071/T160: implement branch-scoped explicit full proposal/approval/correction UI and immutable source/pool/JE/stock reconciliation; bind current actor/source and expected snapshots, CSRF, zero/freeze warnings, redacted history, ledger separation and phone-no-JS. Current source posts value but freezes ALL branch stock/reservation/setup mutations until source-aware adapters; do not approve real operational cutover or imply daily valued movements supported. Correction reverses value/JE and resumes unvalued flows. No source fixture seeded. Accepted31 distinct relevant cases (27 PostgreSQL+4 browser;15new/16retained), migrations inventory0008/0009+finance0013/0014 and grants installed, healthy8100. M03/R11 remain in_progress; Q17/Q18/official/hosted CI/device gates retained, no push.",
+  "next_step": "R11-M04",
+  "next_work": "R11-M04 after M03/ADR0072/T162: define and implement combined supplier-invoice/goods-receipt draft and immutable valuation preview only. Review supplier reference uniqueness, branch/permissions, explicit acquisition prices/quantities/unit/tracking/VAT eligibility/due date and revisions/stock/config validity with no JE/stock/payable effects. User Q15 combined-only and Q16 moving-average remain binding. M03 foundation complete with19 relevant cases (15 PostgreSQL+4 browser;10new/9retained), healthy8100, no operational opening seeded. M05 MUST implement operating value book and source-aware ALL R08/R10 cost/COGS/return/correction paths, old-unvalued source handling and current readiness labels before releasing frozen-branch denials. No env/settings-only activation, zero-fill or rewritten history. R11 remains in_progress; Q17/Q18/official/hosted CI/device gates retained, no push.",
   "manual_testing": {
     "checked_on": "2026-11-16",
-    "docker_web": "2026-11-16 ADR0071/T160: applied inventory0008/0009 and finance0013/0014, refreshed runtime grants; rebuilt/recreated web preserving volume and8100 binding, verify-runtime/container_smoke passed. Existing cost setup page recognizes active frozen opening and hides setup/generic JE reverse. No public opening/correction writer or operational opening fixture seeded; approval/reconciliation UI and daily valued adapters remain pending. No authenticated real-data manual acceptance or official activation claimed.",
+    "docker_web": "2026-11-16 ADR0072/T162: rebuilt/recreated latest web preserving volume and8100 binding; verify-runtime/container_smoke passed, no migration/grant changes. Navigate cost-account setup -> opening/reconciliation for authorized owner review/approval/correction and accountant financial read. Active opening freezes branch stock/reservations; no real source/fixture seeded and no authenticated real-data manual acceptance claimed. Operating valued movement adapters remain M05; official gates retained.",
     "database": "existing independent PostgreSQL volume retained",
     "tenant_login": "Ready tenant login page returned200 in container smoke. No authenticated user workflow or credentials claimed.",
     "runbook": "docs/rebuild/RUNBOOK.md"

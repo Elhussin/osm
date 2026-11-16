@@ -1,5 +1,7 @@
 # R02 — نموذج الوصول وملكية البيانات
 
+ADR0072: opening HTTP read requires live branch cost.read+ledger.read; historical source quantities are financial document data, current balance/position SQL additionally requires stock.read. Owner review/approve/correct requires cost.configure+ledger.post/stock.read before lookup/replay. CSRF/15-minute signed actor/company/branch/kind/source-bound POST envelopes are consistency only; core retains authority. Exact expired receipts recover only through persisted actor-bound intent. No role/identity/session change.
+
 ADR0071: post/correct cost opening require current owner cost.configure plus branch cost.read/ledger.read/ledger.post/stock.read before lookup/recovery. Exact historical receipts remain actor-bound. Dedicated JE source, immutable sealed pool/source and owner correction; no generic JE reverse. Active opening fences all stock/reservation mutations and setup revisions in the branch; other branches unaffected. No identity/session/new role or public opening writer.
 
 ADR0070: opening proposal review reuses owner cost.configure plus current branch cost.read/ledger.read/ledger.post/stock.read. AccessLock and live scope precede stock/setup lookups; accountant read alone is insufficient. Current actor/company/branch-bound snapshot and non-authoritative digest never grant posting/replay authority. No new identity, permission, session or public endpoint.

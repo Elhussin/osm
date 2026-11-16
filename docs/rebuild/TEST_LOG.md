@@ -1,5 +1,41 @@
 # سجل الاختبارات
 
+## T162 | passed
+Task: R11
+Step: R11-M03 opening_cost_ui_and_reconciliation; M03 foundation complete, R11 remains in_progress
+Date: 2026-11-16
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context (allowlisted new workspace/settings/routes/templates/tests copied to ignored app context)
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_opening_workspace inventory_tests.test_opening_posting.OpeningPostingTests.test_atomic_source_value_journal_seal_replay_correction_and_resume inventory_tests.test_opening_posting.OpeningPostingTests.test_restricted_runtime_can_post_correct_but_not_edit_sources inventory_tests.test_opening_posting.OpeningPostingTests.test_independent_connection_same_key_and_competing_openings inventory_tests.test_opening_review.OpeningReviewTests.test_current_full_materialized_proposal_exact_totals_no_writes_or_authority inventory_tests.test_cost_setup_http.CostSetupHttpTests.test_reader_admin_superuser_branch_and_tenant_denial_before_lookup inventory_tests.test_cost_setup_http.CostSetupHttpTests.test_index_scoped_save_normalization_forged_authority_ignored_and_no_posting finance_tests.test_journals.JournalTests.test_http_add_line_preserves_data_without_saving_and_rejects_oversized_formset --verbosity 2 --noinput --failfast
+15/15 passed264.665s on disposable native PostgreSQL16 optics-rebuild-portable-pg-20261114 label opening-ui-20261116,512MB shm/no host port.8 new workspace+7 retained core/runtime/concurrency/review/setup/formset cases. Real review->explicit approve->source/pool/JE/current-stock matching->frozen receipt denial->correction/net zero->receipt resume->new opening->historical original/correction receipt without new effects or false unfrozen label. Strict canonical total/zero reason, stale snapshot/config, tampered/expired/missing confirmation, completed expired/closed-period recovery, CSRF negative/positive review/approval/correction; request field bounds above1000 accepted and1101 rejected while existing formset limit remains. Owner/branch/tenant/ownership/superuser/unknown boundaries before source lookup; accountant reads financial history without current StockBalance/StockPosition SQL or write forms.21/20 redacted metadata history, materialized DTO/no read writes. Named negative drift control temporarily disables fence only in disposable synthetic tenant, changes quantity, detects mismatch separately from valid financial source, restores quantity, flushes deferred events and re-enables fence; never used for business-success posting and never touches runtime DB. T161 failures retained, assertions not weakened.
+Command: pwsh -NoProfile -File rebuild/.tools/run-payment-browser-qa.ps1 run test-browser -k OpeningWorkspaceBrowserTests -k CostSetupBrowserTests --failfast
+4/4 Chromium passed59.745s on separate disposable PostgreSQL512MB shm/loopback55434.2 new desktop1440/phone390-no-JS cases actually enter positive and explicit-zero serial values, preview, confirm/approve, inspect source/JE/stock matches, independent accountant read without stock grant, correct and inspect net zero/source links.2 retained cost setup configure/block/reader cases. No successful write mock.
+Command: pwsh -NoProfile -File rebuild/.tools/run-payment-browser-qa.ps1 run test-browser -k OpeningWorkspaceBrowserTests --failfast
+2/2 passed29.759s after final fixed2-decimal SAR formatting and explicit total-not-unit hint; same2 new cases, not double-counted. Inspected all8 final ignored opening-workspace preview/posted/reader/corrected desktop/phone screenshots; no body overflow, warnings and source-specific reconciliation visible. Checked current installed Django floatformat source for2u formatting; no amount arithmetic changed. Final image/context includes final templates.
+Distinct relevant cases19:15 PostgreSQL (8new/7retained),4 browser (2new/2retained). No full-suite/CI/policy/SDK/provider or load benchmark inferred.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web (preserved8100 binding via OSM_REBUILD_WEB_PORT)
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+All exit0. No migration/model/grant/dependency/lock/role change; bounded HTTP field cap1100 supports500 value/reason pairs, memory remains1MiB and token max400000. Rebuilt/recreated healthy8100 retaining volume; runtime/grant/non-root/health/invalid-host/crypto/login smoke passed. No real opening, seed, authenticated real-data/manual or production cutover acceptance. No legacy DB/files, raw provider files, secrets, migration removal, cleanup/deletions, inventory refresh or push.
+Acceptance boundary: M03 policy/configuration/initial opening foundation complete under ADR0072 after its earlier stages T151/T152/T155/T157/T160. Operating valued stock book/adapters/COGS are NOT enabled; active opening still freezes branch stock/reservations/setup. Reconciliation is source/line/initial-pool/paired-JE net plus authorized active stock snapshot, not entire GL inventory balance. Corrected historic source does not compare current quantities or imply no newer active opening. M04 draft/preview only next; M05 explicitly must cover all R08/R10 cost-bearing quantity/return/reversal/correction/readiness paths before lifting freeze. No fiscal/insurance compliance or activation claimed.
+
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Final governance checks passed2026-11-16, exit0: plan/dependency/completion/evidence and negative controls;781 tracked legacy files,10 linked acceptance specifications and6 classification boundaries. No inventory refresh or deletion. M03 completion backed by all milestones' passing evidence; M04 next, M05 operational valuation gate explicit. Static checks supplement the executed cases above.
+
+## T161 | failed
+Task: R11
+Step: R11-M03 opening_cost_ui_and_reconciliation initial acceptance
+Date: 2026-11-16
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_opening_workspace --verbosity 2 --noinput --failfast
+Stopped5 cases in82.540s,4passed/1error, exit1. Disposable-tenant negative drift control restored quantity but tried re-enabling its temporarily disabled stock fence while deferred FK events remained pending; PostgreSQL rejected ALTER TABLE. Flush pending constraints before re-enabling, with original source/quantity/fence restored. No production writer guard changed or disabled; this is a named negative-control fixture, not normal business success.
+Command: pwsh -NoProfile -File rebuild/.tools/run-payment-browser-qa.ps1 run test-browser -k OpeningWorkspaceBrowserTests --failfast
+Stopped1 case in19.428s, exit1: Django label_tag appended ':' to dynamic labels, so strict accessible names differed from intended labels. Set ReviewForm label_suffix='' consistently; kept strict browser selectors/assertions. Initial attempts are not acceptance.
+
 ## T160 | passed
 Task: R11
 Step: R11-M03 opening_cost_posting only (ADR0071); M03/R11 remain in_progress
