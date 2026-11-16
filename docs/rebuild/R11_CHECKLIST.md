@@ -1,5 +1,7 @@
 # R11 — المشتريات والجملة والآجل والتحصيل
 
+ADR0070: opening_cost_review مرحلة مستقلة قبل الكاتب: مراجعة جميع الأرصدة الموجبة بتاريخ اليوم وقيم صريحة وإصدارات الكميات وهويات التتبع. لا مصدر محفوظ أو اعتماد أو تفعيل منها. opening_cost_posting يحتفظ بمعايير الذرية والتصحيح والتزامن والمنح، ثم opening_cost_ui_and_reconciliation؛ لا إغلاق M03 بالمراجعة وحدها.
+
 2026-11-16 ADR0069/T155 accepts purchase_cost_setup_ui only:12 relevant cases passed; M03 remains open. Next opening_cost_posting must prove approved date/value and current quantity/version coverage, immutable opening source/JE/correction and fencing of valued versus unvalued stock paths; then opening UI/reconciliation. No activation or retroactive COGS from settings.
 
 2026-11-16 — ADR0068/T152: اكتملت نواة إعداد حسابات التكلفة بإصدارات مستقلة لكل فرع، مع تاريخ وفترة وحسابات صريحة وحظر محفوظ. يفحص الجاهزية أحدث إصدار فقط ويعيد التحقق من الحسابات وشجرتها والفترة دون الرجوع إلى إعداد أقدم؛ الحالة المحفوظة لا تسمح بتقييم أو ترحيل. cost.configure للمالك، وcost.read للمالك/المحاسب داخل الفروع المخولة مع قراءة الدفتر؛ لا تجاوز إداري ضمني. نجحت66 حالة مختلفة ذات صلة (16 PostgreSQL و50 سياسة، منها13 جديدة و53 انحدار)، تشمل التزامن والتراجع وحراس SQL والمنح والترحيل المحافظ والعزل والتكرار. طبقت inventory0006/0007 والمنح وحاوية8100 سليمة دون إعداد تشغيلي أو أرصدة تجريبية. التالي شاشة الإعداد ثم افتتاح التكلفة ومطابقته؛ M03 وR11 مستمرتان وبوابات R13 مغلقة.

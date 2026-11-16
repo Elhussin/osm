@@ -1,5 +1,7 @@
 # R02 — نموذج الوصول وملكية البيانات
 
+ADR0070: opening proposal review reuses owner cost.configure plus current branch cost.read/ledger.read/ledger.post/stock.read. AccessLock and live scope precede stock/setup lookups; accountant read alone is insufficient. Current actor/company/branch-bound snapshot and non-authoritative digest never grant posting/replay authority. No new identity, permission, session or public endpoint.
+
 ADR0069: scoped cost setup HTTP workspace rechecks live owner write and accountant read under AccessLock before lookup/replay; GET chooser honors only authorized session branch. Separate CSRF-protected configure/block POST forms cannot select actor, tenancy, method or activation. Reader receives no form/account suggestions. Historical receipt does not replace latest readiness.
 
 ADR0068: cost.configure is explicit company-owner authority; write also requires live branch cost.read/ledger.read/ledger.post/stock.read. Accountant receives cost.read only with ledger.read and current branch membership; branch roles/company_admin/superuser have no implied cost access. Scope before lookup/count/replay; immutable branch revisions and intent-bound historical recovery, no DTO reasons/actor/operation keys. Readiness always denies value/posting in this preparation slice. No identity/session or public HTTP changes.

@@ -1,5 +1,34 @@
 # سجل الاختبارات
 
+## T157 | passed
+Task: R11
+Step: R11-M03 opening_cost_review only (ADR0070); opening_cost_posting/M03/R11 remain unfinished
+Date: 2026-11-16
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context (allowlisted new service/tests copied to ignored app context)
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_opening_review inventory_tests.test_cost_setup.CostSetupTests.test_close_block_schedule_and_historical_replay_never_fall_back_or_activate inventory_tests.test_cost_setup.CostSetupTests.test_explicit_snapshot_optional_tax_mapping_and_no_valuation_or_stock_posting --verbosity 2 --noinput --failfast
+10/10 passed in164.038s, exit0, isolated native PostgreSQL16 disposable server optics-rebuild-portable-pg-20261114 label opening-review-20261116 with512MB shm/no host port.8 new review cases+2 retained setup cases. Materialized full positive branch stock and physical tracking coverage; exact input totals and zero rationale, noncanonical/unknown/duplicate/missing/foreign/overflow rejection and empty branch denial. Current actor/company/date/config/period/quantity/reservation/version and tracked-only version mismatches reject; account disable/period close/latest block/future do not fall back. Scope/unknown/tenant/superuser/accountant/ownership and live owner branch withdrawal deny before stock/config queries. New receipt/reservation invalidates prior snapshot, independent current review succeeds, row order stable. No audit/JE/stock changes from reviews; proposed values do not use catalog price. Digest changes with intent but is not approval or persisted source. T156 failure retained; earlier attempts not counted twice. No new full-suite/CI/policy/browser or writer-concurrency acceptance claimed.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web (existing8100 binding preserved through OSM_REBUILD_WEB_PORT)
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+All exit0; no schema/dependency/permission/grant changes. Recreated healthy8100 retains existing volume; runtime restrictions, health/invalid-host, detached crypto and tenant-login smoke passed. No opening/config fixtures seeded, no new UI/HTTP endpoint or authenticated real-data acceptance. No legacy edits/deletions/DB, migration removal, secrets/raw provider files or push/remote change.
+Limits: owner proposal review only, can_post/can_value false and source_persisted false. No persisted approval, opening source/pool/JE/correction or valuation activation. opening_cost_posting remains pending with all financial atomicity/concurrency/SQL/runtime and valued/unvalued compatibility gates; then UI/reconciliation. No ZATCA/Waseel/provider verification or compliance claim.500 positive balances/2000 positions bound is explicit; larger staged openings unsupported. Existing unvalued daily operations unchanged.
+
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Final governance checks passed2026-11-16, exit0: dependency/completion/evidence and negative controls;781 tracked legacy files,10 linked acceptance specifications and6 classification boundaries. No inventory refresh or cleanup. These static checks supplement executed PostgreSQL cases.
+
+## T156 | failed
+Task: R11
+Step: R11-M03 opening_cost_review initial acceptance (ADR0070)
+Date: 2026-11-16
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_opening_review --verbosity 2 --noinput --failfast
+8 cases ran in114.194s,7 passed/1 failed, exit1. Tracked-position stale-version fixture assigned version2, already the version produced by receive_stock, so it did not actually mutate the source. Changed fixture to increment current version using PostgreSQL F expression; stale-source assertion unchanged. No business behavior weakened. Before final rerun also required original setup period remain valid and added live owner branch withdrawal/restoration, quantity-change and value-row ordering evidence. Initial attempt is not acceptance.
+
 ## T155 | passed
 Task: R11
 Step: R11-M03 purchase_cost_setup_ui only (ADR0069); M03/R11 remain in_progress
