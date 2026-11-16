@@ -108,6 +108,20 @@ class AccessPolicyTests(unittest.TestCase):
                 self.assertEqual(permits(principal,context,action,resource,grants),expected,(name,action))
 
 
+    def test_cost_setup_read_is_financial_branch_scoped_and_configure_is_explicit(self):
+        principal=Principal('u','c',frozenset({'b'}))
+        context=CompanyContext('c',frozenset({'b'}))
+        branch=ResourceScope('c',frozenset({'b'}))
+        company=ResourceScope('c')
+        for name,role in ROLES.items():
+            grants=(Grant('u','c',name,'b' if role.scope=='branch' else None),)
+            self.assertEqual(permits(principal,context,'cost.read',branch,grants),name in ('owner','accountant'))
+            self.assertEqual(permits(principal,context,'cost.configure',company,grants),name=='owner')
+            self.assertFalse(permits(principal,context,'cost.read',company,grants))
+            withdrawn=Principal('u','c',frozenset())
+            self.assertFalse(permits(withdrawn,context,'cost.read',branch,grants))
+
+
 def matrix_test(case):
     def test(self):
         principal, context, resource, grants = make_case(case)

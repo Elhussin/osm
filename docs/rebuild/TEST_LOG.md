@@ -1,5 +1,34 @@
 # سجل الاختبارات
 
+## T152 | passed
+Task: R11
+Step: R11-M03 purchase_cost_setup_core only (ADR0068); M03/R11 remain in_progress
+Date: 2026-11-16
+Command: copy allowlisted changed model/service/migrations/policy/labels/grants/tests to ignored portable-linux-context/app; docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_cost_setup --verbosity 2 --noinput --failfast
+12/12 new native PostgreSQL cases passed in164.310s, exit0. Disposable PostgreSQL16 optics-rebuild-portable-pg-20261114 label cost-setup-20261116,512MB shm/no host port/synthetic credentials. Explicit immutable branch/moving-average/account/period snapshots, optional input-VAT mapping without recoverability, configured_unposted status and can_post/can_value always false. Strict version/date/UUID/method/state/code/account role/distinctness/cash/group/ancestor/period denial; no journal/movement/stock balance or version effects. Current account/period changes invalidate readiness; blocked/latest future never falls back, old exact authorized intent replays despite newer config/closed period. Owner explicit configure and accountant scoped cost.read+ledger.read without configure; branch withdrawal/unknown/tenant/admin/superuser and ownership withdrawal deny before source lookup, new actor key conflict. Independent same-key and competing-version connections; audit fault rollback. SQL rejects immutable edits/deletes, gaps, wrong role/lineage/closed period and any snapshot/source mismatch. Independently restricted runtime role positively configures/blocks/reads and cannot update/delete source; additive0007 guard migration preserves existing0006 snapshot and other stock/accounting records, no public cost table. Materialized21/20 history redacts actor/reason/keys and reading never writes.
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_billing.BillingPreparationTests.test_setup_history_replay_blocking_dates_and_failure_rollback sales_tests.test_billing.BillingPreparationTests.test_incomplete_reservation_and_inactive_account_ancestor access_tests.test_access.AccessTests.test_owner_can_delegate_company_wide_accounting_and_recover_own_account access_tests.test_access.AccessTests.test_role_permission_state_not_cached_across_requests --verbosity 2 --noinput --failfast
+4/4 affected billing/access regressions passed in59.118s, exit0 on same disposable server after previous suite fully ended; no simultaneous suites shared database.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test-policy
+50/50 pure cases passed in0.004s, exit0:1 new all-role cost configure/read/scope matrix+49 retained. Company owner configures, owner/accountant cost.read requires branch resource and current membership; other roles get no implied grant. Pure policy does not substitute for database/session proof.
+Distinct relevant cases66 (16 PostgreSQL,50 policy),13 new/53 retained. No failed test attempts in this task, no whole-suite/CI/browser claim. Core has no HTTP endpoint or setup page yet; CSRF/phone/browser acceptance belongs to purchase_cost_setup_ui, not this evidence.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 lock --check
+All exit0; no system issue, schema drift or dependency/lock change. Only forward inventory0006/0007 plus reviewed explicit immutable cost actions/accountant read and table/function grants; existing applied migrations untouched.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrate-all
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run configure-runtime
+Command: preserve actual OSM_REBUILD_WEB_PORT; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web; restore process variable
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+All exit0. Applied tenant inventory0006/0007 and refreshed privileges, rebuilt healthy8100 preserving independent volume/binding. Non-root/secret exclusion/live/ready/invalid-host/tenant-login/runtime privilege and detached crypto checks passed. No runtime configuration, opening amounts or stock/financial fixture seeded or actual authenticated cost workflow executed. No value pool/opening/COGS/purchase posting/financial activation or provider/fiscal evidence from setup; input-tax mapping is not a tax conclusion. Source-aware valued-stock/opening writer/UI/reconciliation remain required. No legacy DB/files, deletion, push, remote change or hosted CI.
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Passed2026-11-16 after evidence/task updates: dependency/completion/negative checks,781 tracked legacy files/10 linked specifications/6 boundaries. No inventory refresh or deletion. Exact disposable QA container ID and cost-setup-20261116 ownership label verified before stop; runtime/legacy containers and volumes retained. Staged scope/local-secret scan required before local commit.
+
 ## T151 | passed
 Task: R11
 Step: R11-M03 cost_policy_contract only (ADR0067); M03/R11 remain in_progress

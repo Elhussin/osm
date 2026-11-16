@@ -4,6 +4,7 @@ ROLE_LABELS = {
     "cashier": "موظف المبيعات", "optometrist": "أخصائي البصريات", "inventory_clerk": "مسؤول المخزون", "insurance_officer": "مسؤول التأمين",
 }
 ACTION_LABELS = {
+    "cost.read": "عرض إعداد تكلفة المخزون", "cost.configure": "إعداد حسابات تكلفة المخزون",
     "supplier.read": "عرض دليل الموردين", "supplier.manage": "إدارة الموردين",
     "stock.count": "اعتماد جرد المخزون",
     "stock.receive": "إضافة مخزون", "stock.issue": "صرف مخزون محجوز", "stock.reverse": "عكس حركة مخزون",
@@ -15,6 +16,7 @@ ACTION_LABELS = {
     "stock.read": "عرض المخزون", "stock.reserve": "حجز المخزون", "stock.transfer": "تحويل المخزون", "insurance.read": "عرض ملفات التأمين", "insurance.prepare": "إعداد طلبات التأمين", "insurance.submit": "إرسال طلبات التأمين", "reports.read": "عرض التقارير", "data.export": "تصدير البيانات",
 }
 EVENT_LABELS = {
+    "inventory.cost_setup.revised": "تحديث إعداد حسابات تكلفة المخزون",
     "supplier.created": "إضافة مورد", "supplier.revised": "تحديث بيانات مورد",
     "sales.shift.opened": "فتح وردية", "sales.shift.handover_requested": "طلب تسليم عهدة", "sales.shift.handover_accepted": "قبول استلام عهدة", "sales.shift.handover_cancelled": "إلغاء تسليم عهدة", "sales.shift.handover_rejected": "رفض استلام عهدة", "sales.shift.count_submitted": "تسجيل جرد الإغلاق", "sales.shift.variance_approved": "اعتماد فرق الجرد",
     "sales.register.created": "إنشاء صندوق بيع", "sales.register.renamed": "تغيير اسم صندوق", "sales.register.activated": "تفعيل صندوق بيع", "sales.register.disabled": "تعطيل صندوق بيع",

@@ -4,6 +4,39 @@ from django.db import models
 from django.db.models import Q, F
 
 
+class CostSetupRevision(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    branch = models.ForeignKey("access.Branch", on_delete=models.PROTECT)
+    version = models.PositiveIntegerField()
+    method = models.CharField(max_length=20, default="moving_average")
+    effective_on = models.DateField()
+    state = models.CharField(max_length=12, choices=[("configured", "إعداد محفوظ"), ("blocked", "محظور")])
+    period = models.ForeignKey("finance.AccountingPeriod", null=True, on_delete=models.PROTECT)
+    inventory_asset = models.ForeignKey("finance.Account", null=True, on_delete=models.PROTECT, related_name="+")
+    supplier_payable = models.ForeignKey("finance.Account", null=True, on_delete=models.PROTECT, related_name="+")
+    cogs = models.ForeignKey("finance.Account", null=True, on_delete=models.PROTECT, related_name="+")
+    opening_offset = models.ForeignKey("finance.Account", null=True, on_delete=models.PROTECT, related_name="+")
+    rounding = models.ForeignKey("finance.Account", null=True, on_delete=models.PROTECT, related_name="+")
+    input_vat = models.ForeignKey("finance.Account", null=True, on_delete=models.PROTECT, related_name="+")
+    snapshot = models.JSONField()
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["branch", "version"], name="inventory_cost_setup_version"),
+            models.CheckConstraint(condition=Q(version__gte=1, method="moving_average") & (
+                Q(state="configured", period__isnull=False, inventory_asset__isnull=False,
+                  supplier_payable__isnull=False, cogs__isnull=False, opening_offset__isnull=False, rounding__isnull=False) |
+                Q(state="blocked", period__isnull=True, inventory_asset__isnull=True, supplier_payable__isnull=True,
+                  cogs__isnull=True, opening_offset__isnull=True, rounding__isnull=True, input_vat__isnull=True)),
+                name="inventory_cost_setup_state"),
+        ]
+
+
 class StockBalance(models.Model):
     variant = models.ForeignKey("catalog.Variant", on_delete=models.PROTECT)
     branch = models.ForeignKey("access.Branch", on_delete=models.PROTECT)
