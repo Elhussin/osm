@@ -1,6 +1,6 @@
 {
   "updated": "2026-11-16",
-  "current_task": "R10",
+  "current_task": "R11",
   "next_task": "R11",
   "blockers": [
     "R13: supplied Waseel v2 docs reviewed locally; resolve W01-W07 in docs/rebuild/waseel/REVIEW.md, including claims/customer endpoints, auth response and sandbox activation. Sample credentials have not been used or validated.",
@@ -792,11 +792,22 @@
     },
     {
       "id": "R11",
-      "status": "pending",
+      "status": "in_progress",
       "depends_on": [
         "R10"
       ],
-      "evidence": []
+      "evidence": [],
+      "steps": [
+        {"id": "R11-M01", "title": "Source review, domain boundaries and staged acceptance plan", "status": "done", "depends_on_steps": [], "evidence": ["T146"]},
+        {"id": "R11-M02", "title": "Supplier directory, immutable permission templates and scoped workspace", "status": "pending", "depends_on_steps": ["R11-M01"], "evidence": []},
+        {"id": "R11-M03", "title": "Inventory valuation, opening-cost and purchase posting policy", "status": "pending", "depends_on_steps": ["R11-M02"], "evidence": []},
+        {"id": "R11-M04", "title": "Purchase draft, valuation preview and tracked input validation", "status": "pending", "depends_on_steps": ["R11-M03"], "evidence": []},
+        {"id": "R11-M05", "title": "Atomic combined supplier invoice, goods receipt and payable posting", "status": "pending", "depends_on_steps": ["R11-M04"], "evidence": []},
+        {"id": "R11-M06", "title": "Supplier settlement, purchase returns and source reconciliation", "status": "pending", "depends_on_steps": ["R11-M05"], "evidence": []},
+        {"id": "R11-M07", "title": "Wholesale customer terms, prices and credit-exposure policy", "status": "pending", "depends_on_steps": ["R11-M02"], "evidence": []},
+        {"id": "R11-M08", "title": "Wholesale credit sale, due balances and allocated collection", "status": "pending", "depends_on_steps": ["R11-M06", "R11-M07"], "evidence": []},
+        {"id": "R11-M09", "title": "End-to-end purchase and wholesale acceptance", "status": "pending", "depends_on_steps": ["R11-M08"], "evidence": []}
+      ]
     },
     {
       "id": "R12",
@@ -868,8 +879,8 @@
       "evidence": []
     }
   ],
-  "next_step": "R11",
-  "next_work": "R11 next: read discovery specifications and existing stock/accounting boundaries, then define bounded purchasing, supplier/wholesale/credit and collection milestones with acceptance/dependencies before new models or posting code. R10/M07 locally complete under ADR0056/ADR0064/T145:18 distinct relevant cases (16 PostgreSQL incl14 billing regressions,2 browser;4 new), no fresh global-suite/CI claim. Financial source creation isolated only at test fixture fiscal gate with default rejection proven; operational HTTP issuance/credit-note/submission remain closed under R13. No runtime fixtures or actual manual/printer acceptance. User online-first/device choices and official/provider/SDK/hosted CI gaps remain. No push authorized.",
+  "next_step": "R11-M02",
+  "next_work": "R11-M02 supplier directory next after non-functional discovery/planning M01 (ADR0065/T146). Define immutable supplier permission templates and branch visibility before tenant model; separate supplier from clinical customer, stable tenant-unique code, strict inputs/version/idempotency/audit/deactivation, bounded server-rendered workspace, PostgreSQL scope/failure/concurrency/grants plus HTTP/CSRF/mobile evidence. No stock/payable/opening balance from supplier CRUD. User2026-11-16 chose goods receipt and supplier invoice TOGETHER ONLY: M04 draft/preview, M05 atomic combined stock/cost/JE/payable writer, no GRNI or standalone pre-invoice receiving. R11 M03 valuation/opening costs/account maps, M06 supplier funding method and M07 credit scope/overdue policy still need decisions before their writers, not blockers to supplier foundation. R10 local evidence retained; no official issuance/credit-note/submission under R13, no push/hosted CI or runtime seeds.",
   "manual_testing": {
     "checked_on": "2026-11-16",
     "docker_web": "2026-11-16 T145: existing healthy web8100 unchanged (test/docs-only acceptance task); verify-runtime/container_smoke passed. No image rebuild, migration/grant/dependency change or runtime seed. Local composed cycle accepted using explicit test-only financial source bridge; full new sale manual checkout remains blocked at actual invoice issuance under R13, not enabled by local R10 completion. Existing-source authorized cash/delivery/return/correction/reconciliation screens remain available; no authenticated real-data or physical printer acceptance claimed.",

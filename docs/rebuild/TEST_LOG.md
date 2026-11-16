@@ -1,5 +1,20 @@
 # سجل الاختبارات
 
+## T146 | passed
+Task: R11
+Step: R11-M01 source review and staged acceptance plan only (non-functional discovery task, ADR0065)
+Date: 2026-11-16
+Command: read docs/rebuild/README.md, PLAN.md, STATUS.json, DISCOVERY.md, ACCEPTANCE.md, OPEN_QUESTIONS.md, SCENARIOS.json, ACCESS_MODEL.md and ADR0005/0056/0064; inspect source anchors listed in ADR0065 via rg and Get-Content
+Reviewed actual source contents: legacy supplier customer subtype/mandatory personal identifier, purchase/return_purchase invoice labels/due date, Payment.save side effect and average_cost/update_average_cost. Existing receive_stock handles quantities/tracking without cost/JE/payable; quote_price supports wholesale with scoped customer/branch/general and quantity priority, tax-exclusive SAR; JournalEntry source guards and immutable role policy remain required. These are read-only findings, not successful execution of legacy code or proof of procurement behavior. User explicitly chose combined invoice+goods receipt only; removed planned independent receiving/matching from milestone titles and recorded Q15. Q16 valuation/opening, Q17 supplier funding and Q18 credit exposure decisions are deferred to their functional writers, not guessed.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test-policy
+48/48 existing pure policy cases passed in0.008s, exit0. No role/action change in this task; no new supplier authorization/database/session isolation proof claimed. M02 must execute PostgreSQL/HTTP/CSRF/browser failure and permission acceptance before it can complete.
+Command: python rebuild/.tools/check_r11_discovery.py
+Passed: eight actual referenced source anchors exist and nine R11 milestones have prior-only dependencies; only M01 complete, all functional slices pending. Ignored local read-only helper checks the eight source/anchor pairs in ADR0065 and STATUS.json topology; no business tests or functionality implied. No generated provider contract, supplier model, financial/stock posting or new operational tests introduced.
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+All passed2026-11-16 after evidence update: dependency/evidence/negative checks,781 legacy files/10 linked acceptance specifications/6 boundaries, diff clean. M01 acceptance is a reviewed source-backed plan only, not ERP feature acceptance. No runtime/database/migration/dependency/legacy changes, deletions, provider calls, deployment, push or hosted CI; R11 remains in_progress, M02 supplier directory next.
+
 ## T145 | passed
 Task: R10
 Step: R10-M07 complete_local_cash_sale (ADR0064), local R10 closure under ADR0056
