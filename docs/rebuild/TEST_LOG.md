@@ -1,5 +1,28 @@
 # سجل الاختبارات
 
+## T145 | passed
+Task: R10
+Step: R10-M07 complete_local_cash_sale (ADR0064), local R10 closure under ADR0056
+Date: 2026-11-16
+Command: copy new allowlisted test to ignored portable-linux-context/app; docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test sales_tests.test_local_cash_sale --verbosity 2 --noinput --failfast
+Initial2026-11-15:16/16 passed in266.405s, exit0 (2 new composed service cases plus14 unchanged billing regressions discovered through direct TestCase import). Changed fixture import to module alias to avoid duplicate suite discovery; added exact source movement/return JE/cash account assertions. Final2026-11-16:2/2 passed in50.093s, exit0. Real disposable PostgreSQL16 optics-rebuild-portable-pg-20261114, label local-sale-20261115,512MB shm/no host port/synthetic credentials. Source path starts with customer+prescription without image, gross115 quantity2, line10% then document10% -> net162/VAT24.30/payable186.30. Confirms stock reservation2; rejects default fiscal source creation without writes before isolating only existing _require_activation in test preparation. Actual invoice/JE/payment/stock/return writers not mocked. Unpaid/part-paid delivery and overpayment denied without effects; payments50+136.30 and replay, partial/full delivery, return93.15/correction/new return, exact original delivery line/variant/branch stock movement and JE source, final stock1/reserved0, cash193.15 including opening100, AR0/revenue credit81/VAT credit12.15 and six balanced source JEs. Close/reconciliation matched. Separate later-shift return leaves original close286.30 unchanged, later close6.85 matched; closed-shift return denied, revoked branch prevents stored payment recovery and shift read without effects. Financial snapshot has no clinical/customer payload. Restricted-runtime/concurrency/SQL source guarantees remain evidenced by T128/T136/T142/T144, not claimed rerun by these two cases.
+Command: pwsh -NoProfile -File rebuild/.tools/run-payment-browser-qa.ps1 run test-browser -k LocalCashSaleBrowserTests --failfast
+Initial2026-11-15:2/2 passed in42.387s; final2026-11-16 after fixture import alias:2/2 passed in59.670s, exit0. Actual Windows Chromium1248 with separate disposable PostgreSQL16 optics-rebuild-payment-browser-pg loopback55434,512MB shm/label local-sale-browser-20261115. Customer page to inclusive pricing/line+document discounts/order save+confirmation through real UI, then explicitly named test-only financial source bridge with default activation rejection, then actual partial/full cash payment, full delivery, partial resalable return/refund93.15 and shift close193.15 with saved count and linked-ledger matching. Desktop1440 and phone390 without JavaScript, no body overflow; order table remains horizontally scrollable within panel on phone. Four final ignored screenshots local-sale-order/closed-{desktop,phone}.png visually inspected. This browser cycle does not exercise prescription or return correction UI; service cycle covers prescription/correction, and T144 retains correction UI acceptance.
+Distinct relevant coverage18 (16 PostgreSQL including14 billing regressions +2 browser),4 new/14 retained. Repeated new2+2 cases are not summed again. No whole-suite/hosted CI claim. No failed business tests in this task; direct imported-case discovery was corrected without weakening assertions.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Both exit0 on2026-11-16: no system issues or migration drift. Test/docs-only task; no application, model, migration, grants, role templates, dependency or runtime image changes. No legacy files/database, media, secrets or deletions touched.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+Both exit0 on2026-11-16 for existing healthy8100 runtime, volume/binding unchanged. Runtime read/no directory write/schema creation, non-root/secret exclusion, live/ready/invalid host, existing tenant login and detached two-curve checks passed. No actual authenticated runtime workflow seeded or executed, no new deployment/issuer trust.
+Limits: local R10/M07 acceptance complete, with explicit fiscal fixture gap. Actual new invoice creation/credit-note/submission through HTTP remains closed under R13; this does not enable uninterrupted manual production checkout or prove ZATCA/Waseel compliance. Online-first, physical devices remain deferred. R11 discovery/milestone planning next; no push/remote change or provider call.
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Passed2026-11-16 after completion/evidence updates: dependency/evidence/negative checks and781 legacy files/10 linked specifications/6 boundaries. No inventory refresh or deletion. Stopped only the two disposable QA containers after exact IDs and optics-rebuild.qa labels matched; retained runtime/legacy containers and volumes. Staged scope/local-secret scan required before local commit.
+
 ## T144 | passed
 Task: R10
 Step: R10-M07 return_posting_ui and linked_partial_returns (ADR0063); M07/R10 remain in_progress

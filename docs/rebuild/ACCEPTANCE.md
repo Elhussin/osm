@@ -1,5 +1,7 @@
 # معايير القبول والاختبارات
 
+2026-11-16 — ADR0064/T145: أغلقت R10-M07 وR10 في نطاق البيع والمحاسبة والمخزون المحلي وفق فصل ADR0056. نجحت18 حالة مختلفة ذات صلة (16 PostgreSQL و2 متصفح، منها4 جديدة و14 انحدار)، مع العميل والوصفة دون صورة، خصمي البند والإجمالي، الحجز والتحصيل الجزئي والكامل ومنع الزيادة والتسليم الجزئي والكامل والمرتجع ورد النقد وتصحيحه والجرد المطابق. مثال القبول186.30 ريال، مرتجع93.15 وجرد193.15 شامل عهدة100؛ ذمة صفر ومطابقة المخزون والقيود، وثبات جرد الوردية السابقة عند الرد من وردية لاحقة. راجعت4 صور سطح1440 وهاتف390 دون JS. إنشاء المصدر المالي في الاختبار فقط بعزل بوابة الإصدار مع إثبات رفضها افتراضيًا؛ لا دورة إصدار إنتاجية أو اعتماد هيئة. حاوية8100 القائمة سليمة دون تغيير تطبيق أو ترحيلات أو بيانات تشغيل. التالي R11 لتحديد مراحل المشتريات والجملة والآجل والتحصيل؛ R13 والربط الرسمي وR14 للتحقق المستضاف باقية غير مكتملة.
+
 2026-11-15 ADR0056/user choice: R10 accepts the complete local daily-sale/accounting/stock workflow separately from fiscal integration activation. Deferred official validation and final artifact writer retain unfinished status in R13-M01. Local acceptance never enables real tax issuance/submission/correction, which remain release-gated. M06 requires cash collection/reversal JE exactness, custody/cash balance, no overcollection/duplicate posting, audited reversal, concurrency/rollback/permissions/tenancy on PostgreSQL plus dedicated screens/receipts/reconciliation before completion.
 
 ## تعريف الإنجاز لكل مهمة

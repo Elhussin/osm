@@ -1,10 +1,10 @@
 {
-  "updated": "2026-11-15",
+  "updated": "2026-11-16",
   "current_task": "R10",
-  "next_task": "R10",
+  "next_task": "R11",
   "blockers": [
     "R13: supplied Waseel v2 docs reviewed locally; resolve W01-W07 in docs/rebuild/waseel/REVIEW.md, including claims/customer endpoints, auth response and sandbox activation. Sample credentials have not been used or validated.",
-    "R10: device choices Q03-Q04 deferred by user. Q05 register shifts, custody, handover and count review verified in M02; payment-derived cash/reconciliation now locally verified T133; delivery/returns remain M07. First release is online-only.",
+    "R10: device choices Q03-Q04 deferred by user. Q05 register shifts, custody, handover and count review verified in M02; payment-derived cash/reconciliation now locally verified T133; delivery/returns and composed local cycle accepted in M07/T145; official fiscal activation still R13. First release is online-only.",
     "R10/R13 ZATCA: Z01-Z06 in docs/rebuild/zatca/REVIEW.md require official XML/data dictionary/API/SDK review, tax classification and provider-environment evidence before invoicing/integration activation; local fiscal profile does not prove compliance.",
     "R10-M03 technical previews verified by T057/T058. Approve the real tax matrix and complete XML/SDK verification before invoicing activation; rounding differences beyond one halala remain outside the supported preview scope. Existing catalog prices remain tax-exclusive.",
     "R13-M01 T069: real SDK3.0.8 controls executed; strict blocked and compatibility12/13 expectations met (overall failed). Negative rounding and canonical UTC-Z signing remain unverified. User confirms no newer local package. See zatca/SDK_COMPATIBILITY.md; no issuance/correction/submission enabled. Sandbox current contract, EGS and provider evidence remain R13 gates. T090 also reproduced legacy QA Type/DER encoding and SignedInfo-coverage incompatibility; SDK local pass alone is insufficient. See zatca/SIGNED_INFO.md. T105 now signs canonical UTC-Z locally with verified QA math; this does not establish SDK3.0.8/schema/provider compatibility or close T069.",
@@ -260,7 +260,7 @@
     },
     {
       "id": "R10",
-      "status": "in_progress",
+      "status": "done",
       "depends_on": [
         "R09"
       ],
@@ -272,7 +272,7 @@
         "T057",
         "T058",
         "T060",
-        "T061"
+        "T061", "T066", "T128", "T132", "T133", "T136", "T137", "T138", "T142", "T144", "T145"
       ],
       "steps": [
         {
@@ -771,13 +771,13 @@
           ]
         },
         {
-          "status": "in_progress",
+          "status": "done",
           "title": "Delivery, returns and complete cash-sale verification",
           "depends_on_steps": [
             "R10-M06"
           ],
           "id": "R10-M07",
-          "evidence": ["T136", "T137", "T138", "T142"],
+          "evidence": ["T136", "T137", "T138", "T142", "T144", "T145"],
           "milestones": [
             {"id": "delivery_core", "status": "done", "evidence": ["T136"], "scope": "Atomic partial/full delivery of frozen order lines, linked stock issues, full auditable delivery correction and PostgreSQL enforcement."},
             {"id": "delivery_ui", "status": "done", "evidence": ["T137"], "depends_on_milestones": ["delivery_core"], "verification": "ADR0060/T137:16 distinct relevant cases passed (10 new HTTP PostgreSQL+2 invoice regressions and2 new Chromium flows+2 invoice regressions). Final HTTP12/175.416s, browser4/74.264s; initial10/168.814s and2/52.764s repeated, not additive. Real full-payment then partial/full stock delivery, mixed service/no fake stock, explicit full correction/history and no redelivery after correction; safe operation recovery after exhaustion/refund/financial reversal. Live scope before aggregation, branch withdrawal/superuser/tenant/unknown denial, readonly forms, redaction/materialized21/20 history, strict input/no writes, GET-only detail, CSRF denial and valid writes. Desktop1440/phone390 no-JS, six screenshots visually reviewed after scoped checkbox alignment. Web8100 runtime/smoke passed; no schema/grant/fiscal activation or partial-financial-return claim."},
@@ -785,7 +785,7 @@
             {"id": "return_posting_core", "status": "done", "evidence": ["T142"], "depends_on_milestones": ["return_review"], "scope": "Atomic resalable stock return plus source-valued sales/VAT reversal and same-register cash refund, with auditable last-return correction and PostgreSQL enforcement."},
             {"id": "return_posting_ui", "status": "done", "evidence": ["T144"], "depends_on_milestones": ["return_posting_core"], "scope": "Explicit approve+refund and last-return correction screens, scoped register/shift selection, persisted return detail/history, HTTP/CSRF/mobile acceptance."},
             {"id": "linked_partial_returns", "status": "done", "evidence": ["T138", "T142", "T144"], "depends_on_milestones": ["delivery_core", "return_review", "return_posting_core", "return_posting_ui"], "scope": "Accepted review plus atomic immutable stock/financial return and combined cash refund, full auditable correction and scoped approve/correct UI. Fully paid single-register cash invoices, resalable goods only; no fiscal credit-note authority.", "policy": "User confirmed2026-11-15: approve return and refund together atomically, resalable goods only; damaged goods deferred."},
-            {"id": "complete_local_cash_sale", "status": "pending", "evidence": [], "depends_on_milestones": ["delivery_ui", "linked_partial_returns"]}
+            {"id": "complete_local_cash_sale", "status": "done", "evidence": ["T145"], "depends_on_milestones": ["delivery_ui", "linked_partial_returns"]}
           ]
         }
       ]
@@ -868,11 +868,11 @@
       "evidence": []
     }
   ],
-  "next_step": "R10-M07",
-  "next_work": "R10-M07 complete_local_cash_sale next: compose complete online local daily sale acceptance across order/discounts, frozen financial source, full cash payment, partial/full delivery, resalable partial return+atomic refund, last-return correction and shift close/reconciliation. Reuse existing tested services and explicit fixture-only fiscal boundary; do not open invoice issue/credit-note/submission gates. T144 completes return_posting_ui and linked_partial_returns with22 distinct relevant local cases (18 PostgreSQL+4 browser,12 new/10 retained); signed15-minute review consistency, fresh current permissions, scoped current original-register custody and safe historical exact request recovery. T143 failed fixture/empty selector retained. M07/R10 remain open. No new provider diagnostics, push/hosted CI or runtime data seeds; R13 official/SDK gaps unchanged.",
+  "next_step": "R11",
+  "next_work": "R11 next: read discovery specifications and existing stock/accounting boundaries, then define bounded purchasing, supplier/wholesale/credit and collection milestones with acceptance/dependencies before new models or posting code. R10/M07 locally complete under ADR0056/ADR0064/T145:18 distinct relevant cases (16 PostgreSQL incl14 billing regressions,2 browser;4 new), no fresh global-suite/CI claim. Financial source creation isolated only at test fixture fiscal gate with default rejection proven; operational HTTP issuance/credit-note/submission remain closed under R13. No runtime fixtures or actual manual/printer acceptance. User online-first/device choices and official/provider/SDK/hosted CI gaps remain. No push authorized.",
   "manual_testing": {
-    "checked_on": "2026-11-15",
-    "docker_web": "2026-11-15 ADR0063/T144: approval+atomic refund, return detail/history and last-active correction UI installed in healthy web8100 preserving volume/binding. verify-runtime/container_smoke passed; no migrations/grants/dependency changes. From original delivery review quantities, preview, choose current original-register shift, confirm resalable return+refund and reason. Return detail provides last-active full correction with cash receipt confirmation. No runtime sale/return fixtures or authenticated real-data/printer acceptance; official fiscal gates remain closed.",
+    "checked_on": "2026-11-16",
+    "docker_web": "2026-11-16 T145: existing healthy web8100 unchanged (test/docs-only acceptance task); verify-runtime/container_smoke passed. No image rebuild, migration/grant/dependency change or runtime seed. Local composed cycle accepted using explicit test-only financial source bridge; full new sale manual checkout remains blocked at actual invoice issuance under R13, not enabled by local R10 completion. Existing-source authorized cash/delivery/return/correction/reconciliation screens remain available; no authenticated real-data or physical printer acceptance claimed.",
     "database": "existing independent PostgreSQL volume retained",
     "tenant_login": "Ready tenant login page returned200 in container smoke. No authenticated user workflow or credentials claimed.",
     "runbook": "docs/rebuild/RUNBOOK.md"
