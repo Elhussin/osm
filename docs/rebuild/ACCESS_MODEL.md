@@ -1,5 +1,7 @@
 # R02 — نموذج الوصول وملكية البيانات
 
+ADR0071: post/correct cost opening require current owner cost.configure plus branch cost.read/ledger.read/ledger.post/stock.read before lookup/recovery. Exact historical receipts remain actor-bound. Dedicated JE source, immutable sealed pool/source and owner correction; no generic JE reverse. Active opening fences all stock/reservation mutations and setup revisions in the branch; other branches unaffected. No identity/session/new role or public opening writer.
+
 ADR0070: opening proposal review reuses owner cost.configure plus current branch cost.read/ledger.read/ledger.post/stock.read. AccessLock and live scope precede stock/setup lookups; accountant read alone is insufficient. Current actor/company/branch-bound snapshot and non-authoritative digest never grant posting/replay authority. No new identity, permission, session or public endpoint.
 
 ADR0069: scoped cost setup HTTP workspace rechecks live owner write and accountant read under AccessLock before lookup/replay; GET chooser honors only authorized session branch. Separate CSRF-protected configure/block POST forms cannot select actor, tenancy, method or activation. Reader receives no form/account suggestions. Historical receipt does not replace latest readiness.

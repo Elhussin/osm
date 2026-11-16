@@ -187,3 +187,35 @@ class StockPosition(models.Model):
     @property
     def available(self):
         return self.on_hand - self.reserved
+
+
+class CostOpening(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    branch = models.ForeignKey("access.Branch", on_delete=models.PROTECT)
+    setup = models.ForeignKey(CostSetupRevision, on_delete=models.PROTECT)
+    day = models.DateField()
+    period = models.ForeignKey("finance.AccountingPeriod", on_delete=models.PROTECT)
+    reverses = models.OneToOneField("self", null=True, on_delete=models.PROTECT, related_name="correction")
+    total = models.DecimalField(max_digits=18, decimal_places=2)
+    snapshot = models.JSONField()
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+    sealed = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=Q(total__gte=0) & (Q(reverses__isnull=True) | ~Q(reverses=F("id"))), name="inventory_opening_valid")]
+
+
+class CostOpeningLine(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    opening = models.ForeignKey(CostOpening, on_delete=models.PROTECT, related_name="lines")
+    variant = models.ForeignKey("catalog.Variant", on_delete=models.PROTECT)
+    quantity = models.BigIntegerField()
+    value = models.DecimalField(max_digits=18, decimal_places=2)
+    zero_reason = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["opening", "variant"], name="inventory_opening_variant"), models.CheckConstraint(condition=Q(quantity__gt=0, value__gte=0) & (Q(value=0) & ~Q(zero_reason="") | Q(value__gt=0, zero_reason="")), name="inventory_opening_line_value")]

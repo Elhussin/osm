@@ -10,7 +10,7 @@ from access.services import lock_access,audit
 from finance.journals import _accounts,_open_period
 from finance.setup_services import _text,_date,account_snapshot,period_snapshot
 from sales.models import CashRegister
-from .models import CostSetupRevision
+from .models import CostSetupRevision,CostOpening
 
 ROLES={
     'inventory_asset':('asset','debit'),
@@ -114,5 +114,7 @@ def cost_setup_status(actor_id,*,branch_id,as_of=None,page=1):
     if latest:
         configuration=dict(id=latest.pk,version=latest.version,method=latest.method,effective_on=latest.effective_on,
             accounts=latest.snapshot['accounts'],period=latest.snapshot['period'])
+    opening=CostOpening.objects.filter(branch=branch,reverses__isnull=True,correction__isnull=True).values('id','total','day').first()
+    if opening:state='opening_frozen'
     return dict(branch_id=branch.pk,branch_code=branch.code,branch_name=branch.name,state=state,review_code=review_code,
-        configuration=configuration,history=history,can_post=False,can_value=False,opening_required=True)
+        configuration=configuration,history=history,can_post=False,can_value=False,opening_required=not bool(opening),opening=opening)

@@ -1,5 +1,48 @@
 # سجل الاختبارات
 
+## T160 | passed
+Task: R11
+Step: R11-M03 opening_cost_posting only (ADR0071); M03/R11 remain in_progress
+Date: 2026-11-16
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context (allowlisted code/tests/migrations only)
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_opening_posting inventory_tests.test_opening_review inventory_tests.test_cost_setup.CostSetupTests.test_additive_guard_migration_and_twenty_row_redacted_read_history inventory_tests.test_cost_setup.CostSetupTests.test_permissions_branch_withdrawal_unknown_tenant_superuser_and_accountant_readonly sales_tests.test_returns.SaleReturnTests.test_paid_line_values_preserved_with_positive_and_negative_document_rounding sales_tests.test_returns.SaleReturnTests.test_combined_return_and_full_correction_preserve_originals_and_match_cash finance_tests.test_journals.JournalTests.test_runtime_executes_complete_posting_and_reversal_but_cannot_mutate_history --verbosity 2 --noinput --failfast
+26/26 passed in444.838s on disposable native PostgreSQL16 optics-rebuild-portable-pg-20261114 label opening-post-20261116,512MB shm/no host port.13 new opening+13 retained review/setup/return/manual-JE cases. Exact positive/zero source/pool lines and dedicated JE, atomic correction/resume/new opening and historical replay/content conflict. Independent connection same-key/competing openings and same-key correction; injected audit/journal/completion failure rolls back source/lines/JE/counter/fence. Owner/accountant/superuser/unknown/tenant/ownership and live branch denial precede source lookup; changed actor cannot recover key. SQL orphan/immutable/late lines, active raw/service stock/setup denial, tracked position/movement fence and other unvalued branch works. Restricted DB role positively posts/corrects with append-only sources; additive guards preserve stock/setup and public absence. Frozen current readiness hides setup forms, generic JE reverse denied in core/HTTP; original cost/account snapshots preserved after account disable. Existing cost-setup downgrade test now restores latest guards; original stage checks retained. T158/T159 failures and earlier9-case iteration kept separately, not counted twice.
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_opening_posting.OpeningPostingTests.test_sql_immutable_orphans_mismatches_and_late_lines inventory_tests.test_opening_posting.OpeningPostingTests.test_tracked_pool_freezes_positions_and_movement_but_other_branch_stays_operational inventory_tests.test_opening_posting.OpeningPostingTests.test_restricted_runtime_can_post_correct_but_not_edit_sources inventory_tests.test_opening_posting.OpeningPostingTests.test_zero_opening_and_correction_are_sources_without_fake_journal inventory_tests.test_opening_posting.OpeningPostingTests.test_additive_guards_preserve_existing_stock_setup_and_public_absence finance_tests.test_journals.JournalTests.test_void_unused_period_releases_range_but_referenced_history_blocks_void sales_tests.test_returns.SaleReturnTests.test_paid_line_values_preserved_with_positive_and_negative_document_rounding --verbosity 2 --noinput --failfast
+7/7 passed in113.762s after final explicit lot/variant lineage and used-period guard additions, raw forged actor/setup/quantity/total controls, and zero-period void denial before/after correction. Confirms independently restricted runtime can still post/correct, migration uninstall/reinstall preserves existing data, unused periods still void, and negative rounding source guards retained. Adds1 retained distinct case;6 reruns do not increase count. Final model migration check has no drift. Suites ran sequentially on the same disposable database.
+Command: pwsh -NoProfile -File rebuild/.tools/run-payment-browser-qa.ps1 run test-browser -k CostOpeningBrowserTests -k CostSetupBrowserTests --failfast
+4/4 Chromium cases passed85.581s on separate disposable PostgreSQL512MB shm/loopback55434.2 new frozen-state cases: real synthetic core source/JE, owner and independent accountant see freeze notice without config/block/manual-JE reverse; desktop1440 and phone390 without JS.2 retained actual configure/block/read setup cases. Inspected6 new ignored frozen-owner/frozen-reader/journal desktop/phone screenshots; no body overflow, existing journal tables scroll horizontally on phone. These are read-state browser tests, not an opening approval UI. No successful source-write mock.
+Distinct relevant cases31:27 PostgreSQL (13new/14retained),4 browser (2new/2retained). No whole-suite/CI/policy/SDK/provider rerun inferred.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrate-all
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run configure-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web (preserved8100 binding via OSM_REBUILD_WEB_PORT)
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+All exit0. Applied inventory0008/0009 and finance0013/0014 and runtime grants to independent rebuild configuration; latest web healthy8100 with retained volume. No real opening/config data seeded or public opening writer introduced. No legacy DB/files, old migrations, secrets/raw samples, dependency/lock or immutable permission template changes; no cleanup/deletions, inventory refresh or push.
+Limits: posted opening is an intermediate FROZEN branch, not general valued daily operations. All quantity/reservation/position/movement/setup mutations blocked until source-aware adapters; correction restores unvalued operations. Source lines are immutable initial pools; no moving operating cost book/COGS/purchase writer enabled. Approval/correction UI and reconciliation remain next, M03/R11 open. Existing unvalued branches untouched. Actual acquisition totals/date/maps require review; zero requires reason, no fake journal. No production cutover, authenticated real-data manual acceptance, ZATCA/Waseel/SDK/provider or compliance claim.
+
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Final governance checks passed2026-11-16, exit0: completion/dependency/evidence and negative controls;781 tracked legacy files,10 linked acceptance specifications and6 classification boundaries. No inventory refresh or cleanup. Static checks supplement the executed PostgreSQL/browser evidence above.
+
+## T159 | failed
+Task: R11
+Step: R11-M03 expanded opening acceptance
+Date: 2026-11-16
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_opening_posting inventory_tests.test_opening_review inventory_tests.test_cost_setup.CostSetupTests.test_additive_guard_migration_and_twenty_row_redacted_read_history inventory_tests.test_cost_setup.CostSetupTests.test_permissions_branch_withdrawal_unknown_tenant_superuser_and_accountant_readonly sales_tests.test_returns.SaleReturnTests.test_paid_line_values_preserved_with_positive_and_negative_document_rounding sales_tests.test_returns.SaleReturnTests.test_combined_return_and_full_correction_preserve_originals_and_match_cash finance_tests.test_journals.JournalTests.test_runtime_executes_complete_posting_and_reversal_but_cannot_mutate_history --verbosity 2 --noinput --failfast
+Stopped7 cases in134.708s,6passed/1failed, exit1. HTTP test called outer TestCase client after fixture login replaced its own f.client; request was unauthenticated403. Fixed test to use the actual authenticated fixture client; no application/auth behavior changed, denial expectation retained. Prior9-case core iteration passed131.838s before expanded raw/HTTP/additive/browser acceptance; not final or counted twice. Separate4-case browser run passed85.581s with real independent authenticated sessions (recorded in final evidence).
+
+## T158 | failed
+Task: R11
+Step: R11-M03 opening_cost_posting initial PostgreSQL acceptance
+Date: 2026-11-16
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_opening_posting --verbosity 2 --noinput --failfast
+Stopped after1 case in13.412s, exit1: PL/pgSQL unassigned record variable o conflicted with SQL alias o in active-opening lookup. Renamed SQL alias candidate; no source validation or assertion removed. Initial attempt not acceptance. Original financial validator extension explicitly retains sales0039 negative rounding fix.
+
 ## T157 | passed
 Task: R11
 Step: R11-M03 opening_cost_review only (ADR0070); opening_cost_posting/M03/R11 remain unfinished

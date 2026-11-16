@@ -22,7 +22,7 @@ LABELS={
     'rounding':'حساب فروق التقريب',
     'input_vat':'حساب ضريبة المدخلات الاختياري',
 }
-STATES={'missing':'لم يُحفظ إعداد بعد','blocked':'الإعداد محظور','scheduled':'إعداد بتاريخ لاحق',
+STATES={'opening_frozen':'افتتاح مرحّل؛ حركات مخزون الفرع متوقفة مؤقتًا','missing':'لم يُحفظ إعداد بعد','blocked':'الإعداد محظور','scheduled':'إعداد بتاريخ لاحق',
         'needs_review':'الإعداد يحتاج مراجعة','configured_unposted':'إعداد محفوظ؛ الافتتاح غير معتمد'}
 
 
@@ -88,7 +88,7 @@ def workspace(request,branch_id):
         branch_options=list(branches_for(request.user.pk).values('id','code','name')[:100])
         if selected.pk not in {r['id'] for r in branch_options}:
             branch_options.append(dict(id=selected.pk,code=selected.code,name=selected.name))
-        editable=allowed(request.user.pk,'cost.configure') and all(
+        editable=not data['opening'] and allowed(request.user.pk,'cost.configure') and all(
             allowed(request.user.pk,action,[selected.pk]) for action in ('ledger.post','stock.read'))
         config=data['configuration'];version=config['version'] if config else 0
         day=config['effective_on'] if config else timezone.localdate()
