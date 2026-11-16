@@ -1,5 +1,35 @@
 # سجل الاختبارات
 
+## T163 | passed
+Task: R11
+Step: R11-M04 purchase_draft_core only (ADR0073); M04/R11 remain in_progress
+Date: 2026-11-16
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context (allowlisted new purchasing module/tests and changed config/policy/role-grant/test files only)
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test purchasing_tests inventory_tests.test_cost_setup.CostSetupTests.test_additive_guard_migration_and_twenty_row_redacted_read_history inventory_tests.test_opening_posting.OpeningPostingTests.test_additive_guards_preserve_existing_stock_setup_and_public_absence suppliers_tests.test_suppliers.SupplierTests.test_authorization_owner_accountant_branch_superuser_and_live_withdrawal inventory_tests.test_opening_posting.OpeningPostingTests.test_atomic_source_value_journal_seal_replay_correction_and_resume --verbosity 2 --noinput --failfast
+17/17 passed231.474s on disposable native PostgreSQL16 optics-rebuild-portable-pg-20261114 label purchase-draft-20261116,512MB shm/no host port:14 PostgreSQL (10new/4retained) plus3new pure arithmetic SimpleTestCase controls. Immutable combined draft snapshots/unit/quantity/cost/discount/supplier-VAT and proposed basis, historical create/update/cancel replay after parent disable, stale versions and readonly current cancellation. Exact unknown versus explicit zero; pending positive VAT keeps acquisition unknown; missing recoverable-VAT mapping flags; projected moving-average receipt from explicit frozen opening20.48/5=4.096000 and empty stock without invented old cost. Drafts reserve no serial/lot/reference, live stock identity collision detected, current branch duplicate draft count only. No stock balance/version/movement/lot/position/JE/counter effects from save or preview; audit/completion rollback, live actor/branch/tenant/ownership/superuser scope before source lookup. Independent same-key and competing revision connections; SQL immutable/history/orphan/gap/null/parent/unit/total controls; restricted runtime positively creates/revises/cancels and cannot edit/delete source history. Additive guard preservation/public absence and21/20 metadata history/materialized DTO. Existing supplier ACL and inventory/opening lifecycle/migration cases retained; older stage tests now restore latest purchasing guards. Pure cases prove exact micro-SAR rounding, discount/VAT proposed allocation, None handling, low Decimal context, strict types/zero/duplicate/line/aggregate capacity and40-line conservation, not DB authority. Initial13-case iteration passed151.660s before final optional input-VAT-map and retained regression expansion; not counted twice. No failed test attempt this slice.
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test purchasing_tests.test_drafts.PurchaseDraftTests.test_saved_snapshot_revisions_cancel_replay_and_no_stock_or_financial_effects purchasing_tests.test_drafts.PurchaseDraftTests.test_invalid_stale_parent_unit_tracking_and_transaction_rollback --verbosity 2 --noinput --failfast
+2/2 passed29.265s after explicit changed reason/reference/cost same-key conflicts, cancellation audit/completion fault rollback and control-character reason rejection were added. Same2 new cases repeated, not increased count. All database suites sequential on same disposable server.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run test-policy
+51/51 passed0.004s,1new/50retained: all immutable role templates purchase.read/prepare scope matrix, owner prepare, owner/accountant read, no empty-branch resource or withdrawn access. Pure policy supplements actual PostgreSQL proof.
+Distinct relevant68 cases:14 PostgreSQL,3 arithmetic,51 policy;14new/54retained. No full-suite/CI/HTTP/CSRF/browser/provider verification inferred. No new purchase UI/adapter yet.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 lock --check
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrate-all
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run configure-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web (preserved8100 binding via OSM_REBUILD_WEB_PORT)
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+All exit0. Added tenant-only purchasing0001/0002 and runtime grants; application included in Docker allowlist and PDM test command, existing dependency lock validates with no dependency upgrade. Rebuilt/recreated healthy8100 with original independent volume, no operational purchase seed/fixture or real-data manual acceptance. Role templates gained explicit immutable purchase permissions, not raw role CRUD. No legacy DB/files, media/raw provider samples/secrets, old migration edits/removal, cleanup/deletions, inventory refresh or push.
+Limits: revision amounts immutable but live projection is a hypothetical current read, not persisted approval/reservation. SAR, whole existing units,40 distinct variant/lot/serial identities, explicit VAT-exclusive six-decimal unit cost and flat line discount; proposed whole-line VAT basis is unverified, partial recoverability/document-wide discount/freight/FX/import/service/RX receiving unsupported. No tax entitlement from supplier tax ref or metadata, no fixed VAT-rate inference. Draft invoice ref not a posted uniqueness reservation; M05 must protect actual company/supplier/normalized reference. No stock/JE/payable posting or release of active opening freeze; can_post/stock_effects/journal_effects/tax_verified false. UI/consistent preview/CSRF/mobile remain purchase_draft_ui_and_preview, M04/R11 open. M05 all operating valued R08/R10/COGS/correction gates and official integration gates retained.
+
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Final governance checks passed2026-11-16, exit0: completion/dependency/evidence and negative controls;781 tracked legacy files,10 linked acceptance specifications and6 classification boundaries. No inventory refresh or deletion. Only purchase_draft_core complete; M04 parent remains in_progress with UI milestone pending and next work recorded. Static checks supplement executed cases above.
+
 ## T162 | passed
 Task: R11
 Step: R11-M03 opening_cost_ui_and_reconciliation; M03 foundation complete, R11 remains in_progress

@@ -30,6 +30,7 @@ TENANT_APPS = (
     "clinical.apps.ClinicalConfig",
     "catalog.apps.CatalogConfig",
     "suppliers.apps.SuppliersConfig",
+    "purchasing.apps.PurchasingConfig",
     "inventory.apps.InventoryConfig",
     "finance.apps.FinanceConfig",
     "sales.apps.SalesConfig",

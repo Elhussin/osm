@@ -18,6 +18,8 @@
 !catalog/**
 !suppliers/
 !suppliers/**
+!purchasing/
+!purchasing/**
 !inventory/
 !inventory/**
 !finance/

@@ -4,6 +4,7 @@ ROLE_LABELS = {
     "cashier": "موظف المبيعات", "optometrist": "أخصائي البصريات", "inventory_clerk": "مسؤول المخزون", "insurance_officer": "مسؤول التأمين",
 }
 ACTION_LABELS = {
+    "purchase.draft.saved": "حفظ إصدار مسودة شراء", "purchase.draft.cancelled": "إلغاء مسودة شراء",
     "cost.read": "عرض إعداد تكلفة المخزون", "cost.configure": "إعداد حسابات تكلفة المخزون",
     "supplier.read": "عرض دليل الموردين", "supplier.manage": "إدارة الموردين",
     "stock.count": "اعتماد جرد المخزون",

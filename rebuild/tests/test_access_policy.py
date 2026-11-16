@@ -122,6 +122,18 @@ class AccessPolicyTests(unittest.TestCase):
             self.assertFalse(permits(withdrawn,context,'cost.read',branch,grants))
 
 
+    def test_purchase_read_prepare_are_explicit_branch_permissions(self):
+        principal=Principal('u','c',frozenset({'b'}));context=CompanyContext('c',frozenset({'b'}))
+        scope=ResourceScope('c',frozenset({'b'}))
+        for name,role in ROLES.items():
+            grants=(Grant('u','c',name,'b' if role.scope=='branch' else None),)
+            self.assertEqual(permits(principal,context,'purchase.read',scope,grants),name in ('owner','accountant'))
+            self.assertEqual(permits(principal,context,'purchase.prepare',scope,grants),name=='owner')
+            for action in ('purchase.read','purchase.prepare'):
+                self.assertFalse(permits(principal,context,action,ResourceScope('c'),grants))
+                self.assertFalse(permits(Principal('u','c',frozenset()),context,action,scope,grants))
+
+
 def matrix_test(case):
     def test(self):
         principal, context, resource, grants = make_case(case)

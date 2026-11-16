@@ -1,5 +1,7 @@
 # R11 — المشتريات والجملة والآجل والتحصيل
 
+2026-11-16 ADR0073/T163 accepts purchase_draft_core only: branch-scoped revisioned combined-invoice/receipt proposal, explicit unit cost/flat line discount/declared VAT and unverified proposed basis, exact amounts and live hypothetical moving-average projection. No stock/JE/payable/reservation from draft.68 relevant cases passed; M04/R11 stay open. Next purchase_draft_ui_and_preview with dedicated UI, safe current preview consistency, CSRF and phone/desktop acceptance; M05 posting/tax eligibility/ref uniqueness/operating valuation remain closed.
+
 2026-11-16 ADR0072/T162 closes M03 in its policy/configuration/initial-opening foundation scope after cost policy, core/UI setup, full review, atomic source/correction and UI/source reconciliation.19 relevant cases passed; parent R11 remains open. Next M04 drafts/previews only. M05 must implement operating value book, source-aware all R08/R10 quantity/COGS/return/reversal paths, old-unvalued boundaries and readiness/reconciliation before any frozen cutover denial is lifted. M03 acceptance never certifies daily valued operations.
 
 ADR0071 يحدد افتتاحًا ذريًا وتصحيحًا مستقلًا بقيد مصدر صريح وقيم محفوظة. الافتتاح النافذ يوقف حركات المخزون والحجز وتغيير إعداد التكلفة في الفرع حتى تتوفر محولات تكلفة لكل حركة؛ التصحيح يزيل هذا الافتتاح ويستأنف المسار الكمي. هذا حد انتقالي مختبر، وليس تفعيل تشغيل يومي للمخزون المقيم. تظل واجهة الموافقة والمطابقة ومسارات التشغيل بالقيمة لازمة قبل الانتقال الحقيقي؛ لا إغلاق M03 بمجرد الكاتب.
