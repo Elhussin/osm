@@ -1,5 +1,25 @@
 # سجل الاختبارات
 
+## T151 | passed
+Task: R11
+Step: R11-M03 cost_policy_contract only (ADR0067); M03/R11 remain in_progress
+Date: 2026-11-16
+Command: read README.md, PLAN.md, STATUS.json, R11_CHECKLIST.md, ADR0065, ACCESS_MODEL.md/ACCESS_VERIFICATION.md, inventory StockBalance/tracking and finance account/billing setup boundaries
+User explicitly selected moving weighted average. No old average_cost/sale price/unknown runtime stock value imported or assumed; opening dates/approved values and explicit account mappings remain future configuration. Split M03 into cost policy, setup core/UI and opening writer/UI/reconciliation; only arithmetic contract is accepted by this entry.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run manage-migration test inventory_tests.test_costing --verbosity 2 --noinput
+10/10 passed in0.066s, exit0 on Windows. Plain unittest cases; Django reported skipping unused default database. Actual integer-halalah arithmetic: explicit opening/receipt reweighting, immutable pools, sequential partial issues carrying halalah residuals and full exhaustion, old issue-cost return after changed current average, cumulative partial-return closure, value carried between two pools, explicit zero vs unknown, strict canonical money/int input, overflow/negative/zero/excess quantity, exact correction refusal for unavailable or stranded value, independence from low Decimal precision and displayed six-decimal averages. Exhaustive small-pool issue/return conservation over quantity1–20/value0–50 halalah. Cost helper never authorizes, chooses tracking or writes models/ledger.
+Command: copy inventory/costing.py and inventory_tests/test_costing.py to ignored allowlisted portable-linux-context/app; docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run python -m unittest inventory_tests.test_costing -v
+Same10/10 passed in0.081s, exit0 on native Linux Python.10 distinct new pure cases, repeated across two platforms, not20. No PostgreSQL/SQLite/permission/session/concurrency/posting verification claimed or required for this permissionless arithmetic-only module. No disposable database or network/provider call; container --rm exited after tests. Later setup/opening writers must prove their own real PostgreSQL and browser acceptance.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Both exit0, system clean/no schema drift. New helper and tests only; default PDM inventory_tests discovery includes them. No model/migration/role/dependency/lock/runtime image/data changes. Existing healthy supplier runtime remains unchanged; no valuation/COGS activation or old financial/stock history rewrite. No new manual workflow, compliance or hosted CI evidence.
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Passed2026-11-16 after acceptance/state updates: dependency/evidence/negative checks and781 legacy files/10 linked specifications/6 boundaries; no inventory refresh or deletion. R11-M03 stays in_progress with setup/opening milestones pending, next_work records outstanding configuration and financial verification. Staged scope/local-secret scan required before local commit; no push.
+
 ## T150 | passed
 Task: R11
 Step: R11-M02 supplier directory, immutable permissions and workspace (ADR0066)
