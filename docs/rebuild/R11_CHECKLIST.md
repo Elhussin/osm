@@ -58,3 +58,6 @@ ADR0077: opening_source_value_events accepted in T171 within the still-in-progre
 
 
 ADR0078/T173: empty_variant_coverage_review accepted with13 PostgreSQL cases (9new/4retained); distinguishes absence from an existing exact zero balance and all zero tracking identities, denies already-covered/positive/inconsistent sources, and checks fresh actor/catalog/physical versions against strict snapshots. Readonly only; empty_variant_coverage_source remains a separate dependent writer requiring one typed source/shared pool/ledger and real SQL/runtime/concurrency/rollback/zero-row insertion proof before acceptance. Active opening freeze unchanged.
+
+
+ADR0079/T176: empty_variant_coverage_source accepted with37 PostgreSQL cases (11new/26retained). Typed source/shared pool/zero event, exact optional zero-row birth, same-key/competing/absence race and rollback/SQL/runtime/live scope, archived reader paging/full reconciliation and existing source correction retirement verified. No positive stock/reservation bypass, daily source/partial consumption or cutover. Later operating_value_events must extend typed daily sources and current-ledger/pool transitions; current admission validation is intentionally limited to reconciled frozen version1 books.

@@ -38,6 +38,7 @@ class CostSetupRevision(models.Model):
 
 
 class StockBalance(models.Model):
+    cost_admission = models.OneToOneField("CostEmptyAdmission", null=True, on_delete=models.PROTECT, related_name="created_balance")
     variant = models.ForeignKey("catalog.Variant", on_delete=models.PROTECT)
     branch = models.ForeignKey("access.Branch", on_delete=models.PROTECT)
     on_hand = models.BigIntegerField(default=0)
@@ -236,7 +237,9 @@ class CostEpoch(models.Model):
 class CostPool(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     epoch = models.ForeignKey(CostEpoch, on_delete=models.PROTECT, related_name="pools")
-    opening_line = models.OneToOneField(CostOpeningLine, on_delete=models.PROTECT)
+    opening_line = models.OneToOneField(CostOpeningLine, null=True, on_delete=models.PROTECT)
+    empty_source = models.OneToOneField("CostEmptyAdmission", null=True, on_delete=models.PROTECT, related_name="pool")
+    variant = models.ForeignKey("catalog.Variant", on_delete=models.PROTECT)
     balance = models.ForeignKey("StockBalance", on_delete=models.PROTECT)
     quantity = models.BigIntegerField()
     value = models.DecimalField(max_digits=18, decimal_places=2)
@@ -246,6 +249,8 @@ class CostPool(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["epoch", "balance"], name="inventory_pool_epoch_balance"),
+            models.UniqueConstraint(fields=["epoch", "variant"], name="inventory_pool_epoch_variant"),
+            models.CheckConstraint(condition=Q(opening_line__isnull=False,empty_source__isnull=True)|Q(opening_line__isnull=True,empty_source__isnull=False), name="inventory_pool_one_source"),
             models.CheckConstraint(condition=Q(quantity__gte=0, value__gte=0, version__gte=1, balance_version__gte=1,
                 reserved__gte=0, reserved__lte=F("quantity")) & (Q(quantity__gt=0) | Q(value=0)), name="inventory_pool_value_valid")]
 
@@ -253,19 +258,25 @@ class CostPool(models.Model):
 class CostValueEvent(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     epoch = models.ForeignKey(CostEpoch, on_delete=models.PROTECT, related_name="events")
-    source = models.OneToOneField(CostOpening, on_delete=models.PROTECT)
+    source = models.OneToOneField(CostOpening, null=True, on_delete=models.PROTECT)
+    empty_source = models.OneToOneField("CostEmptyAdmission", null=True, on_delete=models.PROTECT, related_name="value_event")
     reverses = models.OneToOneField("self", null=True, on_delete=models.PROTECT, related_name="correction")
     operation_key = models.UUIDField(unique=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     created_at = models.DateTimeField(auto_now_add=True)
     sealed = models.BooleanField(default=False)
 
+    class Meta:
+        constraints = [models.CheckConstraint(condition=Q(source__isnull=False,empty_source__isnull=True)|Q(source__isnull=True,empty_source__isnull=False), name="inventory_value_event_one_source")]
+
 
 class CostValueLine(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     event = models.ForeignKey(CostValueEvent, on_delete=models.PROTECT, related_name="lines")
     pool = models.ForeignKey(CostPool, on_delete=models.PROTECT, related_name="events")
-    source_line = models.OneToOneField(CostOpeningLine, on_delete=models.PROTECT)
+    source_line = models.OneToOneField(CostOpeningLine, null=True, on_delete=models.PROTECT)
+    empty_source = models.ForeignKey("CostEmptyAdmission", null=True, on_delete=models.PROTECT)
+    reverses = models.OneToOneField("self", null=True, on_delete=models.PROTECT, related_name="correction")
     before_quantity = models.BigIntegerField()
     after_quantity = models.BigIntegerField()
     before_value = models.DecimalField(max_digits=18, decimal_places=2)
@@ -275,5 +286,22 @@ class CostValueLine(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["event", "pool"], name="inventory_value_event_pool"),
+            models.CheckConstraint(condition=Q(source_line__isnull=False,empty_source__isnull=True)|Q(source_line__isnull=True,empty_source__isnull=False), name="inventory_value_line_one_source"),
             models.CheckConstraint(condition=Q(before_quantity__gte=0, after_quantity__gte=0,
                 before_value__gte=0, after_value__gte=0, after_version=F("before_version")+1), name="inventory_value_line_valid")]
+
+
+class CostEmptyAdmission(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    epoch = models.ForeignKey(CostEpoch, on_delete=models.PROTECT, related_name="empty_admissions")
+    variant = models.ForeignKey("catalog.Variant", on_delete=models.PROTECT)
+    snapshot = models.JSONField()
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+    sealed = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["epoch","variant"], name="inventory_empty_epoch_variant")]

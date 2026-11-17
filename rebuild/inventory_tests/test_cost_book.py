@@ -101,7 +101,7 @@ class CostBookSeedTests(TransactionTestCase):
                         reason='Synthetic SQL drift', created_by_id=self.f.owner.pk)
                     for line in opening.lines.all():
                         balance = StockBalance.objects.get(branch=self.f.branch, variant_id=line.variant_id)
-                        CostPool.objects.create(epoch=epoch, opening_line=line, balance=balance, quantity=line.quantity,
+                        CostPool.objects.create(epoch=epoch, opening_line=line, variant_id=line.variant_id, balance=balance, quantity=line.quantity,
                             value=line.value, reserved=balance.reserved, balance_version=balance.version)
                     with connection.cursor() as cursor: cursor.execute('SET CONSTRAINTS ALL IMMEDIATE')
             finally:
@@ -176,14 +176,14 @@ class CostBookSeedTests(TransactionTestCase):
             for bad in ({'quantity':3}, {'value':'0.01'}, {'balance_version':999}, {'reserved':1}, {'version':2}):
                 with self.subTest(bad=bad), self.assertRaises(IntegrityError), transaction.atomic():
                     epoch = CostEpoch.objects.create(**(header | {'operation_key':uuid.uuid4()}))
-                    CostPool.objects.create(**(dict(epoch=epoch, opening_line=line, balance=balance, quantity=2,
+                    CostPool.objects.create(**(dict(epoch=epoch, opening_line=line, variant_id=line.variant_id, balance=balance, quantity=2,
                         value=line.value, reserved=0, balance_version=balance.version) | bad))
             with self.assertRaises(IntegrityError), transaction.atomic(): CostEpoch.objects.create(**(header | {'sealed':True}))
             epoch = seed_epoch(self.f.owner.pk, **self.values(opening)); pool = epoch.pools.get()
             for action in (lambda:CostEpoch.objects.filter(pk=epoch.pk).update(sealed=False),
                 lambda:CostPool.objects.filter(pk=pool.pk).update(value='9.00'),
                 lambda:CostEpoch.objects.filter(pk=epoch.pk).delete(), lambda:CostPool.objects.filter(pk=pool.pk).delete(),
-                lambda:CostPool.objects.create(epoch=epoch, opening_line=line, balance=balance, quantity=2,
+                lambda:CostPool.objects.create(epoch=epoch, opening_line=line, variant_id=line.variant_id, balance=balance, quantity=2,
                     value=line.value, reserved=0, balance_version=balance.version)):
                 with self.assertRaises(IntegrityError), transaction.atomic(): action()
 
@@ -214,7 +214,7 @@ class CostBookSeedTests(TransactionTestCase):
             try:
                 MigrationExecutor(connection).migrate([('inventory','0009_cost_opening_guards')])
             finally:
-                MigrationExecutor(connection).migrate([('inventory','0013_opening_value_event_guards')])
+                MigrationExecutor(connection).migrate([('inventory','0015_empty_coverage_guards')])
             self.assertEqual(self.core.counts(), before)
             self.assertTrue(seed_epoch(self.f.owner.pk, **self.values(opening)).sealed)
             with connection.cursor() as cursor:

@@ -7,7 +7,7 @@ from .models import CostEpoch, CostValueEvent, CostValueLine
 
 def _complete():
     with connection.cursor() as cursor:
-        for name in ('inventory_value_event_complete','inventory_epoch_source_value','inventory_opening_source_value'):
+        for name in ('inventory_value_event_complete','inventory_epoch_source_value','inventory_opening_source_value','inventory_empty_admission_complete'):
             cursor.execute(f'SET CONSTRAINTS {name} IMMEDIATE')
             cursor.execute(f'SET CONSTRAINTS {name} DEFERRED')
 
@@ -21,13 +21,25 @@ def _record(epoch, source):
     event = CostValueEvent.objects.create(epoch=epoch, source=source, reverses=original,
         operation_key=uuid.uuid5(epoch.operation_key, str(source.pk)),
         created_by_id=source.created_by_id if source.reverses_id else epoch.created_by_id)
-    pools = list(epoch.pools.select_related('opening_line').order_by('opening_line__variant_id'))
+    pools = list(epoch.pools.select_related('opening_line').order_by('variant_id'))
+    initial = dict(CostValueLine.objects.filter(pool__epoch=epoch,event__reverses__isnull=True).values_list('pool_id','id')) if original else {}
     lines = {line.variant_id:line for line in source.lines.all()}
-    CostValueLine.objects.bulk_create([CostValueLine(event=event, pool=pool, source_line=lines[pool.opening_line.variant_id],
+    CostValueLine.objects.bulk_create([CostValueLine(event=event, pool=pool,
+        source_line=lines[pool.variant_id] if pool.opening_line_id else None,empty_source_id=pool.empty_source_id,
+        reverses_id=initial.get(pool.pk),
         before_quantity=pool.quantity if original else 0, after_quantity=0 if original else pool.quantity,
         before_value=pool.value if original else 0, after_value=0 if original else pool.value,
         before_version=pool.version if original else 0, after_version=pool.version+1 if original else 1) for pool in pools])
     _complete(); event.refresh_from_db()
+    return event
+
+
+def _record_empty(source,pool):
+    event=CostValueEvent.objects.create(epoch_id=source.epoch_id,empty_source=source,
+        operation_key=uuid.uuid5(source.operation_key,'empty:'+str(source.pk)),created_by_id=source.created_by_id)
+    CostValueLine.objects.create(event=event,pool=pool,empty_source=source,before_quantity=0,after_quantity=0,
+        before_value=0,after_value=0,before_version=0,after_version=1)
+    _complete();event.refresh_from_db()
     return event
 
 

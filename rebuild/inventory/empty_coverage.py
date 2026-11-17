@@ -39,7 +39,7 @@ def review_empty_coverage(actor_id, *, branch_id, epoch_id, variant_id, expected
             'version','active','product__name','product__kind','product__version','product__active').get(pk=variant_key)
     except Variant.DoesNotExist: raise PermissionDenied from None
     check_stockable(variant)
-    if CostPool.objects.filter(epoch=epoch, opening_line__variant_id=variant.pk).exists():
+    if CostPool.objects.filter(epoch=epoch, variant_id=variant.pk).exists():
         raise ValidationError('للصنف تغطية محفوظة بالفعل؛ لا ينشأ له رصيد فارغ بديل.')
     balance = StockBalance.objects.filter(branch=branch, variant=variant).first()
     if balance and (balance.on_hand != 0 or balance.reserved != 0 or balance.version < 1):

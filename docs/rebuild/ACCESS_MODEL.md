@@ -1,5 +1,7 @@
 # R02 — نموذج الوصول وملكية البيانات
 
+ADR0079: empty admission reuses current owner cost.configure+branch cost.read/ledger.read/ledger.post/stock.read and company catalog.read before source/key lookup. Actor/company/branch/epoch/variant/reason/snapshot-bound historical recovery, unique typed source/shared pool/event. Restricted invoker guards allow only actual source-bound zero-row birth; positive updates and birth identity edits remain fenced. Accountant archive paging/reconciliation needs cost.read+ledger.read only and performs no current-stock/catalog SQL. No ERP role/session/identity/HTTP change.
+
 ADR0078: readonly empty coverage review requires current cost.configure+branch cost.read/ledger.read/ledger.post/stock.read and explicit catalog.read, before source/current stock/catalog queries. Exact company/actor/branch/epoch/variant-bound snapshot is consistency only, no token/approval or new role/session/HTTP route. can_seed/can_operate remain false; no business writes or grant change.
 
 ADR0077: no new ERP action/role/session/HTTP route. Opening value events are private derivatives of authorized atomic seed_epoch/reverse_opening calls; typed source/reversal/source-line links, unique source consumption and commit-time required events govern authority. Pool retirement writes are restricted completion columns guarded by exact nested source transition, not an activation flag. Current financial reader scope precedes event lookup; no current stock/catalog SQL or replay keys/actors/reasons in DTO.

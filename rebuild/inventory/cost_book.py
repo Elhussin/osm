@@ -51,7 +51,7 @@ def seed_epoch(actor_id, *, branch_id, opening_id, operation_key, reason):
         branch=branch, variant_id__in=[line.variant_id for line in lines]).order_by('variant_id')}
     epoch = CostEpoch.objects.create(opening=opening, operation_key=key, payload_digest=digest,
         reason=reason, created_by_id=actor_id)
-    CostPool.objects.bulk_create([CostPool(epoch=epoch, opening_line=line, balance=balances[line.variant_id],
+    CostPool.objects.bulk_create([CostPool(epoch=epoch, opening_line=line, variant_id=line.variant_id, balance=balances[line.variant_id],
         quantity=line.quantity, value=line.value, reserved=balances[line.variant_id].reserved,
         balance_version=balances[line.variant_id].version) for line in lines])
     audit(actor_id, 'inventory.cost_epoch.seeded', epoch.pk)
@@ -62,44 +62,80 @@ def seed_epoch(actor_id, *, branch_id, opening_id, operation_key, reason):
 
 
 @transaction.atomic
-def epoch_detail(actor_id, *, branch_id, epoch_id):
+def epoch_detail(actor_id, *, branch_id, epoch_id, page=1):
+    from django.core.paginator import Paginator
+    from django.utils import timezone
+    from .models import CostValueLine
     lock_access(); branch = _branch(actor_id, branch_id)
     target = _uuid(epoch_id)
     row = CostEpoch.objects.filter(pk=target, opening__branch=branch).select_related('opening__correction').first()
     if row is None: raise PermissionDenied
     active = not hasattr(row.opening, 'correction')
-    # Saved financial facts only: no current stock/catalog authority or SQL here.
-    pools = list(row.pools.order_by('opening_line__variant_id').values('id', 'opening_line__variant_id',
-        'quantity', 'value', 'version', 'balance_version', 'reserved'))
-    events = sorted(row.events.select_related('source').all(), key=lambda e:bool(e.reverses_id))
-    chain = {}; history = []; source_good = len(events)==(1 if active else 2)
-    variants = {p['id']:p['opening_line__variant_id'] for p in pools}
+    pools = list(row.pools.order_by('variant_id').values('id','variant_id','opening_line_id','empty_source_id',
+        'quantity','value','version','balance_version','reserved')[:501])
+    events = list(row.events.select_related('source','empty_source').all()[:503])
+    events.sort(key=lambda e:(2 if e.reverses_id else 1 if e.empty_source_id else 0,e.created_at,str(e.pk)))
+    all_lines = list(CostValueLine.objects.filter(event__epoch=row).order_by('pool_id').values('id','event_id','pool_id',
+        'empty_source_id','reverses_id','before_quantity','after_quantity','before_value','after_value','before_version','after_version',
+        'source_line__opening_id','source_line__variant_id','source_line__quantity','source_line__value')[:1501])
+    by_event = {}
+    for line in all_lines:by_event.setdefault(line['event_id'],[]).append(line)
+    by_pool = {p['id']:p for p in pools}
+    opening_pools = [p for p in pools if p['opening_line_id']]
+    empty_pools = [p for p in pools if p['empty_source_id']]
+    chain = {}; initial = {}; history = []
+    root = next((e for e in events if e.source_id==row.opening_id),None)
+    source_good = len(pools)<=500 and len(events)<=502 and len(all_lines)<=1500 and root is not None
+    source_good = source_good and len(events)==1+len(empty_pools)+(not active)
     for event in events:
-        lines = list(event.lines.order_by('pool_id').values('pool_id','before_quantity','after_quantity',
-            'before_value','after_value','before_version','after_version','source_line__opening_id',
-            'source_line__variant_id','source_line__quantity','source_line__value'))
-        source_good = source_good and event.sealed and event.source.sealed and len(lines)==len(pools)
-        if event.reverses_id:
-            source_good = source_good and event.source.reverses_id==row.opening_id and event.reverses_id==events[0].pk
+        lines = by_event.get(event.pk,[])
+        if event.empty_source_id:
+            origin = event.empty_source
+            good = origin.sealed and origin.epoch_id==row.pk and event.reverses_id is None and len(lines)==1
+            kind = 'empty'; day=timezone.localtime(origin.created_at).date()
         else:
-            source_good = source_good and event.source_id==row.opening_id
+            origin = event.source
+            good = origin is not None and origin.sealed
+            kind = 'correction' if event.reverses_id else 'opening'; day=origin.day if origin else None
+            if event.reverses_id:
+                good = good and origin.reverses_id==row.opening_id and root is not None and event.reverses_id==root.pk and len(lines)==len(pools)
+            else:good = good and event.source_id==row.opening_id and len(lines)==len(opening_pools)
+        source_good = source_good and event.sealed and good
         for line in lines:
-            side = 'before' if event.reverses_id else 'after'
-            source_good = source_good and line['source_line__opening_id']==event.source_id \
-                and line['source_line__variant_id']==variants.get(line['pool_id']) \
-                and (line['source_line__quantity'],line['source_line__value'])==(line[side+'_quantity'],line[side+'_value'])
-            before = (line['before_quantity'],line['before_value'],line['before_version'])
-            source_good = source_good and before==chain.get(line['pool_id'],(0,Decimal(0),0))
-            chain[line['pool_id']] = (line['after_quantity'],line['after_value'],line['after_version'])
-        history.append(dict(id=event.pk,source_id=event.source_id,reverses_id=event.reverses_id,day=event.source.day,
+            pool = by_pool.get(line['pool_id'])
+            if pool is None:source_good=False;continue
+            before=(line['before_quantity'],line['before_value'],line['before_version'])
+            after=(line['after_quantity'],line['after_value'],line['after_version'])
+            source_good = source_good and before==chain.get(pool['id'],(0,Decimal(0),0))
+            if pool['empty_source_id']:
+                good = line['empty_source_id']==pool['empty_source_id'] and line['source_line__opening_id'] is None
+                good = good and before[:2]==(0,0) and after[:2]==(0,0)
+                if event.empty_source_id:good = good and event.empty_source_id==pool['empty_source_id'] and origin.variant_id==pool['variant_id']
+                else:good = good and event.reverses_id is not None
+            else:
+                side='before' if event.reverses_id else 'after'
+                good = event.empty_source_id is None and line['empty_source_id'] is None and line['source_line__opening_id']==event.source_id
+                good = good and line['source_line__variant_id']==pool['variant_id'] and (line['source_line__quantity'],line['source_line__value'])==(line[side+'_quantity'],line[side+'_value'])
+            if event.reverses_id:good = good and line['reverses_id']==initial.get(pool['id'])
+            else:
+                good = good and line['reverses_id'] is None and before==(0,0,0) and after[2]==1
+                initial[pool['id']]=line['id']
+            source_good = source_good and good
+            chain[pool['id']]=after
+        history.append(dict(id=event.pk,source_id=event.source_id,empty_source_id=event.empty_source_id,
+            kind=kind,reverses_id=event.reverses_id,day=day,
             value_delta=sum((line['after_value']-line['before_value'] for line in lines),Decimal(0)),lines=lines))
     pool_good = len(chain)==len(pools) and all(chain.get(p['id'])==(p['quantity'],p['value'],p['version']) for p in pools)
-    _, ledger_good, ledger_net = _journal(row.opening)
+    original_journal,ledger_good,ledger_net=_journal(row.opening)
     if not active:
-        _, correction_good, delta = _journal(row.opening.correction)
-        ledger_good = ledger_good and correction_good; ledger_net += delta
-    total = sum((p['value'] for p in pools),Decimal(0))
-    value_net = sum((e['value_delta'] for e in history),Decimal(0))
-    return dict(id=row.pk, opening_id=row.opening_id, branch_id=branch.pk, sealed=row.sealed,
-        active=active, can_operate=False, total=total, original_total=row.opening.total, pools=pools, events=history,
-        source_match=source_good, pool_match=pool_good, ledger_match=ledger_good and ledger_net==value_net==total)
+        correction_journal,correction_good,delta=_journal(row.opening.correction)
+        ledger_good=ledger_good and correction_good
+        if correction_journal:
+            from finance.models import JournalEntry
+            ledger_good=ledger_good and original_journal is not None and JournalEntry.objects.get(pk=correction_journal['id']).reverses_id==original_journal['id']
+        ledger_net+=delta
+    total=sum((p['value'] for p in pools),Decimal(0));value_net=sum((e['value_delta'] for e in history),Decimal(0))
+    event_history=Paginator(history,20).get_page(page)
+    return dict(id=row.pk,opening_id=row.opening_id,branch_id=branch.pk,sealed=row.sealed,active=active,can_operate=False,
+        total=total,original_total=row.opening.total,pools=pools,events=list(event_history.object_list),history=event_history,
+        event_count=len(events),source_match=source_good,pool_match=pool_good,ledger_match=ledger_good and ledger_net==value_net==total)

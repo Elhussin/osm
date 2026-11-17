@@ -1,5 +1,50 @@
 # سجل الاختبارات
 
+## T176 | passed
+Task: R11
+Step: R11-M05 empty_variant_coverage_source only (ADR0079); operating_value_events/book/M05/R11 in_progress
+Date: 2026-11-17
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context (allowlisted source/model/guards/event/read/grant changes and relevant tests/latest-migration targets)
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_empty_admission.EmptyAdmissionTests.test_source_history_blocks_lossy_downgrade_and_old_book_additive_backfill --verbosity 2 --noinput --failfast
+1/1 passed19.974s after completing deferred FK checks before trigger re-enable/ALTER. The same case is included in the selected suite below; not counted twice. Preserves prior opening/correction/pool/source facts and rejects a lossy downgrade once an admission exists. T174/T175 retain the failed attempts.
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_empty_admission.EmptyAdmissionTests inventory_tests.test_cost_book.CostBookSeedTests inventory_tests.test_value_events.OpeningValueEventTests inventory_tests.test_empty_coverage.EmptyCoverageReviewTests.test_database_role_with_select_and_access_fence_only_can_review_without_writes inventory_tests.test_opening_posting.OpeningPostingTests.test_tracked_pool_freezes_positions_and_movement_but_other_branch_stays_operational inventory_tests.test_opening_posting.OpeningPostingTests.test_atomic_source_value_journal_seal_replay_correction_and_resume inventory_tests.test_opening_workspace.OpeningWorkspaceTests.test_composed_review_approval_reconciliation_correction_resume_and_historical_receipt inventory_tests.test_cost_setup.CostSetupTests.test_additive_guard_migration_and_twenty_row_redacted_read_history purchasing_tests.test_drafts.PurchaseDraftTests.test_additive_guards_preserve_existing_revision_and_materialized_history --verbosity 2 --noinput --failfast
+37/37 passed715.553s on disposable native PostgreSQL16,512MB shm/no host port, empty-admit-20261117:11new admission cases+26retained seed/events/reader/fence/HTTP/migration cases. Typed immutable source and exactly one shared pool/event; optional source-bound0/0/version1 balance birth, existing-zero reuse without version/quantity changes, no stock movement/JE/payable/financial-counter effect and exactly one source audit. Actor/content-bound source replay after catalog disable/epoch retirement, stale/changed/duplicate/missing proof rejects, independent same-key/competing-key/absence versus forbidden raw zero insertion races; rollback source/birth/pool/event/audit on injected faults. Raw orphan/mismatched/positive birth/forged actor/company/quantity/position proof/edit/delete/identity mutation denials; current tenant/branch/ownership/accountant/superuser before recovery and live withdrawal. Actual restricted runtime admits and retires, but cannot edit sources or make direct positive changes. Zero serial/contact-lot identities (including expired historical zero lot) remain unchanged by admission/actual opening correction. Correction consumes each initial value line once, retires both positive-origin and empty-origin pools1→2 and preserves physical facts with only the existing correction JE.20-row event paging/redaction/full-book reconciliation and fixed query count as history grows2→22; no current-stock/catalog query for accountant. Existing active/retired source metadata backfill and public absence, refused lossy downgrade, preserved earlier migration guards and complete HTTP opening cycle; other unvalued branch still operates and active positive/position mutations stay fenced.
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_empty_admission.EmptyAdmissionTests.test_sql_orphan_birth_positive_insert_and_mismatched_source_pool_denied inventory_tests.test_empty_admission.EmptyAdmissionTests.test_reader_paging_redaction_and_full_reconciliation_without_current_stock_queries --verbosity 2 --noinput --failfast
+2/2 passed40.699s after strengthening the same cases: nonzero-value/dual-origin pool rejection, plus retirement after21 admissions so the correction is on page2 while page1 total/source/pool/ledger still reconcile across all23 events. Same cases repeated;37 distinct total (11new/26retained). All database suites sequential on same disposable server. No SQLite or mocked successful business write.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrate-all
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run configure-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web (scoped OSM_REBUILD_WEB_PORT preserves8100 binding)
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+All exited0; inventory0014/0015 applied and restricted runtime grants refreshed in independent rebuild config, healthy8100/runtime/login smoke, existing volume/binding preserved. Source identity backfill only; no user-runtime admission/seed/financial/stock command or authenticated real-data manual acceptance. No new HTTP/UI/ERP role/dependency or browser rerun. Old writers are intentionally rejected by new required source fields until service/grant/container update; no zero-downtime production migration acceptance inferred.
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Passed2026-11-17: rebuild dependency/evidence and negative controls; discovery781 tracked legacy files,10 source-linked acceptance specifications,6 boundaries; git diff --check exit0 (line-ending warnings only). Staged scope/secret audit and cached diff check before local commit. No legacy deletion or inventory refresh.
+Limits: genuine empty admission only, no positive valued mutation, daily movement/partial consumption/COGS, supplier receipt/payable/tax/ref uniqueness writer, UI or general cutover. Current helper supports staged reconciled version1 frozen books; later daily-event kernels must update current-ledger readiness before activation. can_operate=false; zero-row exception is source-bound and never permits positive quantities/reservations or generic flags. Existing source correction is the auditable retirement path; never delete source history. Q17/Q18/official/hosted/device gates remain. No full I01–I20/policy/full-suite/CI/provider compliance, legacy deletion/reset/inventory refresh, copied media/secrets or push.
+
+
+## T175 | failed
+Task: R11
+Step: R11-M05 empty_variant_coverage_source (ADR0079)
+Date: 2026-11-17
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_empty_admission.EmptyAdmissionTests inventory_tests.test_cost_book.CostBookSeedTests inventory_tests.test_value_events.OpeningValueEventTests inventory_tests.test_empty_coverage.EmptyCoverageReviewTests.test_database_role_with_select_and_access_fence_only_can_review_without_writes inventory_tests.test_opening_posting.OpeningPostingTests.test_tracked_pool_freezes_positions_and_movement_but_other_branch_stays_operational inventory_tests.test_opening_posting.OpeningPostingTests.test_atomic_source_value_journal_seal_replay_correction_and_resume inventory_tests.test_opening_workspace.OpeningWorkspaceTests.test_composed_review_approval_reconciliation_correction_resume_and_historical_receipt inventory_tests.test_cost_setup.CostSetupTests.test_additive_guard_migration_and_twenty_row_redacted_read_history purchasing_tests.test_drafts.PurchaseDraftTests.test_additive_guards_preserve_existing_revision_and_materialized_history --verbosity 2 --noinput --failfast
+9 cases ran165.521s:8 passed, same metadata migration case errored before retained cases ran. Constraint flushing was placed after ALTER TABLE ENABLE TRIGGER, which also cannot execute with pending FK events. Moved the flush before re-enabling either trigger and before later ALTER, retaining deferred mode afterward. Disposable native PostgreSQL16; no runtime migration or source writes. Not passing evidence; partial passes are not counted twice. Next run targets this migration before repeating the full selected suite.
+
+
+## T174 | failed
+Task: R11
+Step: R11-M05 empty_variant_coverage_source (ADR0079)
+Date: 2026-11-17
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_empty_admission.EmptyAdmissionTests --verbosity 2 --noinput --failfast
+9 cases ran160.332s:8 passed,1 error in additive old-source backfill/round-trip case, then failfast. PostgreSQL rejected ALTER inventory_costpool because newly assigned FK links still had pending deferred trigger checks. Migration prepare now explicitly flushes deferred constraints before ALTER and restores deferred mode. No constraint disabled to accept invalid data; metadata backfill and the failed migration remained atomic in disposable native PostgreSQL16,512MB shm, empty-admit-20261117. No user-runtime migration, financial/stock operation, legacy data or provider/CI touched. No milestone accepted from this run; partial8 passes not counted twice.
+
+
 ## T173 | passed
 Task: R11
 Step: R11-M05 empty_variant_coverage_review only (ADR0078); book/events/M05/R11 in_progress
