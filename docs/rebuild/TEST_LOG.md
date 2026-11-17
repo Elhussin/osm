@@ -1,5 +1,88 @@
 # سجل الاختبارات
 
+## T192 | passed
+Task: R11
+Step: R11-M05 sale_delivery_cost_source after-seal rollback refinement (ADR0083)
+Date: 2026-11-17
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_delivery_posting.ValuedDeliveryPostingTests.test_missing_journal_audit_failure_and_duplicate_physical_change_roll_back_everything --verbosity 2 --noinput --failfast
+Result:1 PostgreSQL case passed31.140s, exit0. Overlaps T191; not a53rd distinct case. Added hook observes actual sealed value source and updated CostPool(version2/value8.51/quantity1), throws immediately before service return and proves complete rollback of source/allocations/stock/reservations/journal/counter/audit/pools. Earlier missing reservation/movement/journal, audit failure and duplicate physical mutation probes also rerun. No mocked successful cost/posting result or user-runtime source command.
+
+## T191 | passed
+Task: R11
+Step: R11-M05 sale_delivery_cost_source private kernel only (ADR0083); parent events/book/M05/R11 in_progress
+Date: 2026-11-17
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_delivery_posting.ValuedDeliveryPostingTests inventory_tests.test_delivery_cost_storage.DeliveryCostStorageTests inventory_tests.test_delivery_cost.DeliveryCostReviewTests inventory_tests.test_delivery_cost_business.BusinessDeliveryCostPlanTests inventory_tests.test_cost_book.CostBookSeedTests.test_additive_migration_preserves_opening_and_no_public_epoch_tables inventory_tests.test_cost_setup.CostSetupTests.test_additive_guard_migration_and_twenty_row_redacted_read_history inventory_tests.test_empty_admission.EmptyAdmissionTests.test_source_history_blocks_lossy_downgrade_and_old_book_additive_backfill inventory_tests.test_opening_posting.OpeningPostingTests.test_additive_guards_preserve_existing_stock_setup_and_public_absence inventory_tests.test_value_events.OpeningValueEventTests.test_additive_backfill_active_retired_epochs_preserves_sources_pools_and_public_absence inventory_tests.test_value_events.OpeningValueEventTests.test_restricted_runtime_seed_and_correction_but_no_direct_transitions inventory_tests.test_value_events.OpeningValueEventTests.test_source_events_retirement_versions_and_reconciliation_without_reposting inventory_tests.test_value_events.OpeningValueEventTests.test_independent_same_key_and_competing_corrections_consume_source_once inventory_tests.test_empty_admission.EmptyAdmissionTests.test_absent_balance_atomic_birth_shared_pool_event_and_no_quantity_or_financial_post finance_tests.test_journals.JournalTests.test_unbalanced_revision_then_balanced_posting_and_frozen_account_snapshot finance_tests.test_journals.JournalTests.test_reversal_in_later_period_preserves_disabled_accounts_and_original sales_tests.test_payments.CashPaymentTests.test_partial_full_collection_posting_and_no_fiscal_stock_side_effect sales_tests.test_returns.SaleReturnTests.test_combined_return_and_full_correction_preserve_originals_and_match_cash sales_tests.test_deliveries.SaleDeliveryTests.test_delivery_and_full_correction_preserve_stock_source_and_financial_history sales_tests.test_invoices.InvoiceCoreTests.test_activation_closed_without_writes_or_counter_consumption --verbosity 2 --noinput --failfast
+Result:52 distinct PostgreSQL cases passed1215.674s, exit0 (17new/35retained). Native disposable PostgreSQL16/512MB, owned4a15de8d85c2, no legacy/user DB. T184/T185/T187/T188/T190 failures and narrow smokes T186/T189 retained; partial/smoke overlaps not added to the52 count. Actual cashier known cost, grouped residual, changed-average saved zero/nonzero correction, service/zero journal absence, tracking, actor/intent replay/live scope/company/superuser denial, native forged-plan rejection, missing effects/audit/duplicate mutation rollback, independent same-key/competing correction, positive restricted-runtime posting/correction with forbidden pool/allocation/generic-JE SQL, actual-history lossy downgrade refusal, accountant readonly history without current stock/reservation/catalog SELECT and constant history query count, HTTP generic-source reversal hidden/denied and cashier financial denial verified.35 retained include changed migration probes, reserved storage/financial review/business redaction, opening/empty source/runtime/concurrency, manual journals/disabled-account reversal, old local cash collection/return/delivery/correction and default closed fiscal activation.
+Limitations: private source kernel only, not public valued POS/returns/all-stock activation, current-book lifecycle/capacity release, full hosted CI, official SDK/provider/device or authenticated real-user acceptance. Invoice fixtures isolate ONLY closed fiscal readiness and persist actual local invoice/payment/GL/reservation/delivery records; failure injection is rollback proof, not fabricated success. No new ERP role/general cashier financial grant or network call under locks.
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run check
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run migrations-check
+Result: passed, no system issues or ungenerated model changes; pending-delivery index matches migration state.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run migrate-all
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run configure-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web (temporary process OSM_REBUILD_WEB_PORT preserved existing8100 binding and restored afterward)
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+Result: passed; inventory0017/0018+finance0015 migrated, constrained grants refreshed, web healthy/non-root/runtime-only, excluded secrets/invalid-host controls, detached crypto and tenant login accessible. Existing independent volume preserved, no user-runtime source/stock/financial commands or seeds. Crypto proves no certificate trust or issuance authority.
+Command: piped readonly metadata assertions into docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python manage.py shell
+Result:1 ready tenant verified; current_user optics_rebuild_runtime, allocation INSERT true/UPDATE false/DELETE false, guarded CostPool.balance_version UPDATE true, pending-delivery index present, no public.inventory_costdeliveryallocation. No business writes or identities/credentials printed. These metadata checks supplement the actual restricted-role positive/negative native tests, not a separate posting acceptance.
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Result: passed;781 tracked legacy files,10 linked acceptance specifications,6 classification boundary checks. Static dependency/evidence/discovery validation only; no legacy changes/deletions, blind inventory refresh or migration removal.
+
+
+## T190 | failed
+Task: R11
+Step: R11-M05 sale_delivery_cost_source full regression attempt, unfinished
+Date: 2026-11-17
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_delivery_posting.ValuedDeliveryPostingTests inventory_tests.test_delivery_cost_storage.DeliveryCostStorageTests inventory_tests.test_delivery_cost.DeliveryCostReviewTests inventory_tests.test_delivery_cost_business.BusinessDeliveryCostPlanTests inventory_tests.test_cost_book.CostBookSeedTests.test_additive_migration_preserves_opening_and_no_public_epoch_tables inventory_tests.test_cost_setup.CostSetupTests.test_additive_guard_migration_and_twenty_row_redacted_read_history inventory_tests.test_empty_admission.EmptyAdmissionTests.test_source_history_blocks_lossy_downgrade_and_old_book_additive_backfill inventory_tests.test_opening_posting.OpeningPostingTests.test_additive_guards_preserve_existing_stock_setup_and_public_absence inventory_tests.test_value_events.OpeningValueEventTests.test_additive_backfill_active_retired_epochs_preserves_sources_pools_and_public_absence inventory_tests.test_value_events.OpeningValueEventTests.test_restricted_runtime_seed_and_correction_but_no_direct_transitions inventory_tests.test_value_events.OpeningValueEventTests.test_source_events_retirement_versions_and_reconciliation_without_reposting inventory_tests.test_value_events.OpeningValueEventTests.test_independent_same_key_and_competing_corrections_consume_source_once inventory_tests.test_empty_admission.EmptyAdmissionTests.test_absent_balance_atomic_birth_shared_pool_event_and_no_quantity_or_financial_post finance_tests.test_journals.JournalTests.test_unbalanced_revision_then_balanced_posting_and_frozen_account_snapshot finance_tests.test_journals.JournalTests.test_reversal_in_later_period_preserves_disabled_accounts_and_original sales_tests.test_payments.CashPaymentTests.test_partial_full_collection_posting_and_no_fiscal_stock_side_effect sales_tests.test_returns.SaleReturnTests.test_combined_return_and_full_correction_preserve_originals_and_match_cash sales_tests.test_deliveries.SaleDeliveryTests.test_delivery_and_full_correction_preserve_stock_source_and_financial_history sales_tests.test_invoices.InvoiceCoreTests.test_activation_closed_without_writes_or_counter_consumption --verbosity 2 --noinput --failfast
+Result:20 cases ran440.832s,19 passed/1 existing storage-probe message assertion failed. All17 new native kernel cases passed in this attempt, but no complete suite acceptance. The new0018 downgrade correctly refused retained allocation history before removing guards; its message omitted the established word lossy expected by the existing storage test. Changed only the new unshipped migration error text to Refuse lossy downgrade with valued delivery history; refusal/data-preservation checks unchanged. Re-run complete52 selection; partial cases not additional passing evidence.
+
+## T189 | passed
+Task: R11
+Step: R11-M05 sale_delivery_cost_source runtime/failure focus only, unfinished
+Date: 2026-11-17
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_delivery_posting.ValuedDeliveryPostingTests.test_restricted_runtime_positive_post_and_correction_immutable_cost_and_no_generic_je_reverse inventory_tests.test_delivery_posting.ValuedDeliveryPostingTests.test_missing_journal_audit_failure_and_duplicate_physical_change_roll_back_everything --verbosity 2 --noinput --failfast
+Result:2 PostgreSQL cases passed39.494s after native-seal ordering fix: actual restricted runtime forward/correction with denied generic app and direct SQL JE reversal, pool/history edits; missing journal/movement/reservation effect, injected audit failure and duplicate physical update all rolled back. Subsequent partial pending-source index and UI source-action checks require final regression; not complete source acceptance, no user-runtime commands or fiscal/provider evidence.
+
+## T188 | failed
+Task: R11
+Step: R11-M05 sale_delivery_cost_source, unfinished
+Date: 2026-11-17
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_delivery_posting.ValuedDeliveryPostingTests inventory_tests.test_delivery_cost_storage.DeliveryCostStorageTests --verbosity 2 --noinput --failfast
+Result:10 cases ran217.198s,9 passed/1 restricted-runtime error: invoker cost completion directly called native sales_assert_delivery, which requires sales_saledelivery UPDATE and is normally run only by the existing protected sales constraint trigger. Moved native delivery completion before cost completion in the owning atomic service and require already-sealed delivery in the invoker cost checker. No new UPDATE grant or new SECURITY DEFINER; history permissions retained. No full acceptance or user-runtime source writes from this run.
+
+## T187 | failed
+Task: R11
+Step: R11-M05 sale_delivery_cost_source expanded kernel, unfinished
+Date: 2026-11-17
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_delivery_posting.ValuedDeliveryPostingTests inventory_tests.test_delivery_cost_storage.DeliveryCostStorageTests --verbosity 2 --noinput --failfast
+Result:6 cases ran132.995s,5 passed/1 assertion failed. Partial/saved-zero-and-nonzero correction and exact constant query-count assertion passed, but arbitrary total query ceiling40 failed against48 including existing current-authorization queries. Removed that uninformed absolute ceiling while retaining exact equal counts across growing history (the actual N+1 requirement), with no scoped authorization checks removed. Added source-completion checks for actual reservation state and mandatory immutable movement, plus native valued-reservation fencing and explicit missing-effect probes after code review. No full acceptance from this run.
+
+## T186 | passed
+Task: R11
+Step: R11-M05 sale_delivery_cost_source narrow native smoke only, unfinished
+Date: 2026-11-17
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_delivery_posting.ValuedDeliveryPostingTests --verbosity 2 --noinput --failfast
+Result:2 PostgreSQL cases passed48.655s: actual cashier known-cost stock/value/COGS delivery with saved-cost correction, and same-variant residual allocation/reversal. Not full kernel acceptance. Further SQL-forgery/rollback/runtime/ACL/tracking/concurrency/migration/read controls and correction-headroom implementation remain to verify. Fixture isolates only default closed fiscal readiness for actual local invoice/payment/reservation/GL records; no official/fiscal activation or user-runtime source command inferred.
+
+## T185 | failed
+Task: R11
+Step: R11-M05 sale_delivery_cost_source, unfinished
+Date: 2026-11-17
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_delivery_posting.ValuedDeliveryPostingTests --verbosity 2 --noinput --failfast
+Result:1 case errored21.623s before source insertion: PL/pgSQL loop variables r/g also appeared as JSON set-returning table aliases in nested SQL, producing ambiguous-column rejection. Explicit use_column resolution added to new guard functions so SQL aliases resolve to row values and otherwise scoped loop variables remain variables. Full actual PostgreSQL source/mutation tests still required; no acceptance or production migration from this run.
+
+## T184 | failed
+Task: R11
+Step: R11-M05 sale_delivery_cost_source atomic kernel, unfinished
+Date: 2026-11-17
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_delivery_posting.ValuedDeliveryPostingTests --verbosity 2 --noinput --failfast
+Result:1 case errored9.645s during tenant migration function compilation, no posting executed. PL/pgSQL IF expression needed parentheses around CASE expressions. Parenthesized CASE expressions in new unshipped0018 only; no existing deployed migration changed. No acceptance from this run; actual writer remains unverified.
+
 ## T183 | passed
 Task: R11
 Step: R11-M05 sale_delivery_cost_source STORAGE VERIFICATION ONLY (ADR0082); source/events/book/M05/R11 remain in_progress, no new completed functional milestone

@@ -75,24 +75,7 @@ def _plan(actor_id,invoice,epoch_id,lines):
     selected=_lines(lines)
     if invoice.currency!='SAR' or invoice.order.state!='confirmed' or InvoiceReversal.objects.filter(invoice=invoice).exists() or outstanding(invoice)!=0:
         raise ValidationError('يلزم مستند مؤكد غير معكوس ومسدد بالكامل قبل مراجعة تكلفة التسليم.')
-    epoch=CostEpoch.objects.filter(pk=epoch_key,opening__branch_id=branch_id,opening__correction__isnull=True,sealed=True).first()
-    if epoch is None:raise PermissionDenied
-    book=_epoch_detail(branch_id,epoch.pk)
-    if not all(book[k] for k in ('source_match','pool_match','ledger_match')):
-        raise ValidationError('دفتر التكلفة لا يطابق مصادره وقيوده.')
-    day=timezone.localdate()
-    setup=CostSetupRevision.objects.filter(branch_id=branch_id).select_related('inventory_asset','cogs').order_by('-version').first()
-    if not setup or setup.pk!=epoch.opening.setup_id or setup.method!='moving_average' or setup.state!='configured' or setup.effective_on>day:
-        raise ValidationError('يلزم إعداد تكلفة نافذ مطابق للحقبة.')
-    codes={role:getattr(setup,role).code if getattr(setup,role) else None for role in ('inventory_asset','cogs')}
-    if None in codes.values() or len(set(codes.values()))!=2:raise ValidationError('حسابا المخزون والتكلفة مطلوبان ومستقلان.')
-    accounts=_accounts([{'account_code':code} for code in codes.values()])
-    mapped={role:accounts[code] for role,code in codes.items()}
-    if any((mapped[role].kind,mapped[role].normal_side)!=expected for role,expected in
-           (('inventory_asset',('asset','debit')),('cogs',('expense','debit')))):
-        raise ValidationError('تصنيف حسابات المخزون والتكلفة غير صالح.')
-    period=AccountingPeriod.objects.filter(starts_on__lte=day,ends_on__gte=day).exclude(state='void').first()
-    if period is None or period.state!='open':raise ValidationError('تاريخ التسليم يحتاج فترة مالية مفتوحة.')
+    epoch,setup,mapped,period,day=_context(branch_id,epoch_key)
     payload=invoice.order_revision.quote.payload
     holds={h.position:h.reservation for h in invoice.order_revision.holds.select_related('reservation__variant__product')
         .defer('reservation__variant__base_price')}
@@ -136,7 +119,7 @@ def _plan(actor_id,invoice,epoch_id,lines):
             pg['quantity']+=quantity;pg['line_count']+=1
         rows.append(dict(position=pos,quantity=quantity,sku=catalog['sku'],stock=True,variant_id=str(variant.pk),
             variant_version=variant.version,product_version=variant.product.version,unit=variant.unit,
-            reservation_id=str(hold.pk),reservation_version=hold.version,held=hold.held,
+            reservation_id=str(hold.pk),reservation_version=hold.version,held=hold.held,issued=hold.issued,released=hold.released,cancelled=hold.cancelled,
             position_id=str(physical.pk) if physical else None,position_version=physical.version if physical else None,
             position_on_hand=physical.on_hand if physical else None,position_reserved=physical.reserved if physical else None))
     total=0
@@ -174,3 +157,25 @@ def _review_result(snapshot,expected_snapshot):
         raise ValidationError('تغيرت مصادر أو إصدارات مراجعة التسليم؛ أعد المراجعة.')
     return dict(snapshot=snapshot,fingerprint=hashlib.sha256(raw.encode()).hexdigest(),can_deliver=False,can_post=False,
         stock_effects=False,journal_effects=False)
+
+
+def _context(branch_id,epoch_id):
+    epoch=CostEpoch.objects.filter(pk=epoch_id,opening__branch_id=branch_id,opening__correction__isnull=True,sealed=True).first()
+    if epoch is None:raise PermissionDenied
+    book=_epoch_detail(branch_id,epoch.pk)
+    if not all(book[k] for k in ('source_match','pool_match','ledger_match')):
+        raise ValidationError('دفتر التكلفة لا يطابق مصادره وقيوده.')
+    day=timezone.localdate()
+    setup=CostSetupRevision.objects.filter(branch_id=branch_id).select_related('inventory_asset','cogs').order_by('-version').first()
+    if not setup or setup.pk!=epoch.opening.setup_id or setup.method!='moving_average' or setup.state!='configured' or setup.effective_on>day:
+        raise ValidationError('يلزم إعداد تكلفة نافذ مطابق للحقبة.')
+    codes={role:getattr(setup,role).code if getattr(setup,role) else None for role in ('inventory_asset','cogs')}
+    if None in codes.values() or len(set(codes.values()))!=2:raise ValidationError('حسابا المخزون والتكلفة مطلوبان ومستقلان.')
+    accounts=_accounts([{'account_code':code} for code in codes.values()])
+    mapped={role:accounts[code] for role,code in codes.items()}
+    if any((mapped[role].kind,mapped[role].normal_side)!=expected for role,expected in
+           (('inventory_asset',('asset','debit')),('cogs',('expense','debit')))):
+        raise ValidationError('تصنيف حسابات المخزون والتكلفة غير صالح.')
+    period=AccountingPeriod.objects.filter(starts_on__lte=day,ends_on__gte=day).exclude(state='void').first()
+    if period is None or period.state!='open':raise ValidationError('تاريخ التسليم يحتاج فترة مالية مفتوحة.')
+    return epoch,setup,mapped,period,day

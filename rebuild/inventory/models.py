@@ -223,7 +223,7 @@ class CostOpeningLine(models.Model):
 
 
 class CostEpoch(models.Model):
-    """Opening-derived book seed. Operating movement writers remain disabled."""
+    """Opening-derived book. General valued cutover remains disabled."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     opening = models.OneToOneField(CostOpening, on_delete=models.PROTECT, related_name="cost_epoch")
     operation_key = models.UUIDField(unique=True)
@@ -262,12 +262,14 @@ class CostValueEvent(models.Model):
     delivery = models.OneToOneField("sales.SaleDelivery", null=True, on_delete=models.PROTECT, related_name="cost_event")
     empty_source = models.OneToOneField("CostEmptyAdmission", null=True, on_delete=models.PROTECT, related_name="value_event")
     reverses = models.OneToOneField("self", null=True, on_delete=models.PROTECT, related_name="correction")
+    delivery_snapshot = models.JSONField(null=True)
     operation_key = models.UUIDField(unique=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     created_at = models.DateTimeField(auto_now_add=True)
     sealed = models.BooleanField(default=False)
 
     class Meta:
+        indexes = [models.Index(fields=["delivery"],condition=Q(delivery__isnull=False,sealed=False),name="inventory_pending_delivery")]
         constraints = [models.CheckConstraint(condition=Q(source__isnull=False,empty_source__isnull=True,delivery__isnull=True)|Q(source__isnull=True,empty_source__isnull=False,delivery__isnull=True)|Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=False), name="inventory_value_event_one_source")]
 
 

@@ -80,3 +80,8 @@ T180:27 distinct PostgreSQL cases passed (6new/21retained); business_delivery_co
 ADR0082 implements additive tenant delivery source/allocation storage within sale_delivery_cost_source; this milestone stays in_progress with no completion evidence assigned. Both owner and runtime delivery-value writes stay denied pending full atomic writer/reversal and deferred physical/value/COGS SQL completion. Existing opening/empty sources and unvalued history are preserved. Remaining initial source allocations, actor/intent-bound replay, source consumption/reversal, stock/pool/JE versions, runtime/rollback/concurrency/reconciliation and all adapter/cutover acceptance are still required.
 
 T183:17 distinct PostgreSQL cases passed (5new/12retained), storage/denial/migration/old-source boundaries only. Live runtime metadata confirms SELECT-only allocation storage and no public table. sale_delivery_cost_source and events/book/M05/R11 remain in_progress, with completion evidence intentionally unset until the full writer acceptance is met.
+
+
+## 2026-11-17 — ADR0083
+
+ADR0083/T191/T192 closes sale_delivery_cost_source ONLY: private actual delivery/typed source/initial allocation/physical/pool/COGS atomicity and full saved-cost correction, current business authority, failure/SQL/runtime/concurrency/history controls. No partial-return-cost adapter or public valued-route activation. Next operating_book_lifecycle must replace version1-only coverage/admission/retirement assumptions with current source-aware evidence and resolve technical capacities while retaining correction headroom. All further stock/sales/returns adapters, combined purchase posting/UI and composed cutover remain required; parent events/book/M05/R11 stay in_progress.

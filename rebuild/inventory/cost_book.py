@@ -1,4 +1,4 @@
-"""Opening-derived immutable epoch seeds; not an operating movement writer."""
+"""Opening-derived cost book and saved-source reconciliation."""
 import hashlib
 import json
 import uuid
@@ -82,11 +82,23 @@ def _epoch_detail(branch_id, target, *, page=1):
     active = not hasattr(row.opening, 'correction')
     pools = list(row.pools.order_by('variant_id').values('id','variant_id','opening_line_id','empty_source_id',
         'quantity','value','version','balance_version','reserved')[:501])
-    events = list(row.events.select_related('source','empty_source').all()[:503])
+    from django.db.models import Prefetch
+    from sales.models import SaleDeliveryLine
+    from django.db import DatabaseError
+    events = list(row.events.select_related('source','empty_source','delivery').prefetch_related(
+        Prefetch('delivery__lines',queryset=SaleDeliveryLine.objects.select_related('cost_allocation__value_line','stock_event__movement'))).all()[:2001])
+    events_by_id={event.pk:event for event in events}
+    daily_ledger_good=True
+    if any(event.delivery_id for event in events):
+        try:
+            with transaction.atomic(),connection.cursor() as cursor:
+                cursor.execute('SELECT inventory_assert_delivery_journal(id) FROM inventory_costvalueevent WHERE epoch_id=%s AND delivery_id IS NOT NULL',[row.pk])
+                cursor.fetchall()
+        except DatabaseError:daily_ledger_good=False
     events.sort(key=lambda e:(2 if e.reverses_id else 1 if e.empty_source_id else 0,e.created_at,str(e.pk)))
     all_lines = list(CostValueLine.objects.filter(event__epoch=row).order_by('pool_id').values('id','event_id','pool_id',
         'empty_source_id','reverses_id','before_quantity','after_quantity','before_value','after_value','before_version','after_version',
-        'source_line__opening_id','source_line__variant_id','source_line__quantity','source_line__value')[:1501])
+        'delivery_id','source_line__opening_id','source_line__variant_id','source_line__quantity','source_line__value')[:80001])
     by_event = {}
     for line in all_lines:by_event.setdefault(line['event_id'],[]).append(line)
     by_pool = {p['id']:p for p in pools}
@@ -94,11 +106,14 @@ def _epoch_detail(branch_id, target, *, page=1):
     empty_pools = [p for p in pools if p['empty_source_id']]
     chain = {}; initial = {}; history = []
     root = next((e for e in events if e.source_id==row.opening_id),None)
-    source_good = len(pools)<=500 and len(events)<=502 and len(all_lines)<=1500 and root is not None
-    source_good = source_good and len(events)==1+len(empty_pools)+(not active)
+    source_good = len(pools)<=500 and len(events)<=2000 and len(all_lines)<=80000 and root is not None
+    source_good = source_good and len(events)==1+len(empty_pools)+(not active)+sum(bool(e.delivery_id) for e in events)
     for event in events:
         lines = by_event.get(event.pk,[])
-        if event.empty_source_id:
+        if event.delivery_id:
+            from .delivery_history import matches
+            good=matches(event,lines,events_by_id,by_event);kind='delivery_correction' if event.reverses_id else 'delivery';day=event.delivery_snapshot.get('day') if isinstance(event.delivery_snapshot,dict) else None
+        elif event.empty_source_id:
             origin = event.empty_source
             good = origin.sealed and origin.epoch_id==row.pk and event.reverses_id is None and len(lines)==1
             kind = 'empty'; day=timezone.localtime(origin.created_at).date()
@@ -115,7 +130,8 @@ def _epoch_detail(branch_id, target, *, page=1):
             if pool is None:source_good=False;continue
             before=(line['before_quantity'],line['before_value'],line['before_version'])
             after=(line['after_quantity'],line['after_value'],line['after_version'])
-            source_good = source_good and before==chain.get(pool['id'],(0,Decimal(0),0))
+            if event.delivery_id:
+                continue
             if pool['empty_source_id']:
                 good = line['empty_source_id']==pool['empty_source_id'] and line['source_line__opening_id'] is None
                 good = good and before[:2]==(0,0) and after[:2]==(0,0)
@@ -130,10 +146,13 @@ def _epoch_detail(branch_id, target, *, page=1):
                 good = good and line['reverses_id'] is None and before==(0,0,0) and after[2]==1
                 initial[pool['id']]=line['id']
             source_good = source_good and good
-            chain[pool['id']]=after
-        history.append(dict(id=event.pk,source_id=event.source_id,empty_source_id=event.empty_source_id,
+        history.append(dict(id=event.pk,source_id=event.source_id,empty_source_id=event.empty_source_id,delivery_id=event.delivery_id,
             kind=kind,reverses_id=event.reverses_id,day=day,
             value_delta=sum((line['after_value']-line['before_value'] for line in lines),Decimal(0)),lines=lines))
+    for line in sorted(all_lines,key=lambda l:(str(l['pool_id']),l['before_version'])):
+        before=(line['before_quantity'],line['before_value'],line['before_version']);after=(line['after_quantity'],line['after_value'],line['after_version'])
+        source_good=source_good and before==chain.get(line['pool_id'],(0,Decimal(0),0))
+        chain[line['pool_id']]=after
     pool_good = len(chain)==len(pools) and all(chain.get(p['id'])==(p['quantity'],p['value'],p['version']) for p in pools)
     original_journal,ledger_good,ledger_net=_journal(row.opening)
     if not active:
@@ -143,8 +162,10 @@ def _epoch_detail(branch_id, target, *, page=1):
             from finance.models import JournalEntry
             ledger_good=ledger_good and original_journal is not None and JournalEntry.objects.get(pk=correction_journal['id']).reverses_id==original_journal['id']
         ledger_net+=delta
+    ledger_net+=sum((e['value_delta'] for e in history if e['kind'] in ('delivery','delivery_correction')),Decimal(0))
+    ledger_good=ledger_good and all(e.sealed for e in events if e.delivery_id)
     total=sum((p['value'] for p in pools),Decimal(0));value_net=sum((e['value_delta'] for e in history),Decimal(0))
     event_history=Paginator(history,20).get_page(page)
     return dict(id=row.pk,opening_id=row.opening_id,branch_id=branch_id,sealed=row.sealed,active=active,can_operate=False,
         total=total,original_total=row.opening.total,pools=pools,events=list(event_history.object_list),history=event_history,
-        event_count=len(events),source_match=source_good,pool_match=pool_good,ledger_match=ledger_good and ledger_net==value_net==total)
+        event_count=len(events),source_match=source_good,pool_match=pool_good,ledger_match=ledger_good and daily_ledger_good and ledger_net==value_net==total)

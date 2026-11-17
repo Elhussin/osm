@@ -13,7 +13,7 @@ from django.utils import timezone
 from inventory_tests import test_delivery_cost as fixtures
 
 
-LATEST=('inventory','0016_delivery_cost_source_storage')
+LATEST=('inventory','0018_delivery_source_guards')
 PREVIOUS=('inventory','0015_empty_coverage_guards')
 
 
@@ -81,7 +81,7 @@ class DeliveryCostStorageTests(TransactionTestCase):
             self.assertFalse(CostValueEvent.objects.exclude(delivery=None).exists())
             self.assertTrue(self.detail(epoch)['ledger_match'])
 
-    def test_runtime_storage_select_only_and_unopened_source_gate_but_existing_correction_works(self):
+    def test_runtime_guarded_insert_and_immutable_history_but_existing_correction_works(self):
         with tenant_context(self.f.a):
             delivery,opening,epoch=self.sources();role='qa_delivery_store_'+uuid.uuid4().hex[:10]
             with connection.cursor() as cursor:
@@ -93,14 +93,17 @@ class DeliveryCostStorageTests(TransactionTestCase):
                 with transaction.atomic(),connection.cursor() as cursor:
                     cursor.execute(sql.SQL('SET LOCAL ROLE {}').format(sql.Identifier(role)))
                     self.assertEqual(CostDeliveryAllocation.objects.count(),0)
-                    for privilege in ('INSERT','UPDATE','DELETE','TRUNCATE'):
+                    cursor.execute("SELECT has_table_privilege(current_user,'inventory_costdeliveryallocation','INSERT')")
+                    self.assertTrue(cursor.fetchone()[0])
+                    for privilege in ('UPDATE','DELETE','TRUNCATE'):
                         cursor.execute("SELECT has_table_privilege(current_user,'inventory_costdeliveryallocation',%s)",[privilege])
                         self.assertFalse(cursor.fetchone()[0])
                 for query in ('INSERT INTO inventory_costdeliveryallocation(id,quantity,value,delivery_line_id,value_line_id) VALUES (%s,1,0,%s,%s)',
                               'UPDATE inventory_costdeliveryallocation SET value=0 WHERE false',
                               'DELETE FROM inventory_costdeliveryallocation WHERE false',
                               'TRUNCATE inventory_costdeliveryallocation'):
-                    with self.assertRaises(ProgrammingError),transaction.atomic(),connection.cursor() as cursor:
+                    expected=IntegrityError if query.startswith('INSERT') else ProgrammingError
+                    with self.assertRaises(expected),transaction.atomic(),connection.cursor() as cursor:
                         cursor.execute(sql.SQL('SET LOCAL ROLE {}').format(sql.Identifier(role)))
                         params=[uuid.uuid4(),delivery.lines.get().pk,epoch.events.get().lines.get().pk] if query.startswith('INSERT') else None
                         cursor.execute(query,params)

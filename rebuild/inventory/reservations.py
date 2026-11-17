@@ -46,8 +46,8 @@ def _authorize(actor_id, branch_id, action):
     require(actor_id, action, [branch_id])
 
 
-def _event(actor_id, reservation, balance, *, kind, quantity, key, fingerprint, reason, reverses=None, delta=0, position=None):
-    event = ReservationEvent.objects.create(reservation=reservation, kind=kind, quantity=quantity, version=reservation.version,
+def _event(actor_id, reservation, balance, *, kind, quantity, key, fingerprint, reason, reverses=None, delta=0, position=None, event_id=None):
+    event = ReservationEvent.objects.create(id=event_id or uuid.uuid4(), reservation=reservation, kind=kind, quantity=quantity, version=reservation.version,
         held_after=reservation.held, issued_after=reservation.issued, released_after=reservation.released,
         operation_key=key, payload_digest=fingerprint, reason=reason, created_by_id=actor_id, reverses=reverses)
     before = balance.on_hand
@@ -111,7 +111,7 @@ def change_reservation(actor_id, *, reservation_id, kind, expected_version, oper
     return _change_reservation(actor_id, reservation_id=reservation_id, kind=kind, expected_version=expected_version, operation_key=operation_key, reason=reason, quantity=quantity, issue_id=issue_id)
 
 
-def _change_reservation(actor_id, *, reservation_id, kind, expected_version, operation_key, reason, quantity=None, issue_id=None):
+def _change_reservation(actor_id, *, reservation_id, kind, expected_version, operation_key, reason, quantity=None, issue_id=None, event_id=None):
     """Private core for an already authorized inventory or sales operation."""
     if kind not in ("issue", "release", "cancel", "reverse_issue"):
         raise ValidationError("إجراء غير معروف.")
@@ -121,6 +121,8 @@ def _change_reservation(actor_id, *, reservation_id, kind, expected_version, ope
     key, fingerprint, reason, previous = _request(actor_id, operation_key, reason, kind=kind, reservation=reservation.pk,
         version=version, quantity=amount, issue_id=issue_id if kind == "reverse_issue" else None)
     if previous:
+        if event_id is not None and previous.pk != event_id:
+            raise ValidationError("مفتاح الأثر التابع مستخدم خارج مصدر التسليم الحالي.")
         return previous
     if reservation.version != version:
         raise ValidationError("تغير الحجز. حدّث الصفحة قبل إجراء عملية جديدة.")
@@ -156,4 +158,4 @@ def _change_reservation(actor_id, *, reservation_id, kind, expected_version, ope
             reservation.released += amount
     reservation.version += 1
     reservation.save(update_fields=["held", "issued", "released", "cancelled", "version"])
-    return _event(actor_id, reservation, balance, kind=kind, quantity=amount, key=key, fingerprint=fingerprint, reason=reason, reverses=reverses, delta=delta, position=position)
+    return _event(actor_id, reservation, balance, kind=kind, quantity=amount, key=key, fingerprint=fingerprint, reason=reason, reverses=reverses, delta=delta, position=position, event_id=event_id)

@@ -215,3 +215,8 @@ Business delivery costing (ADR0081): the private fenced service derives invoice/
 ## 2026-11-17 — ADR0082
 
 ADR0082: no new ERP permission/role/HTTP/session authority. Delivery-linked value history remains SQL-denied for every caller; new CostDeliveryAllocation runtime privileges are SELECT only, with INSERT/UPDATE/DELETE revoked and no TRUNCATE/DDL. Existing opening/empty value source services retain authorization and invoker guards. Typed fields refer to actual SaleDelivery/Line, never a client source string or saved-plan authorization. Private business costing remains actor/tenant/branch-authorized and confidential under ADR0081.
+
+
+## 2026-11-17 — ADR0083
+
+ADR0083: private costed delivery requires current invoice.read/confirm in the invoice branch; correction additionally payment.reverse. No general stock.issue/cost.read/ledger.post grant for cashier and no new ERP role/session/HTTP writer. Actor/intent-bound replay reauthorizes first; old unvalued receipts cannot become costed. Native invoker guards bind planned reservation/state/event/movement/balance/position/value allocations/COGS to actual delivery. Runtime gains guarded immutable-allocation INSERT and pool completion balance_version only; no sales-history UPDATE. Existing native protected sales completion seals before cost completion. Generic JE reversal is denied by service/HTTP/SQL and hidden in UI. Cost history retains cost.read+ledger.read and uses saved sources, with no current stock/catalog access.
