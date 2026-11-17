@@ -31,3 +31,5 @@ Real PostgreSQL known-cost projection, same-variant aggregate residual/line allo
 Synthetic invoice fixture inherits InvoiceCoreTests.issue_core, which isolates only the currently closed fiscal readiness predicate. Its local invoice/payment/reservation/GL records are actually persisted and validated by PostgreSQL; this is not a mock cost result, a new invoice/delivery writer proof, SDK verification or official fiscal activation. Production guards are unchanged. Exact commands/failures/results belong in TEST_LOG before closing review. Active opening still rejects an actual ordinary delivery after review; no positive valued mutation or COGS source is enabled by this plan.
 
 Accepted readonly review evidence: T178, 13 distinct PostgreSQL cases in232.116s (9 new/4 retained), after retained failed fixture attempt T177. Actual source writer remains pending.
+
+Follow-up ADR0081 shares the exact plan through a private current business-authorized boundary and an explicitly redacted readonly service. Financial review permissions remain unchanged; actual source/COGS writer and global cutover remain pending.

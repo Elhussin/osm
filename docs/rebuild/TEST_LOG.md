@@ -1,5 +1,37 @@
 # سجل الاختبارات
 
+## T180 | passed
+Task: R11
+Step: R11-M05 business_delivery_cost_plan only (ADR0081); sale_delivery_cost_source remains pending, operating_value_events/book/M05/R11 in_progress
+Date: 2026-11-17
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_delivery_cost_business.BusinessDeliveryCostPlanTests inventory_tests.test_delivery_cost.DeliveryCostReviewTests inventory_tests.test_value_events.OpeningValueEventTests sales_tests.test_deliveries.SaleDeliveryTests.test_delivery_and_full_correction_preserve_stock_source_and_financial_history sales_tests.test_invoices.InvoiceCoreTests.test_activation_closed_without_writes_or_counter_consumption --verbosity 2 --noinput --failfast
+Result: 27 distinct PostgreSQL cases passed in846.621s, exit0 (6new/21retained); failed fixture attempt T179 retained, not counted again. Native disposable PostgreSQL16/512MB shm, business-delivery-plan-20261117. Real cashier with catalog_reader revoked and no cost/ledger/manual-stock authority computes private exact source plan; financial review/history remain denied and business response is exactly redacted. Current role/branch/company/accountant+superuser failures precede cost lookup; current account/input/unpaid/missing epoch errors, generic error redaction, same-variant residual and SELECT-only business-table role with access-fence lock/no effects passed. Retained9 financial-review+10 source-event SQL/runtime/migration/concurrency/reconciliation+ordinary delivery/correction+closed fiscal-activation cases passed. Long polling/scheduling interruptions occurred; this is functional evidence, not a performance baseline.
+Scope limitation: fixture isolates only closed fiscal readiness to persist real local invoice/payment/GL/reservations; no new typed delivery-cost source, physical/value/COGS posting/reversal, SDK/provider/official activation, full hosted CI or authenticated browser acceptance. Test-only exception injection checks error redaction, not posting.
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run check
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run migrations-check
+Result: passed, no system issues or model changes. No dependencies/schema/ERP roles/grants/HTTP/UI changed.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web (preserved existing host8100 via temporary process OSM_REBUILD_WEB_PORT, restored afterward)
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+Result: passed, healthy web/non-root/runtime-only/host/secret-exclusion checks, detached crypto and existing tenant login accessible. No user-runtime source/stock/financial commands or seeds; detached crypto grants no certificate trust or issuance authority.
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Command: python rebuild/.tools/check_staged_audit.py
+Command: git diff --cached --check
+Result: passed; 781 tracked legacy files,10 linked acceptance specifications,6 classification boundary checks; staged scope/ignored-artifact/local-secret scan passed. Static plan/discovery only, no ERP scenario inferred. Initial deeper milestone nesting produced checker serialization-depth warnings; lifted the planning prerequisite to the existing milestone level and reran cleanly, without weakening checks. No legacy changes/deletions or inventory refresh.
+
+
+## T179 | failed
+Task: R11
+Step: R11-M05 sale_delivery_cost_source / business_delivery_cost_plan
+Date: 2026-11-17
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_delivery_cost_business.BusinessDeliveryCostPlanTests inventory_tests.test_delivery_cost.DeliveryCostReviewTests inventory_tests.test_value_events.OpeningValueEventTests sales_tests.test_deliveries.SaleDeliveryTests.test_delivery_and_full_correction_preserve_stock_source_and_financial_history sales_tests.test_invoices.InvoiceCoreTests.test_activation_closed_without_writes_or_counter_consumption --verbosity 2 --noinput --failfast
+Result: 2 cases ran65.134s,1 passed/1 failed fixture permission assumption; inherited retail fixture explicitly gives cashier catalog_reader. Revoke that role after source creation in the no-catalog-permission case to prove the stricter business-only boundary. No production role/policy changed. Added accountant grant before revoking cashier in the withdrawal case to retain financial privileges while denying business confirmation. No acceptance from this run. Disposable PostgreSQL16; invoice fixtures isolate closed fiscal activation only, actual local business rows persist; no new posting/compliance evidence.
+
 ## T178 | passed
 Task: R11
 Step: R11-M05 sale_delivery_cost_review only (ADR0080); operating_value_events/book/M05/R11 remain in_progress

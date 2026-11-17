@@ -205,3 +205,8 @@ ADR0051/T110: GET-only invoice-linked diagnostics UI repeats provider.configure 
 ## 2026-11-17 — ADR0080
 
 ADR0080: financial delivery-cost review requires current company catalog.read plus branch cost.read/ledger.read/invoice.read/invoice.confirm/stock.read/stock.issue/ledger.post before invoice lookup. No superuser shortcut or role/grant change. Future automatic delivery COGS must retain normal cashier business authorization with private planning and redacted responses; never grant financial/manual-stock privileges merely to deliver.
+
+
+## 2026-11-17 — ADR0081
+
+Business delivery costing (ADR0081): the private fenced service derives invoice/branch/current epoch after filtering both live invoice.read and invoice.confirm. It does not require catalog/cost/ledger/manual-stock grants for a cashier. Exact cost data stays inside the owning server service; delivery_cost_readiness returns only IDs, positions/quantities and false authority/effect flags, with generic validation failures. Financial review and epoch_detail retain their existing financial scopes. No role templates, grants, HTTP or sessions change.

@@ -201,3 +201,10 @@ ADR0051/T110: GET-only invoice-linked diagnostics UI repeats provider.configure 
 ## 2026-11-17 — ADR0080
 
 T178 / ADR0080: 13 distinct PostgreSQL cases passed (9 new review, 4 retained). Current scope/ownership/revocation/tenant/superuser failures, SELECT-only business-table role with access-fence lock, stale/tampered source and exact no-effect checks passed. Invoice fixtures isolate only closed fiscal readiness; actual local invoice/payment/reservation/GL records persist in PostgreSQL. This does not prove official activation, actual valued delivery posting or full regression.
+
+
+## 2026-11-17 — ADR0081
+
+ADR0081 acceptance scope: real PostgreSQL business-only cashier/private plan vs financial review, exact redacted response, current role+branch withdrawal with retained accountant role/superuser and cross-company denials before cost reads, missing epoch/unpaid/strict input/current-account errors, same-variant residual and SELECT-only business tables with access-fence lock. The invoice fixture isolates only the closed fiscal readiness predicate and persists actual local invoice/payment/GL/reservations. Exception injection checks error redaction only; it proves no posting. Full typed source/stock/value/COGS writer and cutover remain unaccepted.
+
+T180:27 distinct PostgreSQL cases passed (6new/21retained); business_delivery_cost_plan accepted only. sale_delivery_cost_source remains pending; events/book/M05/R11 remain in_progress.

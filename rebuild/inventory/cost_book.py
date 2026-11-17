@@ -63,12 +63,21 @@ def seed_epoch(actor_id, *, branch_id, opening_id, operation_key, reason):
 
 @transaction.atomic
 def epoch_detail(actor_id, *, branch_id, epoch_id, page=1):
+    lock_access(); branch = _branch(actor_id, branch_id)
+    return _epoch_detail(branch.pk, _uuid(epoch_id), page=page)
+
+
+def _epoch_detail(branch_id, target, *, page=1):
+    """Private reconciliation; caller authorizes its workflow under AccessLock.
+
+    Never expose this cost-bearing result as a business delivery response.
+    """
     from django.core.paginator import Paginator
     from django.utils import timezone
     from .models import CostValueLine
-    lock_access(); branch = _branch(actor_id, branch_id)
-    target = _uuid(epoch_id)
-    row = CostEpoch.objects.filter(pk=target, opening__branch=branch).select_related('opening__correction').first()
+    if not connection.in_atomic_block:
+        raise RuntimeError('Cost reconciliation requires the caller transaction and access fence.')
+    row = CostEpoch.objects.filter(pk=target, opening__branch_id=branch_id).select_related('opening__correction').first()
     if row is None: raise PermissionDenied
     active = not hasattr(row.opening, 'correction')
     pools = list(row.pools.order_by('variant_id').values('id','variant_id','opening_line_id','empty_source_id',
@@ -136,6 +145,6 @@ def epoch_detail(actor_id, *, branch_id, epoch_id, page=1):
         ledger_net+=delta
     total=sum((p['value'] for p in pools),Decimal(0));value_net=sum((e['value_delta'] for e in history),Decimal(0))
     event_history=Paginator(history,20).get_page(page)
-    return dict(id=row.pk,opening_id=row.opening_id,branch_id=branch.pk,sealed=row.sealed,active=active,can_operate=False,
+    return dict(id=row.pk,opening_id=row.opening_id,branch_id=branch_id,sealed=row.sealed,active=active,can_operate=False,
         total=total,original_total=row.opening.total,pools=pools,events=list(event_history.object_list),history=event_history,
         event_count=len(events),source_match=source_good,pool_match=pool_good,ledger_match=ledger_good and ledger_net==value_net==total)

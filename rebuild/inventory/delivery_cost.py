@@ -1,10 +1,10 @@
 """Readonly source-aware sale delivery cost plan; never issues stock or posts."""
 import hashlib
 from django.core.exceptions import PermissionDenied,ValidationError
-from django.db import transaction
+from django.db import connection, transaction
 from django.db.models import Sum
 from django.utils import timezone
-from access.authorization import current_company,require
+from access.authorization import current_company,require,visible_branches
 from access.services import lock_access
 from finance.journals import _accounts
 from finance.models import AccountingPeriod
@@ -13,7 +13,7 @@ from sales.deliveries import _lines
 from sales.invoices import invoices_for
 from sales.models import InvoiceReversal,SaleDeliveryLine
 from sales.payments import outstanding
-from .cost_book import _uuid,epoch_detail
+from .cost_book import _uuid,_epoch_detail
 from .cost_setup import _branch
 from .empty_coverage import _canonical
 from .models import CostEpoch,CostPool,CostSetupRevision,StockBalance
@@ -26,21 +26,62 @@ def review_sale_delivery_cost(actor_id,*,branch_id,epoch_id,invoice_id,lines,exp
     lock_access();require(actor_id,'catalog.read');branch=_branch(actor_id,branch_id)
     for action in ('invoice.read','invoice.confirm','stock.read','stock.issue','ledger.post'):
         require(actor_id,action,[branch.pk])
-    invoice_key,epoch_key=_uuid(invoice_id),_uuid(epoch_id)
-    invoice=invoices_for(actor_id).filter(pk=invoice_key,branch=branch).select_related('order','order_revision__quote').only(
+    invoice=_invoice_source(actor_id,invoice_id,branch.pk)
+    return _review_result(_plan(actor_id,invoice,epoch_id,lines),expected_snapshot)
+
+
+def _invoice_source(actor_id,invoice_id,branch_id=None):
+    """Only visible AND currently confirmable invoice branches before source read."""
+    query=invoices_for(actor_id).filter(branch__in=visible_branches(actor_id,'invoice.confirm'))
+    if branch_id is not None:query=query.filter(branch_id=branch_id)
+    invoice=query.filter(pk=_uuid(invoice_id)).select_related('order','order_revision__quote').only(
         'id','order_id','order_revision_id','branch_id','currency','snapshot_digest','payable',
         'order__state','order__version','order_revision__quote_id','order_revision__quote__payload').first()
     if invoice is None:raise PermissionDenied
+    return invoice
+
+
+@transaction.atomic
+def _prepare_sale_delivery_cost(actor_id,*,invoice_id,lines):
+    """Private future writer input, freshly business-authorized, never a receipt.
+
+    Contains confidential cost/account data. Keep inside the owning service;
+    public business responses must use the redacted readiness shell below.
+    Does not authorize a writer or bypass any opening/SQL/fiscal fence.
+    """
+    lock_access()
+    invoice=_invoice_source(actor_id,invoice_id)
+    epoch=CostEpoch.objects.filter(opening__branch_id=invoice.branch_id,
+        opening__correction__isnull=True,sealed=True).first()
+    if epoch is None:raise ValidationError('دفتر تكلفة التسليم غير متاح.')
+    return _plan(actor_id,invoice,epoch.pk,lines)
+
+
+@transaction.atomic
+def delivery_cost_readiness(actor_id,*,invoice_id,lines):
+    """Business-scoped readonly facts, with no costs, source hash or authority."""
+    try:plan=_prepare_sale_delivery_cost(actor_id,invoice_id=invoice_id,lines=lines)
+    except ValidationError:
+        raise ValidationError('مراجعة التسليم غير متاحة؛ يلزم مراجعة البيانات والإعدادات.') from None
+    return dict(invoice_id=plan['invoice_id'],branch_id=plan['branch_id'],
+        lines=[dict(position=row['position'],quantity=row['quantity']) for row in plan['rows']],
+        can_deliver=False,can_post=False,stock_effects=False,journal_effects=False)
+
+
+def _plan(actor_id,invoice,epoch_id,lines):
+    """Shared exact planner. Caller owns current authorization and AccessLock."""
+    if not connection.in_atomic_block:raise RuntimeError('Delivery cost plan requires a fenced transaction.')
+    branch_id=invoice.branch_id;epoch_key=_uuid(epoch_id)
     selected=_lines(lines)
     if invoice.currency!='SAR' or invoice.order.state!='confirmed' or InvoiceReversal.objects.filter(invoice=invoice).exists() or outstanding(invoice)!=0:
         raise ValidationError('يلزم مستند مؤكد غير معكوس ومسدد بالكامل قبل مراجعة تكلفة التسليم.')
-    epoch=CostEpoch.objects.filter(pk=epoch_key,opening__branch=branch,opening__correction__isnull=True,sealed=True).first()
+    epoch=CostEpoch.objects.filter(pk=epoch_key,opening__branch_id=branch_id,opening__correction__isnull=True,sealed=True).first()
     if epoch is None:raise PermissionDenied
-    book=epoch_detail(actor_id,branch_id=branch.pk,epoch_id=epoch.pk)
+    book=_epoch_detail(branch_id,epoch.pk)
     if not all(book[k] for k in ('source_match','pool_match','ledger_match')):
         raise ValidationError('دفتر التكلفة لا يطابق مصادره وقيوده.')
     day=timezone.localdate()
-    setup=CostSetupRevision.objects.filter(branch=branch).select_related('inventory_asset','cogs').order_by('-version').first()
+    setup=CostSetupRevision.objects.filter(branch_id=branch_id).select_related('inventory_asset','cogs').order_by('-version').first()
     if not setup or setup.pk!=epoch.opening.setup_id or setup.method!='moving_average' or setup.state!='configured' or setup.effective_on>day:
         raise ValidationError('يلزم إعداد تكلفة نافذ مطابق للحقبة.')
     codes={role:getattr(setup,role).code if getattr(setup,role) else None for role in ('inventory_asset','cogs')}
@@ -58,7 +99,7 @@ def review_sale_delivery_cost(actor_id,*,branch_id,epoch_id,invoice_id,lines,exp
     used=dict(SaleDeliveryLine.objects.filter(delivery__invoice=invoice,delivery__reverses__isnull=True)
         .values('position').annotate(total=Sum('quantity')).values_list('position','total'))
     variant_ids={holds[r['position']].variant_id for r in selected if r['position'] in holds}
-    balances={b.variant_id:b for b in StockBalance.objects.filter(branch=branch,variant_id__in=variant_ids)}
+    balances={b.variant_id:b for b in StockBalance.objects.filter(branch_id=branch_id,variant_id__in=variant_ids)}
     pools={p.variant_id:p for p in CostPool.objects.filter(epoch=epoch,variant_id__in=variant_ids)}
     rows=[];groups={};physical_groups={};position_cache={}
     for item in selected:
@@ -74,12 +115,12 @@ def review_sale_delivery_cost(actor_id,*,branch_id,epoch_id,invoice_id,lines,exp
             rows.append(dict(position=pos,quantity=quantity,sku=catalog['sku'],stock=False,cost=None))
             continue
         variant=hold.variant
-        if hold.branch_id!=branch.pk or str(hold.variant_id)!=catalog['variant_id'] or variant.unit!=catalog['unit'] \
+        if hold.branch_id!=branch_id or str(hold.variant_id)!=catalog['variant_id'] or variant.unit!=catalog['unit'] \
           or hold.cancelled or hold.held<quantity or not variant.active or not variant.product.active:
             raise ValidationError('الحجز أو الصنف أو الوحدة لم تعد صالحة للتسليم.')
         identity=(variant.pk,hold.position_id)
         if identity not in position_cache:
-            position_cache[identity]=position_for(variant,branch.pk,hold.position_id,for_use=True,lock=False)
+            position_cache[identity]=position_for(variant,branch_id,hold.position_id,for_use=True,lock=False)
         physical=position_cache[identity]
         balance=balances.get(variant.pk);pool=pools.get(variant.pk)
         if balance is None or pool is None or (pool.quantity,pool.reserved,pool.balance_version)!=(balance.on_hand,balance.reserved,balance.version):
@@ -117,13 +158,17 @@ def review_sale_delivery_cost(actor_id,*,branch_id,epoch_id,invoice_id,lines,exp
     except CostError as error:raise ValidationError('تكلفة التسليم تتجاوز سعة القيد.') from error
     journal=[] if not total else [dict(account_id=str(mapped[role].pk),debit=total_value if side=='debit' else '0.00',
         credit=total_value if side=='credit' else '0.00') for role,side in (('cogs','debit'),('inventory_asset','credit'))]
-    snapshot=dict(company_id=str(current_company().pk),actor_id=str(actor_id),branch_id=str(branch.pk),epoch_id=str(epoch.pk),
+    snapshot=dict(company_id=str(current_company().pk),actor_id=str(actor_id),branch_id=str(branch_id),epoch_id=str(epoch.pk),
         opening_id=str(epoch.opening_id),invoice_id=str(invoice.pk),invoice_digest=invoice.snapshot_digest,
         order_version=invoice.order.version,order_revision_id=str(invoice.order_revision_id),paid=True,day=day.isoformat(),
         setup_id=str(setup.pk),setup_version=setup.version,period=period_snapshot(period)|{'id':str(period.pk)},
         accounts={role:account_snapshot(account)|{'id':str(account.pk)} for role,account in mapped.items()},
         rows=rows,pools=[groups[k] for k in sorted(groups)],positions=[physical_groups[k] for k in sorted(physical_groups)],
         total_cost=total_value,journal=journal)
+    return snapshot
+
+
+def _review_result(snapshot,expected_snapshot):
     raw=_canonical(snapshot)
     if expected_snapshot is not None and (type(expected_snapshot) is not dict or _canonical(expected_snapshot)!=raw):
         raise ValidationError('تغيرت مصادر أو إصدارات مراجعة التسليم؛ أعد المراجعة.')

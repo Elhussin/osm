@@ -66,3 +66,10 @@ ADR0079/T176: empty_variant_coverage_source accepted with37 PostgreSQL cases (11
 ## 2026-11-17 — ADR0080
 
 ADR0080 / T178: sale_delivery_cost_review accepted, 13 PostgreSQL cases; readonly aggregate exact known cost, residual line allocation and proposed COGS/account/period snapshot. sale_delivery_cost_source remains pending: actual typed delivery/lines and initial allocations, physical/pool/value-event/COGS atomicity, SQL/runtime/concurrency/rollback/reversal proof. Parent operating_value_events/book/M05/R11 remain in_progress; daily valued cutover closed.
+
+
+## 2026-11-17 — ADR0081
+
+ADR0081 adds business_delivery_cost_plan as a prerequisite of sale_delivery_cost_source: one private exact planner for current business delivery authorization, financial review keeps cost scope, business response hides cost/account/source facts. No persisted delivery-cost source, saved allocation, pool transition, COGS, reversal or freeze release follows from this prerequisite. Require those remaining source-writer/SQL/runtime/rollback/concurrency tests before closing sale_delivery_cost_source, book/events/M05/R11.
+
+T180:27 distinct PostgreSQL cases passed (6new/21retained); business_delivery_cost_plan accepted only. sale_delivery_cost_source remains pending; events/book/M05/R11 remain in_progress.
