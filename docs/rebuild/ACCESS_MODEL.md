@@ -220,3 +220,8 @@ ADR0082: no new ERP permission/role/HTTP/session authority. Delivery-linked valu
 ## 2026-11-17 — ADR0083
 
 ADR0083: private costed delivery requires current invoice.read/confirm in the invoice branch; correction additionally payment.reverse. No general stock.issue/cost.read/ledger.post grant for cashier and no new ERP role/session/HTTP writer. Actor/intent-bound replay reauthorizes first; old unvalued receipts cannot become costed. Native invoker guards bind planned reservation/state/event/movement/balance/position/value allocations/COGS to actual delivery. Runtime gains guarded immutable-allocation INSERT and pool completion balance_version only; no sales-history UPDATE. Existing native protected sales completion seals before cost completion. Generic JE reversal is denied by service/HTTP/SQL and hidden in UI. Cost history retains cost.read+ledger.read and uses saved sources, with no current stock/catalog access.
+
+
+## 2026-11-17 — ADR0084
+
+No new ERP permission/role template/session/HTTP writer. Current-book admission/retirement retain existing current cost.configure and branch/source authority; actor/intent replay authorizes before lookup. Three new tenant SECURITY INVOKER helpers receive runtime EXECUTE, PUBLIC EXECUTE revoked; no new table DML/DDL or SECURITY DEFINER grant. Actual sealed opening correction and immutable original initial source, never a later issue or client bypass flag, authorize retirement transitions. Native delivery version checks reserve each saved outstanding inverse and pool retirement headroom. Archived readers keep saved-source reads without new current-stock/catalog access or helper privilege. Public valued stock paths remain fenced.

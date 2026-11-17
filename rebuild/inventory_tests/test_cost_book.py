@@ -214,7 +214,7 @@ class CostBookSeedTests(TransactionTestCase):
             try:
                 MigrationExecutor(connection).migrate([('inventory','0009_cost_opening_guards')])
             finally:
-                MigrationExecutor(connection).migrate([('inventory','0018_delivery_source_guards')])
+                MigrationExecutor(connection).migrate([('inventory','0019_current_book_lifecycle')])
             self.assertEqual(self.core.counts(), before)
             self.assertTrue(seed_epoch(self.f.owner.pk, **self.values(opening)).sealed)
             with connection.cursor() as cursor:
