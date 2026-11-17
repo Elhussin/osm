@@ -1,5 +1,7 @@
 # R02 — نموذج الوصول وملكية البيانات
 
+ADR0077: no new ERP action/role/session/HTTP route. Opening value events are private derivatives of authorized atomic seed_epoch/reverse_opening calls; typed source/reversal/source-line links, unique source consumption and commit-time required events govern authority. Pool retirement writes are restricted completion columns guarded by exact nested source transition, not an activation flag. Current financial reader scope precedes event lookup; no current stock/catalog SQL or replay keys/actors/reasons in DTO.
+
 ADR0076: internal opening-derived CostEpoch/CostPool seed only. Existing cost.configure+branch cost.read/ledger.read/ledger.post/stock.read before source/key lookup; same actor/company/branch/opening/reason-bound historical recovery. Read needs cost.read+ledger.read and materializes saved facts without stock/catalog SQL. No new role, session, identity or HTTP endpoint. Active flag follows original opening correction; can_operate always false.
 
 ADR0075: operating_cost_contract is pure arithmetic with no actor/schema/session/HTTP/permission changes. Future book/adapters must authorize current tenant/branch/actions before source lookup/count/replay, require both transfer branches, and preserve accountant archived-read separation. Immutable Python results grant no source/reversal authority. Existing frozen-opening SQL is unchanged.

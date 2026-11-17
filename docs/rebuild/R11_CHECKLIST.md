@@ -52,3 +52,6 @@ ADR0075/T165 splits M05 without changing its scope: operating_cost_contract acce
 
 
 ADR0076 splits operating_value_book into opening_epoch_seed and operating_value_events. Seed accepts only typed active sealed opening lineage, exact complete physical/source quantities/values/versions, append-only sealed pools, current authorization/idempotency/rollback/concurrency/SQL/runtime/migration evidence. It adds no operating events or empty-variant source. Later events must establish versioned transitions and source-once/journal/physical completion before any adapter or cutover. Opening correction retires seed-only epochs by immutable lineage; future events require a separately tested reversal lifecycle.
+
+
+ADR0077: opening_source_value_events accepted in T171 within the still-in-progress operating_value_events milestone. Typed actual opening/correction event lines and exact retirement1→2 must commit with existing correction/source JE, or all roll back. Reconcile event chain/pool/net ledger and preserve original source data; backfill existing active/retired epochs without new JE. Remaining operating_value_events (non-opening movement portion) must cover all daily source types/partial consumption/empty coverage before adapters or cutover; no active opening freeze bypass.

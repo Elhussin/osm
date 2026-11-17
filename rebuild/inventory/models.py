@@ -246,5 +246,34 @@ class CostPool(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["epoch", "balance"], name="inventory_pool_epoch_balance"),
-            models.CheckConstraint(condition=Q(quantity__gt=0, value__gte=0, version=1, balance_version__gte=1,
-                reserved__gte=0, reserved__lte=F("quantity")), name="inventory_pool_seed_valid")]
+            models.CheckConstraint(condition=Q(quantity__gte=0, value__gte=0, version__gte=1, balance_version__gte=1,
+                reserved__gte=0, reserved__lte=F("quantity")) & (Q(quantity__gt=0) | Q(value=0)), name="inventory_pool_value_valid")]
+
+
+class CostValueEvent(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    epoch = models.ForeignKey(CostEpoch, on_delete=models.PROTECT, related_name="events")
+    source = models.OneToOneField(CostOpening, on_delete=models.PROTECT)
+    reverses = models.OneToOneField("self", null=True, on_delete=models.PROTECT, related_name="correction")
+    operation_key = models.UUIDField(unique=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+    sealed = models.BooleanField(default=False)
+
+
+class CostValueLine(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    event = models.ForeignKey(CostValueEvent, on_delete=models.PROTECT, related_name="lines")
+    pool = models.ForeignKey(CostPool, on_delete=models.PROTECT, related_name="events")
+    source_line = models.OneToOneField(CostOpeningLine, on_delete=models.PROTECT)
+    before_quantity = models.BigIntegerField()
+    after_quantity = models.BigIntegerField()
+    before_value = models.DecimalField(max_digits=18, decimal_places=2)
+    after_value = models.DecimalField(max_digits=18, decimal_places=2)
+    before_version = models.PositiveIntegerField()
+    after_version = models.PositiveIntegerField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["event", "pool"], name="inventory_value_event_pool"),
+            models.CheckConstraint(condition=Q(before_quantity__gte=0, after_quantity__gte=0,
+                before_value__gte=0, after_value__gte=0, after_version=F("before_version")+1), name="inventory_value_line_valid")]

@@ -1,5 +1,31 @@
 # سجل الاختبارات
 
+## T171 | passed
+Task: R11
+Step: R11-M05 opening_source_value_events only (ADR0077); operating_value_events/book/M05/R11 in_progress
+Date: 2026-11-17
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context (allowlisted new value-event module/models/migrations/tests and changed source hooks/grants/current migration regressions)
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_value_events.OpeningValueEventTests inventory_tests.test_cost_book.CostBookSeedTests inventory_tests.test_opening_posting.OpeningPostingTests.test_atomic_source_value_journal_seal_replay_correction_and_resume --verbosity 2 --noinput --failfast
+21/21 passed353.540s on disposable native PostgreSQL16,512MB shm/no host port, value-events-20261117:10new typed source-event cases plus11retained seed/opening cases. Real original event0→source/version1 and actual financial correction event→retired0/version2, source-once/key replay; exact financial event/source/line/pool/ledger reconciliation. Zero/reserved coverage retires without fake JE or changed physical stock; only existing correction JE/counter/audit occurs. Injected event-line/completion failure rolls back source correction/JE/counter/audit/pools. Commit guards reject omitted initial or correction event, orphan/forged/sealed/mutated history and direct pool transitions. Restricted runtime positively seeds/corrects and cannot directly change pools or delete events/lines; same-key/competing correction connections consume original once. Current accountant redaction/live withdrawal before events and no current-stock/catalog SQL; existing owner/company/branch/tenant/superuser/withdrawal/replay proofs retained. Additive active/retired epoch backfill preserves actual source/JE/stock/pool IDs and public-table absence. Trusted pool corruption detected and restored with guard re-enabled. No failed test attempt this slice.
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_value_events.OpeningValueEventTests.test_sql_forged_orphan_late_lines_and_direct_pool_transition_denied inventory_tests.test_value_events.OpeningValueEventTests.test_reconciliation_detects_trusted_pool_drift_without_stock_reads inventory_tests.test_opening_workspace.OpeningWorkspaceTests.test_composed_review_approval_reconciliation_correction_resume_and_historical_receipt inventory_tests.test_cost_setup.CostSetupTests.test_additive_guard_migration_and_twenty_row_redacted_read_history purchasing_tests.test_drafts.PurchaseDraftTests.test_additive_guards_preserve_existing_revision_and_materialized_history --verbosity 2 --noinput --failfast
+5/5 passed86.264s after source-fact comparison refinement and explicit late-line/other-source SQL controls. Same2 new cases repeated plus3additional retained HTTP/setup/purchase migration cases. Trusted source-line value drift now independently sets source_match=false and is restored with its guard before final positive read. Complete opening review/approval/reconciliation/correction/resume/historical HTTP cycle retained; old migration tests restore0013. Suites sequential on same disposable server.
+Distinct relevant24 PostgreSQL cases:10new/14retained; repeated cases not counted twice. No SQLite, mock successful business post, full I01–I20/policy/full-suite/browser/CI/provider acceptance inferred.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrate-all
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run configure-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web (scoped OSM_REBUILD_WEB_PORT preserves8100 binding)
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+All exited0; inventory0012/0013 and runtime completion-column/function grants installed on independent rebuild configuration. Healthy8100, volume/binding preserved; runtime/tenant login smoke passed. Migration backfills only actual existing epoch sources if any; no user-runtime epoch seed/financial correction/stock transaction invoked. No new HTTP/UI/role/dependency or authenticated real-data manual acceptance claimed.
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Passed2026-11-17: rebuild dependency/evidence checks and negative controls, discovery781 tracked legacy files/10 source-linked specifications/6 boundaries, and git diff --check exit0 (line-ending warnings only). Staged scope/secret audit and cached diff check before local commit. No legacy deletion or inventory refresh.
+Limits: initial/retirement events derived from actual opening sources only. Original acquisition facts remain immutable; pools reflect retired coverage, not physical on_hand. Existing opening source correction retires its pool atomically; other pool versions/daily transitions still denied. No genuine empty-variant source, non-opening stock/sales/purchase source consumption, daily COGS/adapters/combined supplier writer or active-opening freeze bypass. can_operate=false. No extra JE, revaluation/legacy history rewrite, compliance/CI/push, reset/media/secrets/deletion or inventory refresh.
+
+
 ## T170 | passed
 Task: R11
 Step: R11-M05 operating_value_book/opening_epoch_seed only (ADR0076); operating_value_book/M05/R11 in_progress

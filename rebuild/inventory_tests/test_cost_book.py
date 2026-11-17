@@ -56,12 +56,14 @@ class CostBookSeedTests(TransactionTestCase):
     def test_correction_keeps_historical_epoch_and_new_opening_has_new_epoch(self):
         with tenant_context(self.f.a):
             opening = self.core.post(); values = self.values(opening)
-            epoch = seed_epoch(self.f.owner.pk, **values); old = list(epoch.pools.values())
+            epoch = seed_epoch(self.f.owner.pk, **values); old = list(opening.lines.values())
             self.core.reverse(opening)
             self.assertEqual(seed_epoch(self.f.owner.pk, **values).pk, epoch.pk)
             view = epoch_detail(self.f.owner.pk, branch_id=self.f.branch.pk, epoch_id=epoch.pk)
             self.assertFalse(view['active']); self.assertFalse(view['can_operate'])
-            self.assertEqual(list(epoch.pools.values()), old)
+            self.assertEqual(list(opening.lines.values()), old)
+            self.assertEqual(list(epoch.pools.values_list('quantity','value','version','reserved')), [(0,0,2,0)])
+            self.assertTrue(view['source_match']); self.assertTrue(view['pool_match']); self.assertTrue(view['ledger_match'])
             with self.assertRaises(PermissionDenied): seed_epoch(self.f.owner.pk, **self.values(opening))
             new = self.core.post(); current = seed_epoch(self.f.owner.pk, **self.values(new))
             self.assertNotEqual(current.pk, epoch.pk)
@@ -212,7 +214,7 @@ class CostBookSeedTests(TransactionTestCase):
             try:
                 MigrationExecutor(connection).migrate([('inventory','0009_cost_opening_guards')])
             finally:
-                MigrationExecutor(connection).migrate([('inventory','0011_cost_epoch_seed_guards')])
+                MigrationExecutor(connection).migrate([('inventory','0013_opening_value_event_guards')])
             self.assertEqual(self.core.counts(), before)
             self.assertTrue(seed_epoch(self.f.owner.pk, **self.values(opening)).sealed)
             with connection.cursor() as cursor:

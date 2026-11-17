@@ -119,4 +119,6 @@ def reverse_opening(actor_id, *, branch_id, opening_id, effective_on, operation_
     _journal(actor_id, row, period, JournalEntry.objects.get(cost_opening=original) if row.total else None)
     audit(actor_id, 'inventory.cost_opening.reversed', row.pk)
     _complete(); row.refresh_from_db()
+    from .value_events import _retire
+    _retire(row)
     return row

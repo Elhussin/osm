@@ -265,7 +265,7 @@ class PurchaseDraftTests(TransactionTestCase):
             first=self.save();before=self.counts();data=copy.deepcopy(first.data)
             MigrationExecutor(connection).migrate([('purchasing','0001_initial')])
             try:self.assertEqual(self.counts(),before)
-            finally:MigrationExecutor(connection).migrate([('inventory','0011_cost_epoch_seed_guards')])
+            finally:MigrationExecutor(connection).migrate([('inventory','0013_opening_value_event_guards')])
             self.assertEqual(self.counts(),before);first.refresh_from_db();self.assertEqual(first.data,data)
             for version in range(1,21):self.save(draft_id=first.draft_id,expected_version=version,reference=f'REV-{version}')
             before=self.counts();one=draft_detail(self.f.owner.pk,branch_id=self.f.branch.pk,draft_id=first.draft_id)
