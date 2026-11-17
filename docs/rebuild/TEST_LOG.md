@@ -1,5 +1,67 @@
 # سجل الاختبارات
 
+## T170 | passed
+Task: R11
+Step: R11-M05 operating_value_book/opening_epoch_seed only (ADR0076); operating_value_book/M05/R11 in_progress
+Date: 2026-11-17
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context (allowlisted new book models/service/migrations/test and changed grants/latest-migration regression files only)
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_cost_book.CostBookSeedTests inventory_tests.test_opening_posting.OpeningPostingTests.test_atomic_source_value_journal_seal_replay_correction_and_resume inventory_tests.test_opening_posting.OpeningPostingTests.test_additive_guards_preserve_existing_stock_setup_and_public_absence inventory_tests.test_cost_setup.CostSetupTests.test_additive_guard_migration_and_twenty_row_redacted_read_history purchasing_tests.test_drafts.PurchaseDraftTests.test_additive_guards_preserve_existing_revision_and_materialized_history --verbosity 2 --noinput --failfast
+14/14 passed217.021s on disposable native PostgreSQL16,512MB shm, no host port, epoch-seed-20261117:10new epoch seed cases plus4retained opening/setup/purchase lifecycle and additive migration cases. Exact opening-line/pool/physical versions/quantities/value, explicit zero and reserved quantity, tracked source snapshots; original stock/JE/counters unchanged and exactly one audit. Actor/intent-bound historical key replay after correction, changed intent/second key rejection, old epoch inactive and new opening creates new epoch. Live tenant/branch/accountant/superuser/ownership/revocation scope before lookup/recovery; accountant saved financial read without current stock/catalog SQL. Independent same-key and competing request connections; injected pool/audit/completion rollback. SQL orphan/inconsistent value/quantity/reserved/version/premature seal/late lines/update/delete denials; restricted runtime positively seeds/seals and cannot delete histories. Source-preserving0009→0011 migration and public-table absence; old-stage migration regressions now restore0011.
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_cost_book.CostBookSeedTests.test_tracked_positions_seeded_and_current_drift_rejected_by_service_and_sql inventory_tests.test_cost_book.CostBookSeedTests.test_restricted_runtime_positive_seed_and_forbidden_mutation inventory_tests.test_cost_book.CostBookSeedTests.test_sql_orphan_forged_pool_sealing_and_immutable_history inventory_tests.test_cost_book.CostBookSeedTests.test_additive_migration_preserves_opening_and_no_public_epoch_tables --verbosity 2 --noinput --failfast
+4/4 passed58.062s after final completion-time physical balance/version check and trusted drift control. Same4 cases repeated,14 distinct total (10new/4retained). Trusted disposable position drift rejects in service and independently in raw SQL completion; restored position version/fence before successful seed. Injected balance-version drift after pool insertion rejects at completion and rolls back source/audit/balance state with fences restored. Never a runtime bypass. Suites sequential on the same disposable server. T166–T169 retain four failed attempts; fixes did not disable constraints.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrate-all
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run configure-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web (scoped OSM_REBUILD_WEB_PORT preserves current8100 binding)
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+Exited0; inventory0010/0011 applied and runtime grants refreshed on independent rebuild configuration; healthy8100 and tenant login/runtime boundaries. No seeded operating epoch or financial/stock operation in user runtime, no authenticated real-data acceptance claimed. No identity/role/dependency/HTTP/UI change or browser rerun.
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Passed2026-11-17: rebuild dependency/evidence and negative controls; discovery781 tracked legacy files,10 linked acceptance specifications,6 boundaries; git diff --check exited0 (line-ending warnings only). Staged scope/secret audit and cached diff check before local commit. No legacy deletion/inventory refresh.
+Limits: opening_epoch_seed only. Pools immutable at version1; no operating events/source consumption/current average mutation, genuine empty-variant source, stock/sales adapters/COGS, purchase receipt/payable writer or freeze release. Opening correction only retires seed lineage; later operating events require new reversal restrictions. No full I01–I20/policy/full-suite/CI/provider compliance claimed, legacy reset/deletion, media/secrets copied or push.
+
+
+## T169 | failed
+Task: R11
+Step: R11-M05 opening_epoch_seed (ADR0076)
+Date: 2026-11-17
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_cost_book.CostBookSeedTests inventory_tests.test_opening_posting.OpeningPostingTests.test_atomic_source_value_journal_seal_replay_correction_and_resume inventory_tests.test_opening_posting.OpeningPostingTests.test_additive_guards_preserve_existing_stock_setup_and_public_absence inventory_tests.test_cost_setup.CostSetupTests.test_additive_guard_migration_and_twenty_row_redacted_read_history purchasing_tests.test_drafts.PurchaseDraftTests.test_additive_guards_preserve_existing_revision_and_materialized_history --verbosity 2 --noinput --failfast
+1 case errored14.082s: PL/pgSQL record variable p shadowed a SQL pool alias before assignment in coverage query. Renamed query alias to seed. No constraint bypass; existing opening stock freeze unchanged.
+Native disposable PostgreSQL16,512MB shm, epoch-seed-20261117; failfast, no milestone accepted. Ignored local log epoch-fourth.log. These are retained failed attempts, not passing database evidence. No user database, legacy source, operating movement, public HTTP writer, provider or CI touched.
+
+## T168 | failed
+Task: R11
+Step: R11-M05 opening_epoch_seed (ADR0076)
+Date: 2026-11-17
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_cost_book.CostBookSeedTests inventory_tests.test_opening_posting.OpeningPostingTests.test_atomic_source_value_journal_seal_replay_correction_and_resume inventory_tests.test_opening_posting.OpeningPostingTests.test_additive_guards_preserve_existing_stock_setup_and_public_absence inventory_tests.test_cost_setup.CostSetupTests.test_additive_guard_migration_and_twenty_row_redacted_read_history purchasing_tests.test_drafts.PurchaseDraftTests.test_additive_guards_preserve_existing_revision_and_materialized_history --verbosity 2 --noinput --failfast
+1 case errored14.219s: shared trigger expression tried to resolve OLD.sealed on pool table, which has no sealed column. Nested table/operation IF confines field access to epoch UPDATE.
+Native disposable PostgreSQL16,512MB shm, epoch-seed-20261117; failfast, no milestone accepted. Ignored local log epoch-third.log. These are retained failed attempts, not passing database evidence. No user database, legacy source, operating movement, public HTTP writer, provider or CI touched.
+
+## T167 | failed
+Task: R11
+Step: R11-M05 opening_epoch_seed (ADR0076)
+Date: 2026-11-17
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_cost_book.CostBookSeedTests --verbosity 2 --noinput --failfast
+1 case errored14.250s: PostgreSQL rejects FOR UPDATE on nullable correction outer join. Source query now select_for_update(of=(self,)), retaining shared AccessLock and source-only lock, no weakened source check.
+Native disposable PostgreSQL16,512MB shm, epoch-seed-20261117; failfast, no milestone accepted. Ignored local log epoch-second.log. These are retained failed attempts, not passing database evidence. No user database, legacy source, operating movement, public HTTP writer, provider or CI touched.
+
+## T166 | failed
+Task: R11
+Step: R11-M05 opening_epoch_seed (ADR0076)
+Date: 2026-11-17
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_cost_book.CostBookSeedTests --verbosity 2 --noinput --failfast
+1 fixture case failed13.306s: login returned404 because the new composed test class omitted tenant test ALLOWED_HOSTS. Added explicit a.r05.test/b.r05.test and SSL setting consistent with existing fixtures; no production auth route changed.
+Native disposable PostgreSQL16,512MB shm, epoch-seed-20261117; failfast, no milestone accepted. Ignored local log epoch-initial.log. These are retained failed attempts, not passing database evidence. No user database, legacy source, operating movement, public HTTP writer, provider or CI touched.
+
+
 ## T165 | passed
 Task: R11
 Step: R11-M05 operating_cost_contract only (ADR0075); M05/R11 in_progress

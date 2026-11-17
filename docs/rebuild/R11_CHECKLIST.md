@@ -49,3 +49,6 @@ ADR0074 — M04 UI acceptance: bounded100-code hints/manual exact entry;1–40 s
 
 
 ADR0075/T165 splits M05 without changing its scope: operating_cost_contract accepted pure arithmetic/coverage only; operating_value_book → valued_stock_and_sales_adapters → combined_purchase_posting → purchase_posting_workspace → valued_cutover_acceptance remain pending. Complete source/epoch/physical-value-JE contracts and per-source acceptance are in ADR0075. Count gain/loss account policy, old-unvalued sources and tax review must be resolved in their adapters. No frozen branch release before complete acceptance.
+
+
+ADR0076 splits operating_value_book into opening_epoch_seed and operating_value_events. Seed accepts only typed active sealed opening lineage, exact complete physical/source quantities/values/versions, append-only sealed pools, current authorization/idempotency/rollback/concurrency/SQL/runtime/migration evidence. It adds no operating events or empty-variant source. Later events must establish versioned transitions and source-once/journal/physical completion before any adapter or cutover. Opening correction retires seed-only epochs by immutable lineage; future events require a separately tested reversal lifecycle.

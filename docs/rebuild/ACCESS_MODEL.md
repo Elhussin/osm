@@ -1,5 +1,7 @@
 # R02 — نموذج الوصول وملكية البيانات
 
+ADR0076: internal opening-derived CostEpoch/CostPool seed only. Existing cost.configure+branch cost.read/ledger.read/ledger.post/stock.read before source/key lookup; same actor/company/branch/opening/reason-bound historical recovery. Read needs cost.read+ledger.read and materializes saved facts without stock/catalog SQL. No new role, session, identity or HTTP endpoint. Active flag follows original opening correction; can_operate always false.
+
 ADR0075: operating_cost_contract is pure arithmetic with no actor/schema/session/HTTP/permission changes. Future book/adapters must authorize current tenant/branch/actions before source lookup/count/replay, require both transfer branches, and preserve accountant archived-read separation. Immutable Python results grant no source/reversal authority. Existing frozen-opening SQL is unchanged.
 
 ADR0074: purchase UI uses the existing live supplier/purchase/catalog/stock/cost/ledger scopes before source lookup/count/replay. Owner prepares; accountant reads archived snapshots without stock/catalog choices or current-stock SQL. CSRF on every POST, explicit cancellation confirmation, actor/company/branch/source/version-bound900-second read-only preview comparison. No new role, permission, identity, schema or financial authority.

@@ -1,5 +1,7 @@
 # R02 — التهديدات وخطة إثبات العزل
 
+ADR0076: PostgreSQL seed acceptance includes live branch/tenant/ownership/accountant/superuser denial before lookup/replay, read without current stock/catalog queries, independent-connection same-key/competing seeds, atomic audit/pool/completion rollback, restricted-runtime positive seed/forbidden mutations, source/pool/coverage/sealing guards and additive migration/public absence. T166–T169 retain failures; T170 passes14 distinct PostgreSQL cases (10new/4retained), with final4 repeated after balance-version completion guard. No full I01–I20/UI/CI/provider or operating-stock proof.
+
 ADR0075/T165:12 new pure operating transition tests plus10 retained costing cases passed on Windows and Linux (22 distinct, repeated across engines). These validate arithmetic/type/capacity/residual/source-value conservation only. No database, tenant/branch permissions, source-once consumption, concurrency, runtime-grant or posting acceptance inferred. Those remain operating_value_book/adapters acceptance before M05 cutover.
 
 ADR0074: acceptance cases cover HTTP current permission withdrawal/ownership/tenant/branch/superuser denial before source queries; archived accountant reads without stock/catalog SQL, strict CSRF, stale and exact historical retries, signed preview expiry/tamper/source/version binding and actual changed-stock detection. PostgreSQL and browser evidence is recorded in T164; no full I01–I20 or hosted/provider rerun inferred.

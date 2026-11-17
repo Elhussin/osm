@@ -39,3 +39,5 @@ Older unvalued deliveries/receipts/returns retain history; do not reconstruct hi
 6. valued_cutover_acceptance: full source matrix including mixed epochs/old sources; clear readiness labels; migrations/runtime/direct-SQL and operational composed tests, then explicit source-aware replacement of fences. No environment/configuration bypass or settings-only activation. Parent M05 stays open until all six pass.
 
 The current inventory0009 frozen-opening SQL remains unchanged. This slice neither persists an operating pool nor touches an existing opening, stock, financial document or running UI. No external/provider evidence, full-suite or CI inferred.
+
+Follow-up2026-11-17 ADR0076: operating_value_book is split into opening_epoch_seed (typed opening lineage, immutable initial pools and PostgreSQL seed acceptance) and operating_value_events (typed movements/source consumption, lawful versioned pool transitions and source/journal completion). Seed does not close operating_value_book or release frozen stock.

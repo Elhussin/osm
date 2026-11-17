@@ -219,3 +219,32 @@ class CostOpeningLine(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["opening", "variant"], name="inventory_opening_variant"), models.CheckConstraint(condition=Q(quantity__gt=0, value__gte=0) & (Q(value=0) & ~Q(zero_reason="") | Q(value__gt=0, zero_reason="")), name="inventory_opening_line_value")]
+
+
+class CostEpoch(models.Model):
+    """Opening-derived book seed. Operating movement writers remain disabled."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    opening = models.OneToOneField(CostOpening, on_delete=models.PROTECT, related_name="cost_epoch")
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+    sealed = models.BooleanField(default=False)
+
+
+class CostPool(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    epoch = models.ForeignKey(CostEpoch, on_delete=models.PROTECT, related_name="pools")
+    opening_line = models.OneToOneField(CostOpeningLine, on_delete=models.PROTECT)
+    balance = models.ForeignKey("StockBalance", on_delete=models.PROTECT)
+    quantity = models.BigIntegerField()
+    value = models.DecimalField(max_digits=18, decimal_places=2)
+    version = models.PositiveIntegerField(default=1)
+    balance_version = models.PositiveIntegerField()
+    reserved = models.BigIntegerField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["epoch", "balance"], name="inventory_pool_epoch_balance"),
+            models.CheckConstraint(condition=Q(quantity__gt=0, value__gte=0, version=1, balance_version__gte=1,
+                reserved__gte=0, reserved__lte=F("quantity")), name="inventory_pool_seed_valid")]
