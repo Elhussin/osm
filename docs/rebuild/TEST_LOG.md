@@ -1,5 +1,21 @@
 # سجل الاختبارات
 
+## T165 | passed
+Task: R11
+Step: R11-M05 operating_cost_contract only (ADR0075); M05/R11 in_progress
+Date: 2026-11-17
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python -m unittest inventory_tests.test_cost_transitions inventory_tests.test_costing -v
+22/22 passed0.051s on Windows:12new operating transition cases plus10retained moving-average cases. Exact source-cost branch transfer and destination reweighting, residual/exhaustion/explicit-zero conservation; correction retains original transferred value after intervening receipts and rejects unavailable quantity/value or stranded value. Count losses use current average, found stock requires explicit total (including explicit zero), unchanged quantity cannot revalue; correction checks saved amounts and rejects current drift/inconsistent source. Strict boolean/string/float/negative/unknown/money precision/quantity/value capacity rejection, immutable results, low Decimal context and exhaustive small-pool round-trip conservation. Pure arithmetic only: no source IDs, persistence, permissions or source-once authority.
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context (allowlisted cost_transitions module/test copied into ignored QA context)
+Command: docker run --rm optics-rebuild-portable-qa:local pdm run python -m unittest inventory_tests.test_cost_transitions inventory_tests.test_costing -v
+Same22 passed0.058s on native Linux;22 distinct cases, not44. No database/server needed or used for this pure milestone. No failed test attempt. No mocks of successful business writes. No PostgreSQL/concurrency/ACL/runtime/financial acceptance inferred.
+Limits: only operating_cost_contract done. Source-aware operating_value_book, all valued stock/sales/COGS adapters with old-unvalued boundaries, combined supplier posting/tax/unique ref/reversal, UI and complete cutover acceptance remain pending. Future count correction must compare persisted pool+physical versions as amounts alone cannot detect round trips. Found stock needs explanation/approval and reviewed gain/loss mappings before writer. Python snapshots are not trusted persisted sources. Existing opening freeze and runtime8100 from T164 unchanged; no models/migrations/dependencies/grants/HTTP/stock/JE changes, seed data, legacy deletion, provider/CI/full-suite claim or push.
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Passed2026-11-17: rebuild dependency/evidence checks and negative controls; discovery781 tracked legacy files,10 source-linked acceptance specifications,6 boundaries. git diff --check exited0 (line-ending warnings only). Staged scope/secret audit and cached diff check before local commit. No deletions/inventory refresh.
+
+
 ## T164 | passed
 Task: R11
 Step: R11-M04 purchase_draft_ui_and_preview (ADR0074); M04 done, R11 in_progress

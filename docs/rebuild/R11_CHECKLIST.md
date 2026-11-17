@@ -46,3 +46,6 @@ ADR0070: opening_cost_review مرحلة مستقلة قبل الكاتب: مرا
 
 
 ADR0074 — M04 UI acceptance: bounded100-code hints/manual exact entry;1–40 server-added rows without JS; explicit six-decimal cost/declared VAT, fixed supplier on edit;20-row authorized branch list/history; owner create/edit/cancel/live preview and accountant archived-only read. CSRF and current scope precede queries/recovery;900-second comparison receipt detects changed current results without posting authority. Acceptance evidence T164. M05 retains the complete source-aware operating value/COGS/cutover and supplier invoice uniqueness/tax gates, no freeze bypass.
+
+
+ADR0075/T165 splits M05 without changing its scope: operating_cost_contract accepted pure arithmetic/coverage only; operating_value_book → valued_stock_and_sales_adapters → combined_purchase_posting → purchase_posting_workspace → valued_cutover_acceptance remain pending. Complete source/epoch/physical-value-JE contracts and per-source acceptance are in ADR0075. Count gain/loss account policy, old-unvalued sources and tax review must be resolved in their adapters. No frozen branch release before complete acceptance.

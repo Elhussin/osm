@@ -1,5 +1,7 @@
 # R02 — نموذج الوصول وملكية البيانات
 
+ADR0075: operating_cost_contract is pure arithmetic with no actor/schema/session/HTTP/permission changes. Future book/adapters must authorize current tenant/branch/actions before source lookup/count/replay, require both transfer branches, and preserve accountant archived-read separation. Immutable Python results grant no source/reversal authority. Existing frozen-opening SQL is unchanged.
+
 ADR0074: purchase UI uses the existing live supplier/purchase/catalog/stock/cost/ledger scopes before source lookup/count/replay. Owner prepares; accountant reads archived snapshots without stock/catalog choices or current-stock SQL. CSRF on every POST, explicit cancellation confirmation, actor/company/branch/source/version-bound900-second read-only preview comparison. No new role, permission, identity, schema or financial authority.
 
 ADR0073: purchase.read/prepare are explicit branch actions, owner both/accountant read only; supplier.read additional company identity scope. Prepare/cancel adds catalog.read+branch stock.read; live value preview adds cost.read+ledger.read. Scope before draft/key/count lookup, immutable revision receipts actor/company/branch-bound and replay reauthorizes. No implied branch-role/admin/superuser rights. Archived commercial read materialized, no current stock authority; no identity/session/role CRUD or purchase HTTP adapter yet.
