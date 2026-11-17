@@ -1,5 +1,38 @@
 # سجل الاختبارات
 
+## T173 | passed
+Task: R11
+Step: R11-M05 empty_variant_coverage_review only (ADR0078); book/events/M05/R11 in_progress
+Date: 2026-11-17
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context (allowlisted new empty review module/test only)
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_empty_coverage.EmptyCoverageReviewTests inventory_tests.test_value_events.OpeningValueEventTests.test_source_events_retirement_versions_and_reconciliation_without_reposting inventory_tests.test_value_events.OpeningValueEventTests.test_restricted_runtime_seed_and_correction_but_no_direct_transitions inventory_tests.test_cost_book.CostBookSeedTests.test_readonly_accountant_no_current_stock_queries_and_live_scope_before_recovery inventory_tests.test_opening_workspace.OpeningWorkspaceTests.test_composed_review_approval_reconciliation_correction_resume_and_historical_receipt --verbosity 2 --noinput --failfast
+12/12 passed214.190s on disposable native PostgreSQL16,512MB shm/no host port, empty-review-20261117:8new review cases plus4retained source/runtime/reader/HTTP opening regressions. Absent versus existing-zero balance proof, exact identity/version and quantity0/value0.00 without pool/event/stock/JE/audit/counter effects. Catalog SQL excludes base_price; selling price never enters proof. Already-covered or unknown-positive stock refuses zero cost. Zero device/contact identities include exact versions; expired zero lot does not authorize receipt; plain/wrong-variant tracking and positive identity drift reject. Bound control uses actual3 device identities with lowered test limit2; default shared limit2000 unchanged. Expected snapshot rejects actual catalog, balance and position version drift, inactive/service variants, booleans/unknown fields/actor/source/key shape/NaN/oversized data. Active source/epoch, exact book reconciliation, tenant/branch/live ownership/revocation/accountant/superuser checks precede current lookups. Historical proof fails after correction or ownership transfer. Trusted disposable positive quantity/position/book drift fixtures restored original state/versions and re-enabled fences before positive reads. T172 retains earlier fixture error; no disabled business validation.
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_empty_coverage.EmptyCoverageReviewTests.test_database_role_with_select_and_access_fence_only_can_review_without_writes --verbosity 2 --noinput --failfast
+1/1 passed16.864s after adding an independent SQL role with SELECT on tenant tables/public company and UPDATE on access_accesslock only (needed for SELECT FOR UPDATE). It has no business-table write grants and successfully reviews empty coverage; database effects/counts remain unchanged. Same disposable server, suites sequential.
+Distinct relevant13 PostgreSQL cases:9new/4retained. Partial6 passes from failed T172 not counted again. No SQLite, mocked successful business post, persisted admission, absent-row insertion concurrency, source/writer/runtime mutation, full I01–I20/policy/full-suite/browser/provider/CI acceptance inferred.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web (scoped OSM_REBUILD_WEB_PORT preserves8100 binding)
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+All exited0, migrations-check No changes detected; no models/migrations/grants/roles/dependencies/HTTP/UI changed. Internal readonly service installed; healthy8100/runtime/login smoke and existing volume/binding preserved. No user-runtime review/seed/stock/financial command or authenticated real-data manual acceptance claimed.
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Passed2026-11-17: rebuild dependency/evidence checks and negative controls; discovery781 tracked legacy files,10 source-linked acceptance specifications,6 boundaries; git diff --check exit0 (line-ending warnings only). Staged scope/secret audit and cached diff check before local commit. No legacy deletion or inventory refresh.
+Limits: only empty_variant_coverage_review done. Snapshot/fingerprint is readonly consistency, not a signed/persisted approval; can_seed/can_operate=false and no source/event/pool/zero-row creation. Next empty_variant_coverage_source must integrate typed admission/shared CostPool/value ledger, exact commit guards, real restricted runtime/concurrency/rollback/absence-race proof. Daily sources/partial consumption/R08/R10/COGS/old-unvalued/combined purchase/tax/ref uniqueness/UI/cutover still required. Active opening freeze unchanged; no legacy deletion/reset/inventory refresh, media/secrets copied, compliance claim or push.
+
+
+## T172 | failed
+Task: R11
+Step: R11-M05 empty_variant_coverage_review (ADR0078)
+Date: 2026-11-17
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_empty_coverage.EmptyCoverageReviewTests inventory_tests.test_value_events.OpeningValueEventTests.test_source_events_retirement_versions_and_reconciliation_without_reposting inventory_tests.test_value_events.OpeningValueEventTests.test_restricted_runtime_seed_and_correction_but_no_direct_transitions inventory_tests.test_cost_book.CostBookSeedTests.test_readonly_accountant_no_current_stock_queries_and_live_scope_before_recovery inventory_tests.test_opening_workspace.OpeningWorkspaceTests.test_composed_review_approval_reconciliation_correction_resume_and_historical_receipt --verbosity 2 --noinput --failfast
+7 cases ran118.020s:6 passed,1 setup error, then failfast. Unsupported-service fixture incorrectly selected piece instead of the existing mandatory service unit; catalog validation correctly rejected fixture creation before review. Fixed only test helper unit mapping; production unit validation unchanged. Added explicit zero-balance/position version drift and identity checks before full rerun. Disposable native PostgreSQL16,512MB shm, empty-review-20261117; no acceptance from this failed run. No legacy DB, successful mock posting, source/balance/pool write service or provider/CI touched.
+
+
 ## T171 | passed
 Task: R11
 Step: R11-M05 opening_source_value_events only (ADR0077); operating_value_events/book/M05/R11 in_progress

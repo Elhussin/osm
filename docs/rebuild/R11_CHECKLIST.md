@@ -55,3 +55,6 @@ ADR0076 splits operating_value_book into opening_epoch_seed and operating_value_
 
 
 ADR0077: opening_source_value_events accepted in T171 within the still-in-progress operating_value_events milestone. Typed actual opening/correction event lines and exact retirement1→2 must commit with existing correction/source JE, or all roll back. Reconcile event chain/pool/net ledger and preserve original source data; backfill existing active/retired epochs without new JE. Remaining operating_value_events (non-opening movement portion) must cover all daily source types/partial consumption/empty coverage before adapters or cutover; no active opening freeze bypass.
+
+
+ADR0078/T173: empty_variant_coverage_review accepted with13 PostgreSQL cases (9new/4retained); distinguishes absence from an existing exact zero balance and all zero tracking identities, denies already-covered/positive/inconsistent sources, and checks fresh actor/catalog/physical versions against strict snapshots. Readonly only; empty_variant_coverage_source remains a separate dependent writer requiring one typed source/shared pool/ledger and real SQL/runtime/concurrency/rollback/zero-row insertion proof before acceptance. Active opening freeze unchanged.
