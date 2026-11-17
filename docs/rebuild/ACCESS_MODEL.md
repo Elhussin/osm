@@ -1,5 +1,7 @@
 # R02 — نموذج الوصول وملكية البيانات
 
+ADR0074: purchase UI uses the existing live supplier/purchase/catalog/stock/cost/ledger scopes before source lookup/count/replay. Owner prepares; accountant reads archived snapshots without stock/catalog choices or current-stock SQL. CSRF on every POST, explicit cancellation confirmation, actor/company/branch/source/version-bound900-second read-only preview comparison. No new role, permission, identity, schema or financial authority.
+
 ADR0073: purchase.read/prepare are explicit branch actions, owner both/accountant read only; supplier.read additional company identity scope. Prepare/cancel adds catalog.read+branch stock.read; live value preview adds cost.read+ledger.read. Scope before draft/key/count lookup, immutable revision receipts actor/company/branch-bound and replay reauthorizes. No implied branch-role/admin/superuser rights. Archived commercial read materialized, no current stock authority; no identity/session/role CRUD or purchase HTTP adapter yet.
 
 ADR0072: opening HTTP read requires live branch cost.read+ledger.read; historical source quantities are financial document data, current balance/position SQL additionally requires stock.read. Owner review/approve/correct requires cost.configure+ledger.post/stock.read before lookup/replay. CSRF/15-minute signed actor/company/branch/kind/source-bound POST envelopes are consistency only; core retains authority. Exact expired receipts recover only through persisted actor-bound intent. No role/identity/session change.

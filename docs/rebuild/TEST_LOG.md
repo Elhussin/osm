@@ -1,5 +1,29 @@
 # سجل الاختبارات
 
+## T164 | passed
+Task: R11
+Step: R11-M04 purchase_draft_ui_and_preview (ADR0074); M04 done, R11 in_progress
+Date: 2026-11-17
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test purchasing_tests.test_workspace purchasing_tests.test_drafts.PurchaseDraftTests.test_saved_snapshot_revisions_cancel_replay_and_no_stock_or_financial_effects purchasing_tests.test_drafts.PurchaseDraftTests.test_restricted_runtime_positive_create_update_cancel_and_forbidden_history_edits purchasing_tests.test_drafts.PurchaseDraftTests.test_preview_unknown_opening_pending_tax_then_known_moving_average_without_writes inventory_tests.test_opening_workspace.OpeningWorkspaceTests.test_composed_review_approval_reconciliation_correction_resume_and_historical_receipt --verbosity 2 --noinput --failfast
+12/12 passed212.397s on disposable native PostgreSQL16,512MB shm, label purchase-ui-20261117:8 new HTTP cases plus4 retained core/runtime/opening cases. Real create/server-add/edit/archived history/cancel and exact replay after deactivation/cancellation, changed intent/stale version rejection, explicit amounts/unit/tracking/zero and management bounds, no stock/financial effects. Current owner/accountant/company/branch/tenant/superuser/withdrawal checks before lookup/count/recovery; archived accountant performs no current-stock/catalog query; malformed explicit branch denies. Strict CSRF for save/add/preview/cancel. Current preview comparison detects real stock change without writes; expired/tampered/other-source/stale-version receipts reject.21/20 history/list filtering/redaction and unknown source denials. Retained restricted runtime writes/forbidden source edits and complete opening/correction/resume lifecycle passed. Initial8-case iteration passed135.113s before final malformed-branch/unit-label refinement, not counted twice. No failed attempt this slice.
+Command: pwsh -NoProfile -File rebuild/.tools/run-payment-browser-qa.ps1 run test-browser -k PurchaseWorkspaceBrowserTests -k CostSetupBrowserTests --failfast
+4/4 passed65.589s on separate disposable PostgreSQL label purchase-ui-browser-20261117:2 new purchase flows and2 retained cost-setup flows. Desktop1440 and phone390 with JavaScript disabled: blank cost/no sale-price default, server add preserves values/key, save3.45/revise6.45, readonly preview/recheck, archived3.45, independent accountant no prepare/preview, confirmed cancellation. Inspected10 final ignored purchase-workspace form/saved/preview/reader/cancelled screenshots; no body overflow and Arabic units. Initial2-case pass42.866s not counted twice.
+Distinct relevant16 cases:12 PostgreSQL+4 Chromium;10new/6retained. Separate servers used for independent suites. No full-suite/CI/policy matrix/provider or full I01-I20 rerun inferred.
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run check
+Command: pwsh -NoProfile -File rebuild/pdm.ps1 run migrations-check
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web (preserved current8100 binding via scoped OSM_REBUILD_WEB_PORT)
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+All exited0; no model/migration/role/dependency changes, existing independent volume preserved, healthy8100 and tenant login/runtime boundaries verified. No purchase fixture seeded or authenticated real-data manual acceptance claimed.
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Passed2026-11-17;781 tracked legacy files,10 linked acceptance specifications,6 boundaries. No legacy/source deletion or inventory refresh. Final staged scope/secret audit and cached diff check before local commit; no push.
+Limits: draft/preview only, no receipt/stock reservation/JE/payable or tax authority. Comparison receipt lasts900 seconds and grants no approval. M05 operating value book/all R08/R10/COGS adapters/source uniqueness/tax/cutover evidence required before opening freeze release. Official ZATCA/Waseel, Q17/Q18, devices and hosted verification gates remain.
+
+
 ## T163 | passed
 Task: R11
 Step: R11-M04 purchase_draft_core only (ADR0073); M04/R11 remain in_progress

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block content %}
+<header class="page-heading"><div><h1 id="page-title" tabindex="-1">{% if draft_id %}تعديل مسودة شراء{% else %}مسودة شراء جديدة{% endif %}</h1><p>{{ branch_name }} · العملة SAR</p></div><a class="text-link" href="{% url 'purchase-list' branch_id %}">مسودات الفرع</a></header>
+<p class="notice">أدخل تكلفة الاقتناء دون الضريبة، وليست سعر البيع. الضريبة مبلغ معلن من المورد، ومعالجتها هنا مقترحة وغير معتمدة. حفظ المسودة لا يغيّر المخزون أو القيود أو الذمم.</p>
+<form method="post">{% csrf_token %}<section class="panel padded"><div class="document-fields">{% include 'workspace/fields.html' %}</div></section>
+<datalist id="purchase-suppliers">{% for s in suppliers %}<option value="{{ s.code }}">{{ s.data__name }}</option>{% endfor %}</datalist>
+<datalist id="purchase-items">{% for p in products %}<option value="{{ p.sku }}">{{ p.product__name }} · {{ p.unit_label }}</option>{% endfor %}</datalist>
+<p class="muted separated">الاقتراحات تعرض أول100 رمز نشط للمساعدة؛ يمكن إدخال رمز معروف مباشرةً. طابق وحدة الصنف دون تحويل ضمني. اللاصقة تحتاج دفعة وصلاحية، والجهاز وحدة واحدة برقم تسلسلي.</p>
+{{ lines.management_form }}{% if lines.non_form_errors %}<div class="notice notice-error" role="alert">{{ lines.non_form_errors }}</div>{% endif %}
+{% for row in lines %}<section class="panel padded separated"><h2>البند {{ forloop.counter }}</h2><div class="document-fields">{% include 'workspace/fields.html' with form=row %}</div></section>{% endfor %}
+<div class="row-actions separated"><button class="button button-primary" type="submit" name="action" value="save">حفظ مسودة الشراء</button><button class="button button-secondary" type="submit" name="action" value="add" formnovalidate>إضافة بند شراء</button></div></form>
+{% endblock %}

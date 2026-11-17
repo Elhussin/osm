@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-16",
+  "updated": "2026-11-17",
   "current_task": "R11",
   "next_task": "R11",
   "blockers": [
@@ -809,7 +809,7 @@
           {"id": "opening_cost_posting", "status": "done", "evidence": ["T160"], "depends_on_milestones": ["opening_cost_review"]},
           {"id": "opening_cost_ui_and_reconciliation", "status": "done", "evidence": ["T162"], "depends_on_milestones": ["opening_cost_posting"]}
         ]},
-        {"id": "R11-M04", "title": "Purchase draft, valuation preview and tracked input validation", "status": "in_progress", "depends_on_steps": ["R11-M03"], "evidence": [], "milestones": [{"id":"purchase_draft_core","status":"done","evidence":["T163"]},{"id":"purchase_draft_ui_and_preview","status":"pending","evidence":[],"depends_on_milestones":["purchase_draft_core"]}]},
+        {"id": "R11-M04", "title": "Purchase draft, valuation preview and tracked input validation", "status": "done", "depends_on_steps": ["R11-M03"], "evidence": ["T163", "T164"], "milestones": [{"id": "purchase_draft_core", "status": "done", "evidence": ["T163"]}, {"id": "purchase_draft_ui_and_preview", "status": "done", "evidence": ["T164"], "depends_on_milestones": ["purchase_draft_core"]}]},
         {"id": "R11-M05", "title": "Atomic combined supplier invoice, goods receipt and payable posting", "status": "pending", "depends_on_steps": ["R11-M04"], "evidence": [], "scope": "Before any daily valued cutover: source-aware operating value book and all R08/R10 receipt/issue/transfer/count/reversal/delivery/return/COGS paths, old-unvalued handling, SQL/runtime/concurrency/reconciliation/readiness labels. Never bypass frozen opening with settings/env flags, zero-fill or rewritten historic costs."},
         {"id": "R11-M06", "title": "Supplier settlement, purchase returns and source reconciliation", "status": "pending", "depends_on_steps": ["R11-M05"], "evidence": []},
         {"id": "R11-M07", "title": "Wholesale customer terms, prices and credit-exposure policy", "status": "pending", "depends_on_steps": ["R11-M02"], "evidence": []},
@@ -887,11 +887,11 @@
       "evidence": []
     }
   ],
-  "next_step": "R11-M04",
-  "next_work": "R11-M04 purchase_draft_ui_and_preview after core/ADR0073/T163: dedicated branch purchase list/create/edit/history/cancel UI, bounded supplier/catalog choices, immutable revision totals and clearly current hypothetical value preview/consistency envelope. Repeat live purchase/supplier/catalog/stock/cost/ledger scope before queries/replay, owner prepare and accountant archived read without current stock, CSRF/noJS desktop+phone. Unit cost is explicitly VAT-exclusive six decimals, flat line discount and declared VAT with unverified proposed basis/evidence; never autofill selling price or unknown costs, never reserve stock/ref from drafts. Core accepted68 distinct relevant cases (14 PostgreSQL+3 arithmetic+51policy;14new/54retained), purchasing0001/0002+runtime grants installed, healthy8100, no real purchase fixtures or public purchase writer. M04/R11 remain in_progress. M05 all valued R08/R10/COGS/source+tax/ref uniqueness/cutover gates and Q17/Q18/official/hosted/device gates retained; no push.",
+  "next_step": "R11-M05",
+  "next_work": "R11-M04 accepted ADR0073/T163+ADR0074/T164: dedicated draft UI/current readonly comparison, live scopes/CSRF/noJS phone;16 distinct relevant cases passed (12 PostgreSQL+4browser;10new/6retained), healthy8100. Next R11-M05: define source-aware operating value book/source reversal contracts and staged acceptance for all R08/R10 quantity/valuation/COGS paths and old-unvalued handling; then atomic combined supplier invoice+receipt+payable, company/supplier/normalized reference uniqueness and tax review. Keep opening freeze until full SQL/runtime/concurrency/reconciliation/cutover proof; no flag bypass, zero-fill or historic COGS rewrite. Q17/Q18/official/hosted/device gates retained; no push.",
   "manual_testing": {
-    "checked_on": "2026-11-16",
-    "docker_web": "2026-11-16 ADR0073/T163: purchasing0001/0002 applied and runtime grants refreshed; new tenant app included in Docker allowlist and PDM test command, lock validates without dependency changes. Rebuilt/recreated healthy8100 preserving volume/binding; verify-runtime/container_smoke passed. Draft services/valuation preview internal only, no purchase HTTP/UI yet and no operational purchase fixtures seeded. Existing setup/opening UI remains, valued cutover/M05 and official gates closed; no authenticated real-data manual acceptance claimed.",
+    "checked_on": "2026-11-17",
+    "docker_web": "2026-11-17 ADR0074/T164: purchase draft UI installed, healthy8100; verify-runtime/container_smoke passed preserving volume/binding. Owner prepare/cancel/current preview and accountant archived read via مسودات المشتريات. No model/migration/role/dependency changes or purchase fixtures seeded. No receipt/JE/payable or authenticated real-data manual acceptance; M05 value cutover/freeze and official gates remain.",
     "database": "existing independent PostgreSQL volume retained",
     "tenant_login": "Ready tenant login page returned200 in container smoke. No authenticated user workflow or credentials claimed.",
     "runbook": "docs/rebuild/RUNBOOK.md"

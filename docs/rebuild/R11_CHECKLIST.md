@@ -43,3 +43,6 @@ ADR0070: opening_cost_review مرحلة مستقلة قبل الكاتب: مرا
 الخدمات صريحة مشتركة للشاشات والتكامل؛ لا آثار مالية في save، ولا شبكات تحت قفل قاعدة البيانات. التفويض قبل البحث والعد والتجميع وإعادة الطلب. فهارس/قيود ومنح PostgreSQL تحمي المصادر، والعكس سجل مستقل لا حذف. لا SQLite لإثبات هذه الحدود، ولا نجاح من مجرد وجود ملف اختبار أو من محاكاة ترحيل ناجح. كل معلم وظيفي يحتاج أدلته قبل done.
 
 الاستلام والفاتورة المشترك لا يمنع تنفيذ كميات جزئية لاحقًا، لكنه يستلزم مستندًا مشتركًا لكل كمية؛ لا فاتورة آجلة الوصول أو حركة مخزون يتيمة. لا إعادة تفسير إيصالات R08 القديمة كفواتير شراء، ولا تطبيق تقييم رجعي أو COGS على R10 دون قرار وترحيل أمامي مستقل.
+
+
+ADR0074 — M04 UI acceptance: bounded100-code hints/manual exact entry;1–40 server-added rows without JS; explicit six-decimal cost/declared VAT, fixed supplier on edit;20-row authorized branch list/history; owner create/edit/cancel/live preview and accountant archived-only read. CSRF and current scope precede queries/recovery;900-second comparison receipt detects changed current results without posting authority. Acceptance evidence T164. M05 retains the complete source-aware operating value/COGS/cutover and supplier invoice uniqueness/tax gates, no freeze bypass.

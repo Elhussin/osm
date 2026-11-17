@@ -5,6 +5,7 @@ from workspace import views as workspace
 from clinical import views as clinical
 from catalog import views as catalog
 from suppliers import views as suppliers
+from purchasing import views as purchases
 from inventory import views as inventory
 from inventory import reservation_views, operation_views, label_views, tracking_views
 from inventory import cost_views, opening_views
@@ -26,6 +27,13 @@ from sales import candidate_views as candidates
 from sales import document_views as documents
 
 urlpatterns = [
+    path('purchases/', purchases.index, name='purchases'),
+    path('purchases/<uuid:branch_id>/', purchases.listing, name='purchase-list'),
+    path('purchases/<uuid:branch_id>/new/', purchases.edit, name='purchase-new'),
+    path('purchases/<uuid:branch_id>/<uuid:draft_id>/', purchases.detail, name='purchase-detail'),
+    path('purchases/<uuid:branch_id>/<uuid:draft_id>/edit/', purchases.edit, name='purchase-edit'),
+    path('purchases/<uuid:branch_id>/<uuid:draft_id>/cancel/', purchases.cancel, name='purchase-cancel'),
+    path('purchases/<uuid:branch_id>/<uuid:draft_id>/preview/', purchases.preview, name='purchase-preview'),
     path('inventory/cost-setup/<uuid:branch_id>/openings/', opening_views.history, name='cost-openings'),
     path('inventory/cost-setup/<uuid:branch_id>/openings/review/', opening_views.review, name='cost-opening-review'),
     path('inventory/cost-setup/<uuid:branch_id>/openings/approve/', opening_views.approve, name='cost-opening-approve'),
