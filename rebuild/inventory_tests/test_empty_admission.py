@@ -246,10 +246,12 @@ class EmptyAdmissionTests(TransactionTestCase):
             opening,epoch,variant,values=self.setup_source();self.core.core.core.reverse(opening)
             before=self.counts()
             try:MigrationExecutor(connection).migrate([('inventory','0013_opening_value_event_guards')])
-            finally:MigrationExecutor(connection).migrate([('inventory','0015_empty_coverage_guards')])
+            finally:MigrationExecutor(connection).migrate([('inventory','0016_delivery_cost_source_storage')])
             self.assertEqual(self.counts(),before);self.assertTrue(self.detail(epoch)['source_match'])
             opening,epoch=self.core.epoch();source=admit_empty_coverage(self.f.owner.pk,**self.values(epoch,variant));before=self.counts()
-            with self.assertRaises(RuntimeError):MigrationExecutor(connection).migrate([('inventory','0013_opening_value_event_guards')])
+            try:
+                with self.assertRaises(RuntimeError):MigrationExecutor(connection).migrate([('inventory','0013_opening_value_event_guards')])
+            finally:MigrationExecutor(connection).migrate([('inventory','0016_delivery_cost_source_storage')])
             self.assertEqual(self.counts(),before);self.assertTrue(source.sealed)
             with connection.cursor() as cursor:
                 cursor.execute("SELECT to_regclass('public.inventory_costemptyadmission')")

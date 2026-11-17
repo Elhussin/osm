@@ -350,3 +350,8 @@ candidate_readiness_for خدمة داخلية فقط تأخذ actor/reservation/
 
 ## 2026-11-17 — مسودات المشتريات
 من القائمة «مسودات المشتريات» اختر الفرع. للمالك إنشاء مسودة بمورد ومرجع فاتورة وتاريخ استحقاق وتكلفة شراء صريحة دون الضريبة؛ أضف البنود من زر الإضافة حتى دون JavaScript. المورد ثابت بعد الإنشاء. تعرض التفاصيل الإصدارات السابقة والإلغاء المؤكد؛ المحاسب يقرأ السجل حسب الفرع. المعاينة وإعادة فحصها خلال15 دقيقة للمقارنة فقط، وقد تتغير مع الرصيد والإعداد. لا استلام أو ذمة أو قيد من هذه الشاشة، والضريبة مقترحة وغير معتمدة. المرحلة التالية M05؛ لا ترفع إيقاف الفرع الافتتاحي. حاوية8100 محدثة دون بيانات شراء تجريبية تشغيلية أو تغيير وحدة التخزين.
+
+
+## 2026-11-17 — ADR0082
+
+inventory0016 adds typed delivery references and reserved CostDeliveryAllocation storage only. Deploy with `docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web`, then `docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run migrate-all` and `docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run configure-runtime` before refreshing web with the existing port/volume. Re-run verify-runtime/container_smoke. Allocation storage must remain SELECT-only for runtime; owner SQL writes also remain gated. Do not populate old unvalued deliveries or remove the gates to start valuation. No source/posting CLI, endpoint or operational data is introduced. A downgrade refuses retained delivery source/allocation history rather than delete it.

@@ -73,3 +73,10 @@ ADR0080 / T178: sale_delivery_cost_review accepted, 13 PostgreSQL cases; readonl
 ADR0081 adds business_delivery_cost_plan as a prerequisite of sale_delivery_cost_source: one private exact planner for current business delivery authorization, financial review keeps cost scope, business response hides cost/account/source facts. No persisted delivery-cost source, saved allocation, pool transition, COGS, reversal or freeze release follows from this prerequisite. Require those remaining source-writer/SQL/runtime/rollback/concurrency tests before closing sale_delivery_cost_source, book/events/M05/R11.
 
 T180:27 distinct PostgreSQL cases passed (6new/21retained); business_delivery_cost_plan accepted only. sale_delivery_cost_source remains pending; events/book/M05/R11 remain in_progress.
+
+
+## 2026-11-17 — ADR0082
+
+ADR0082 implements additive tenant delivery source/allocation storage within sale_delivery_cost_source; this milestone stays in_progress with no completion evidence assigned. Both owner and runtime delivery-value writes stay denied pending full atomic writer/reversal and deferred physical/value/COGS SQL completion. Existing opening/empty sources and unvalued history are preserved. Remaining initial source allocations, actor/intent-bound replay, source consumption/reversal, stock/pool/JE versions, runtime/rollback/concurrency/reconciliation and all adapter/cutover acceptance are still required.
+
+T183:17 distinct PostgreSQL cases passed (5new/12retained), storage/denial/migration/old-source boundaries only. Live runtime metadata confirms SELECT-only allocation storage and no public table. sale_delivery_cost_source and events/book/M05/R11 remain in_progress, with completion evidence intentionally unset until the full writer acceptance is met.

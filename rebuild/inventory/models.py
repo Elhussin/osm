@@ -259,6 +259,7 @@ class CostValueEvent(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     epoch = models.ForeignKey(CostEpoch, on_delete=models.PROTECT, related_name="events")
     source = models.OneToOneField(CostOpening, null=True, on_delete=models.PROTECT)
+    delivery = models.OneToOneField("sales.SaleDelivery", null=True, on_delete=models.PROTECT, related_name="cost_event")
     empty_source = models.OneToOneField("CostEmptyAdmission", null=True, on_delete=models.PROTECT, related_name="value_event")
     reverses = models.OneToOneField("self", null=True, on_delete=models.PROTECT, related_name="correction")
     operation_key = models.UUIDField(unique=True)
@@ -267,7 +268,7 @@ class CostValueEvent(models.Model):
     sealed = models.BooleanField(default=False)
 
     class Meta:
-        constraints = [models.CheckConstraint(condition=Q(source__isnull=False,empty_source__isnull=True)|Q(source__isnull=True,empty_source__isnull=False), name="inventory_value_event_one_source")]
+        constraints = [models.CheckConstraint(condition=Q(source__isnull=False,empty_source__isnull=True,delivery__isnull=True)|Q(source__isnull=True,empty_source__isnull=False,delivery__isnull=True)|Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=False), name="inventory_value_event_one_source")]
 
 
 class CostValueLine(models.Model):
@@ -275,6 +276,7 @@ class CostValueLine(models.Model):
     event = models.ForeignKey(CostValueEvent, on_delete=models.PROTECT, related_name="lines")
     pool = models.ForeignKey(CostPool, on_delete=models.PROTECT, related_name="events")
     source_line = models.OneToOneField(CostOpeningLine, null=True, on_delete=models.PROTECT)
+    delivery = models.ForeignKey("sales.SaleDelivery", null=True, on_delete=models.PROTECT, related_name="cost_value_lines")
     empty_source = models.ForeignKey("CostEmptyAdmission", null=True, on_delete=models.PROTECT)
     reverses = models.OneToOneField("self", null=True, on_delete=models.PROTECT, related_name="correction")
     before_quantity = models.BigIntegerField()
@@ -286,7 +288,7 @@ class CostValueLine(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["event", "pool"], name="inventory_value_event_pool"),
-            models.CheckConstraint(condition=Q(source_line__isnull=False,empty_source__isnull=True)|Q(source_line__isnull=True,empty_source__isnull=False), name="inventory_value_line_one_source"),
+            models.CheckConstraint(condition=Q(source_line__isnull=False,empty_source__isnull=True,delivery__isnull=True)|Q(source_line__isnull=True,empty_source__isnull=False,delivery__isnull=True)|Q(source_line__isnull=True,empty_source__isnull=True,delivery__isnull=False), name="inventory_value_line_one_source"),
             models.CheckConstraint(condition=Q(before_quantity__gte=0, after_quantity__gte=0,
                 before_value__gte=0, after_value__gte=0, after_version=F("before_version")+1), name="inventory_value_line_valid")]
 
@@ -305,3 +307,21 @@ class CostEmptyAdmission(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["epoch","variant"], name="inventory_empty_epoch_variant")]
+
+
+class CostDeliveryAllocation(models.Model):
+    """Reserved immutable line-cost lineage; all writes gated pending full writer.
+
+    Stock lines only: absent cost history is unknown, never an implied zero.
+    Multiple sold lines may share one aggregate variant value transition.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    delivery_line = models.OneToOneField("sales.SaleDeliveryLine", on_delete=models.PROTECT, related_name="cost_allocation")
+    value_line = models.ForeignKey(CostValueLine, on_delete=models.PROTECT, related_name="delivery_allocations")
+    reverses = models.OneToOneField("self", null=True, on_delete=models.PROTECT, related_name="correction")
+    quantity = models.BigIntegerField()
+    value = models.DecimalField(max_digits=18, decimal_places=2)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=Q(quantity__gte=1,quantity__lte=1000000,value__gte=0)
+            & (Q(reverses__isnull=True)|~Q(reverses=F("id"))), name="inventory_delivery_allocation_valid")]

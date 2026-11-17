@@ -208,3 +208,10 @@ T178 / ADR0080: 13 distinct PostgreSQL cases passed (9 new review, 4 retained). 
 ADR0081 acceptance scope: real PostgreSQL business-only cashier/private plan vs financial review, exact redacted response, current role+branch withdrawal with retained accountant role/superuser and cross-company denials before cost reads, missing epoch/unpaid/strict input/current-account errors, same-variant residual and SELECT-only business tables with access-fence lock. The invoice fixture isolates only the closed fiscal readiness predicate and persists actual local invoice/payment/GL/reservations. Exception injection checks error redaction only; it proves no posting. Full typed source/stock/value/COGS writer and cutover remain unaccepted.
 
 T180:27 distinct PostgreSQL cases passed (6new/21retained); business_delivery_cost_plan accepted only. sale_delivery_cost_source remains pending; events/book/M05/R11 remain in_progress.
+
+
+## 2026-11-17 — ADR0082
+
+ADR0082 storage scope only: actual PostgreSQL owner and restricted runtime attempts to write delivery sources/allocations must be denied; unvalued historical deliveries remain without cost allocations and no stock/JE/counter is consumed. Round-trip additive migration preserves original source/pool/financial facts, new storage is absent in public, and downgrade with delivery-linked history refuses before destructive changes. Privileged trigger disabling is solely a synthetic loss-prevention probe, restored in finally, not positive source-writer evidence. Runtime deployment metadata check uses only SELECT/has_table_privilege; no operational source command or authenticated user workflow is inferred.
+
+T183:17 distinct PostgreSQL cases passed (5new/12retained), storage/denial/migration/old-source boundaries only. Live runtime metadata confirms SELECT-only allocation storage and no public table. sale_delivery_cost_source and events/book/M05/R11 remain in_progress, with completion evidence intentionally unset until the full writer acceptance is met.

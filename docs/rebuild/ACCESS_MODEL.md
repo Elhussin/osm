@@ -210,3 +210,8 @@ ADR0080: financial delivery-cost review requires current company catalog.read pl
 ## 2026-11-17 — ADR0081
 
 Business delivery costing (ADR0081): the private fenced service derives invoice/branch/current epoch after filtering both live invoice.read and invoice.confirm. It does not require catalog/cost/ledger/manual-stock grants for a cashier. Exact cost data stays inside the owning server service; delivery_cost_readiness returns only IDs, positions/quantities and false authority/effect flags, with generic validation failures. Financial review and epoch_detail retain their existing financial scopes. No role templates, grants, HTTP or sessions change.
+
+
+## 2026-11-17 — ADR0082
+
+ADR0082: no new ERP permission/role/HTTP/session authority. Delivery-linked value history remains SQL-denied for every caller; new CostDeliveryAllocation runtime privileges are SELECT only, with INSERT/UPDATE/DELETE revoked and no TRUNCATE/DDL. Existing opening/empty value source services retain authorization and invoker guards. Typed fields refer to actual SaleDelivery/Line, never a client source string or saved-plan authorization. Private business costing remains actor/tenant/branch-authorized and confidential under ADR0081.
