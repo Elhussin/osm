@@ -61,3 +61,8 @@ ADR0078/T173: empty_variant_coverage_review accepted with13 PostgreSQL cases (9n
 
 
 ADR0079/T176: empty_variant_coverage_source accepted with37 PostgreSQL cases (11new/26retained). Typed source/shared pool/zero event, exact optional zero-row birth, same-key/competing/absence race and rollback/SQL/runtime/live scope, archived reader paging/full reconciliation and existing source correction retirement verified. No positive stock/reservation bypass, daily source/partial consumption or cutover. Later operating_value_events must extend typed daily sources and current-ledger/pool transitions; current admission validation is intentionally limited to reconciled frozen version1 books.
+
+
+## 2026-11-17 — ADR0080
+
+ADR0080 / T178: sale_delivery_cost_review accepted, 13 PostgreSQL cases; readonly aggregate exact known cost, residual line allocation and proposed COGS/account/period snapshot. sale_delivery_cost_source remains pending: actual typed delivery/lines and initial allocations, physical/pool/value-event/COGS atomicity, SQL/runtime/concurrency/rollback/reversal proof. Parent operating_value_events/book/M05/R11 remain in_progress; daily valued cutover closed.

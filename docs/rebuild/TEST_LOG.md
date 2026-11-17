@@ -1,5 +1,35 @@
 # سجل الاختبارات
 
+## T178 | passed
+Task: R11
+Step: R11-M05 sale_delivery_cost_review only (ADR0080); operating_value_events/book/M05/R11 remain in_progress
+Date: 2026-11-17
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_delivery_cost.DeliveryCostReviewTests sales_tests.test_deliveries.SaleDeliveryTests.test_delivery_and_full_correction_preserve_stock_source_and_financial_history sales_tests.test_deliveries.SaleDeliveryTests.test_tracked_identity_expiry_rechecked_and_correction_restores_original_position sales_tests.test_invoices.InvoiceCoreTests.test_activation_closed_without_writes_or_counter_consumption inventory_tests.test_value_events.OpeningValueEventTests.test_source_events_retirement_versions_and_reconciliation_without_reposting --verbosity 2 --noinput --failfast
+Result: 13 distinct PostgreSQL cases passed in232.116s (9new/4retained), native disposable PostgreSQL16/512MB shm; failed fixture attempt T177 retained. Exact aggregate issue/prefix residual, mixed service/known-zero, account/period/payment failures, strict stale/forged source, tenant/branch/live authorization, tracking expiry and SELECT-only business-table role verified. Snapshot review has no physical/financial/audit effects; ordinary valued delivery remains denied by active opening fence. Invoice fixtures inherit isolation of only the closed fiscal-readiness predicate; actual local invoice/payment/GL/reservation data persists in PostgreSQL. No new valued posting, official SDK/provider activation, full CI or authenticated browser acceptance inferred.
+Command: pdm run check
+Command: pdm run migrations-check
+Result: passed; no system issues or model changes. No dependency/schema/runtime grant/ERP role/HTTP/UI changes.
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web (preserved existing host8100 binding using process OSM_REBUILD_WEB_PORT, restored afterward)
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+Result: passed; healthy runtime, restricted database privileges, non-root/secret exclusion/host checks, detached crypto and tenant login accessibility. No new migrations/grants/seeds or user source commands. Detached crypto does not establish certificate trust or fiscal issuance authority.
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Result: passed; 781 tracked legacy files,10 linked acceptance specifications,6 boundary checks. Static plan/inventory validation only. No legacy changes/deletions or blind inventory refresh.
+
+
+## T177 | failed
+Task: R11
+Step: R11-M05 sale_delivery_cost_review
+Date: 2026-11-17
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_delivery_cost.DeliveryCostReviewTests --verbosity 2 --noinput --failfast
+4 cases ran67.592s:3 passed,1 test setup action error, then failfast. Account reactivation fixture incorrectly called enable instead of existing finance action activate. Corrected the test string only; finance validation and production account actions unchanged. Native disposable PostgreSQL16,512MB shm, delivery-review-20261117. No acceptance from this run. Fixtures inherit the isolated closed fiscal activation predicate for real local InvoiceCore setup; actual invoice/payment/GL/reservation rows persist in PostgreSQL, not mocked cost or business posting results. Public fiscal gates remain closed; no provider/SDK verification inferred.
+
+
 ## T176 | passed
 Task: R11
 Step: R11-M05 empty_variant_coverage_source only (ADR0079); operating_value_events/book/M05/R11 in_progress
