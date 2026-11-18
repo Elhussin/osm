@@ -16,9 +16,9 @@ from .models import CostEpoch, CostPool, StockReservation
 from .tracking import check_stockable, position_for
 
 
-def _source(actor_id, branch_id, reservation_id):
+def _source(actor_id, branch_id, reservation_id, action='stock.issue'):
     # All business permissions precede reservation, catalog and cost lookups.
-    reservations._authorize(actor_id, branch_id, 'stock.issue')
+    reservations._authorize(actor_id, branch_id, action)
     if not Branch.objects.filter(pk=branch_id, active=True).exists():
         raise PermissionDenied
     reservation = StockReservation.objects.filter(pk=_uuid(reservation_id), branch_id=branch_id).select_related(

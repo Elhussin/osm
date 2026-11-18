@@ -227,7 +227,7 @@ class CurrentBookLifecycleTests(TransactionTestCase):
                     cursor.execute("SELECT to_regprocedure(current_schema()||'.inventory_assert_current_book(uuid,uuid,uuid)')")
                     self.assertIsNone(cursor.fetchone()[0])
                 with self.assertRaises(IntegrityError),transaction.atomic():CostPool.objects.filter(epoch=epoch).update(version=3)
-            finally:MigrationExecutor(connection).migrate([('inventory','0023_atomic_return_cost')])
+            finally:MigrationExecutor(connection).migrate([('inventory','0024_standalone_issue_cost')])
             self.assertEqual(self.core.states(),before)
             with connection.cursor() as cursor:
                 cursor.execute("SELECT to_regprocedure('public.inventory_assert_current_book(uuid,uuid,uuid)')")

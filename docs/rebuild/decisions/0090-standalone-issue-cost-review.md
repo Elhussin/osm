@@ -11,3 +11,5 @@ Actor/company/branch/reservation/variant/tracking/pool/setup/account/period/day-
 Acceptance: actual PostgreSQL projection and unchanged business state; positive zero/full/partial and tracking; strict/stale/tampered inputs, current tenant/branch/member/superuser denial before confidential lookup, restricted SQL reads with business writes denied, current accounts/period, owned sales source rejection, actual hold release invalidation and old-unvalued/current-stock boundaries. Meaningful original reservation/delivery/return controls retained. No passing acceptance solely from this document or arithmetic mocks.
 
 Acceptance2026-11-18: T21619 PostgreSQL cases (11new/8retained) passed. Review only; parent writer and all native/capacity/concurrency/cutover obligations remain open. No runtime deployment or public route.
+
+Follow-up2026-11-19 ADR0091/T222/T224/T225: private actual writer and saved full correction accepted independently of readonly snapshots. All review action/effect flags remain false; public routing/composed cutover still closed.

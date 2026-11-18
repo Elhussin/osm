@@ -12,7 +12,8 @@ from sales.models import SaleReturn,SaleReturnLine
 from inventory_tests import test_return_cost as fixtures
 
 
-LATEST=('inventory','0023_atomic_return_cost')
+LATEST=('inventory','0024_standalone_issue_cost')
+PROTECTED=('inventory','0023_atomic_return_cost')
 PREVIOUS=('inventory','0021_reservation_workflow')
 
 
@@ -33,7 +34,9 @@ class ReturnCostStorageTests(TransactionTestCase):
         return self.core.states(),list(SaleReturn.objects.order_by('id').values()),list(SaleReturnLine.objects.order_by('id').values()),CostReturnAllocation.objects.count()
     def retained(self):
         with connection.cursor() as c:
-            c.execute("SELECT count(*) FROM django_migrations WHERE app='inventory' AND name=%s",[LATEST[1]])
+            # Retained return history is protected at its owning stage. Later
+            # issue-only guards without issue history may be safely removed first.
+            c.execute("SELECT count(*) FROM django_migrations WHERE app='inventory' AND name=%s",[PROTECTED[1]])
             self.assertEqual(c.fetchone()[0],1)
             c.execute("SELECT count(*) FROM pg_trigger WHERE tgrelid IN('inventory_costvalueevent'::regclass,'inventory_costvalueline'::regclass,'inventory_costreturnallocation'::regclass) AND tgname IN('inventory_return_value_gate','inventory_return_allocation_gate') AND tgenabled='O'")
             self.assertEqual(c.fetchone()[0],3)
@@ -138,6 +141,7 @@ class ReturnCostStorageTests(TransactionTestCase):
                 with self.assertRaises(IntegrityError),transaction.atomic():CostReturnAllocation.objects.filter(pk=key).delete()
             finally:
                 with self.trusted_corruption('inventory_costreturnallocation',['inventory_return_allocation_gate']):CostReturnAllocation.objects.filter(pk=key).delete()
+                MigrationExecutor(connection).migrate([LATEST])
             self.assertEqual(before,self.counts())
 
     def test_privileged_injected_return_event_refuses_loss_without_rewriting_opening(self):
@@ -153,6 +157,7 @@ class ReturnCostStorageTests(TransactionTestCase):
             finally:
                 with self.trusted_corruption('inventory_costvalueevent',triggers):
                     CostValueEvent.objects.filter(pk=event.pk).update(source=opening,sale_return=None,return_snapshot=None)
+                MigrationExecutor(connection).migrate([LATEST])
             self.assertEqual(before,self.counts());self.assertTrue(self.core.core.detail(epoch)['source_match'])
 
     def test_privileged_injected_return_line_refuses_loss_before_columns_drop(self):
@@ -168,4 +173,5 @@ class ReturnCostStorageTests(TransactionTestCase):
             finally:
                 with self.trusted_corruption('inventory_costvalueline',triggers):
                     CostValueLine.objects.filter(pk=line.pk).update(source_line_id=original,sale_return=None)
+                MigrationExecutor(connection).migrate([LATEST])
             self.assertEqual(before,self.counts());self.assertTrue(self.core.core.detail(epoch)['source_match'])

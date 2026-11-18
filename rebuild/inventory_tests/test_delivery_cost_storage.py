@@ -13,7 +13,8 @@ from django.utils import timezone
 from inventory_tests import test_delivery_cost as fixtures
 
 
-LATEST=('inventory','0023_atomic_return_cost')
+LATEST=('inventory','0024_standalone_issue_cost')
+PROTECTED=('inventory','0023_atomic_return_cost')
 PREVIOUS=('inventory','0015_empty_coverage_guards')
 
 
@@ -120,9 +121,11 @@ class DeliveryCostStorageTests(TransactionTestCase):
                     cursor.execute(sql.SQL('DROP OWNED BY {}').format(sql.Identifier(role)))
                     cursor.execute(sql.SQL('DROP ROLE {}').format(sql.Identifier(role)))
 
-    def assert_latest_retained(self):
+    def assert_protected_stage_retained(self):
         with connection.cursor() as cursor:
-            cursor.execute("SELECT count(*) FROM django_migrations WHERE app='inventory' AND name=%s",[LATEST[1]])
+            # A later issue-only layer without issue history may unwind safely;
+            # the actual delivery/return history must stop its owning downgrade.
+            cursor.execute("SELECT count(*) FROM django_migrations WHERE app='inventory' AND name=%s",[PROTECTED[1]])
             self.assertEqual(cursor.fetchone()[0],1)
             cursor.execute("SELECT to_regclass(current_schema()||'.inventory_costdeliveryallocation')")
             self.assertIsNotNone(cursor.fetchone()[0])
@@ -139,7 +142,7 @@ class DeliveryCostStorageTests(TransactionTestCase):
                 finally:cursor.execute('ALTER TABLE inventory_costdeliveryallocation ENABLE TRIGGER inventory_delivery_allocation_gate')
             try:
                 with self.assertRaisesMessage(RuntimeError,'Refuse lossy'):MigrationExecutor(connection).migrate([PREVIOUS])
-                self.assert_latest_retained();self.assertTrue(CostDeliveryAllocation.objects.filter(pk=key).exists())
+                self.assert_protected_stage_retained();self.assertTrue(CostDeliveryAllocation.objects.filter(pk=key).exists())
                 with self.assertRaises(IntegrityError),transaction.atomic():CostDeliveryAllocation.objects.filter(pk=key).update(value=1)
                 with self.assertRaises(IntegrityError),transaction.atomic():CostDeliveryAllocation.objects.filter(pk=key).delete()
             finally:
@@ -147,6 +150,7 @@ class DeliveryCostStorageTests(TransactionTestCase):
                     cursor.execute('ALTER TABLE inventory_costdeliveryallocation DISABLE TRIGGER inventory_delivery_allocation_gate')
                     try:cursor.execute('DELETE FROM inventory_costdeliveryallocation WHERE id=%s',[key])
                     finally:cursor.execute('ALTER TABLE inventory_costdeliveryallocation ENABLE TRIGGER inventory_delivery_allocation_gate')
+                MigrationExecutor(connection).migrate([LATEST])
             self.assertEqual(before,self.counts())
 
     def test_privileged_injected_delivery_source_history_blocks_downgrade_without_rewriting_opening(self):
@@ -158,10 +162,11 @@ class DeliveryCostStorageTests(TransactionTestCase):
                 finally:cursor.execute('ALTER TABLE inventory_costvalueevent ENABLE TRIGGER inventory_value_event_guard')
             try:
                 with self.assertRaisesMessage(RuntimeError,'Refuse lossy'):MigrationExecutor(connection).migrate([PREVIOUS])
-                self.assert_latest_retained()
+                self.assert_protected_stage_retained()
             finally:
                 with connection.cursor() as cursor:
                     cursor.execute('ALTER TABLE inventory_costvalueevent DISABLE TRIGGER inventory_value_event_guard')
                     try:cursor.execute('UPDATE inventory_costvalueevent SET source_id=%s,delivery_id=NULL WHERE id=%s',[opening.pk,event.pk])
                     finally:cursor.execute('ALTER TABLE inventory_costvalueevent ENABLE TRIGGER inventory_value_event_guard')
+                MigrationExecutor(connection).migrate([LATEST])
             self.assertEqual(before,self.counts());self.assertTrue(self.detail(epoch)['source_match'])

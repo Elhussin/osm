@@ -126,6 +126,8 @@ def _epoch_detail(branch_id, target, *, page=1):
         if event.reservation_event_id:
             from .reservation_history import matches
             good=matches(event,lines);kind='reservation_'+event.reservation_event.kind;day=timezone.localtime(event.reservation_event.created_at).date()
+            if event.reservation_event.kind in ('issue','reverse_issue'):
+                good=daily_ledger_good and len(lines)==1 and event.reservation_snapshot.get('kind')==event.reservation_event.kind
         elif event.delivery_id:
             from .delivery_history import matches
             good=matches(event,lines,events_by_id,by_event);kind='delivery_correction' if event.reverses_id else 'delivery';day=event.delivery_snapshot.get('day') if isinstance(event.delivery_snapshot,dict) else None
@@ -182,7 +184,7 @@ def _epoch_detail(branch_id, target, *, page=1):
             from finance.models import JournalEntry
             ledger_good=ledger_good and original_journal is not None and JournalEntry.objects.get(pk=correction_journal['id']).reverses_id==original_journal['id']
         ledger_net+=delta
-    ledger_net+=sum((e['value_delta'] for e in history if e['kind'] in ('delivery','delivery_correction','return','return_correction')),Decimal(0))
+    ledger_net+=sum((e['value_delta'] for e in history if e['kind'] in ('delivery','delivery_correction','return','return_correction','reservation_issue','reservation_reverse_issue')),Decimal(0))
     ledger_good=ledger_good and all(e.sealed for e in events if e.delivery_id or e.sale_return_id)
     total=sum((p['value'] for p in pools),Decimal(0));value_net=sum((e['value_delta'] for e in history),Decimal(0))
     event_history=Paginator(history,20).get_page(page)

@@ -1,5 +1,30 @@
 # سجل الاختبارات
 
+## T222 | passed
+Task: R11
+Step: R11-M05 standalone_issue_cost_source, ADR0091 (private acceptance; parent events/book/M05/R11 in_progress)
+Date: 2026-11-19
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run migrations-check
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_issue_posting inventory_tests.test_issue_cost inventory_tests.test_reservations inventory_tests.test_book_lifecycle.CurrentBookLifecycleTests.test_additive_lifecycle_roundtrip_preserves_opening_then_daily_history_and_public_absence inventory_tests.test_cost_book.CostBookSeedTests.test_additive_migration_preserves_opening_and_no_public_epoch_tables inventory_tests.test_cost_setup.CostSetupTests.test_additive_guard_migration_and_twenty_row_redacted_read_history inventory_tests.test_empty_admission.EmptyAdmissionTests.test_source_history_blocks_lossy_downgrade_and_old_book_additive_backfill inventory_tests.test_opening_posting.OpeningPostingTests.test_additive_guards_preserve_existing_stock_setup_and_public_absence inventory_tests.test_value_events.OpeningValueEventTests.test_additive_backfill_active_retired_epochs_preserves_sources_pools_and_public_absence inventory_tests.test_reservation_coverage.ReservationCoverageTests.test_actual_hold_partial_full_release_no_quantity_value_journal_or_movement inventory_tests.test_reservation_coverage.ReservationCoverageTests.test_no_general_cost_permission_clerk_and_live_branch_before_replay inventory_tests.test_reservation_workflow.ReservationWorkflowTests.test_standalone_cancel_remaining_and_zero_held_preserve_value_and_quantity inventory_tests.test_reservation_workflow.ReservationWorkflowTests.test_cashier_confirm_cancel_binds_real_parent_and_hold_without_stock_or_cost_grants inventory_tests.test_reservation_coverage.MixedReservationDeliveryTests.test_actual_hold_delivery_saved_cost_correction_release_retirement_share_one_chain inventory_tests.test_delivery_posting.ValuedDeliveryPostingTests.test_real_cashier_delivery_and_exact_saved_cost_correction_reconcile inventory_tests.test_delivery_posting.ValuedDeliveryPostingTests.test_restricted_runtime_positive_post_and_correction_immutable_cost_and_no_generic_je_reverse inventory_tests.test_return_posting.ValuedReturnPostingTests.test_actual_return_refund_asset_cogs_and_exact_correction_reconcile inventory_tests.test_return_posting.ValuedReturnPostingTests.test_public_routes_old_unvalued_sources_and_generic_financial_reverse_stay_fenced finance_tests.test_journals.JournalTests.test_unbalanced_revision_then_balanced_posting_and_frozen_account_snapshot finance_tests.test_journals.JournalTests.test_reversal_in_later_period_preserves_disabled_accounts_and_original sales_tests.test_returns.SaleReturnTests.test_combined_return_and_full_correction_preserve_originals_and_match_cash sales_tests.test_returns.SaleReturnTests.test_partial_multiple_returns_lifo_and_replay_keep_prefix_totals sales_tests.test_return_approval_http.ReturnApprovalHttpTests.test_authenticated_csrf_approval_and_correction_positive_flow sales_tests.test_invoices.InvoiceCoreTests.test_activation_closed_without_writes_or_counter_consumption --verbosity 2 --noinput --failfast
+Result: exit0,63 PostgreSQL tests in 1949.176s (started2026-11-18, completed2026-11-19) (18new/45retained). migrations-check separately exit0/No changes detected. Actual standalone issue/stock/source/value/pool/COGS/exact saved correction/recovery, partial/exhaustion/zero/tracking/expiry/old-unvalued/live actions/scope, native missing/forged/generic reverse denial, atomic rollback through seal/JE/counter, independent exact-once issue/correction, restricted runtime/immutable financial source, readonly retired archive without current stock/catalog/reservation SQL, safe/lossy migration, actual final physical version/inverse headroom and shared capacity passed. Actual typed HTML notice hides generic reverse; HTTP test restores explicit tenant context after response. Retained readonly11/original reservation13/migration6/neutral+order+mixed5/delivery2/return2/manual finance2/unvalued returns2/CSRF1/default fiscal denial1. T2201 overlap; failed T217/T218/T219/T221/T223 retained, not extra cases. No full-suite/CI/provider/official/production-scale acceptance.
+
+Runtime2026-11-19 commands: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web; run --rm admin pdm run migrate-all; run --rm admin pdm run configure-runtime; up -d --wait --no-deps web (prior actual127.0.0.1:8100/volume preserved); exec -T web pdm run verify-runtime; exec -T web pdm run python -m scripts.container_smoke; metadata-only admin manage-migration shell. All exit0;1 ready tenant, inventory0024/finance0017/eight invoker helpers/no PUBLIC EXECUTE/deferred journal FK/immutable source columns/native dispatch/shared inverse capacity/public absence. No user runtime source/stock/financial/private seed or authenticated real-data/browser/manual acceptance.
+
+## T224 | passed
+Task: R11
+Step: R11-M05 standalone_issue_cost_source composed final inverse boundary (ADR0091)
+Date: 2026-11-19
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_issue_posting.MixedIssueDeliveryReturnTests.test_issue_delivery_return_and_all_saved_corrections_use_last_physical_slots inventory_tests.test_delivery_cost_storage inventory_tests.test_return_cost_storage --verbosity 2 --noinput --failfast
+Result: exit0,12 PostgreSQL cases (1new/11retained) in 369.450s. Actual standalone hold/issue/zero-held cancellation, paid sale delivery, resalable stock/cash refund and saved corrections use eight final physical steps (including zero-held cancellation) ending2147483647, all original-cost asset/COGS values/source/movement histories reconcile then retire. Owner boundary version set only BEFORE valued coverage in disposable fixture. No mocked source/guard bypass/new runtime command. Retained full original delivery/return storage11 verify guards/runtime/safe and loss-refused downgrades against the new latest schema. Combined acceptance with T222:75 distinct PostgreSQL cases (19new/56retained), no double-count; the shared native/schema/financial code is identical across both suites; final Python identity normalization is reverified in T225. Parent events/book/M05/R11/public/fiscal/provider gates unchanged.
+
+## T225 | passed
+Task: R11
+Step: R11-M05 standalone_issue_cost_source final current writer after canonical issue identity
+Date: 2026-11-19
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_issue_posting --verbosity 2 --noinput --failfast
+Result: exit0,19 current PostgreSQL writer/composed cases in 542.672s, all overlapping the75 distinct accepted cases from T222+T224; not19 extra cases. Normalize issue_id before inverse request fingerprint/core delegation, proving uppercase UUID submission and canonical-UUID same-key replay preserve one actual saved-cost correction. Repeat full current writer role/native/rollback/concurrency/tracking/zero/old-unvalued/SQL/archive/migration/headroom and composed eight-step boundary after this narrow Python normalization; shared native/schema/financial code unchanged from the63+12 runs. No full-suite/CI/official/capacity claim.
+
 ## T216 | passed
 Task: R11
 Step: R11-M05 standalone_issue_cost_review, ADR0090 (readonly only)
@@ -3387,3 +3412,48 @@ Command: pwsh -NoProfile -File rebuild/.tools/run-issue-review-final.ps1
 Result: exit1,19 selected/11 attempted in300.751s,10 passed/1 error, retained8 not reached. SELECT-only synthetic SQL role lacked EXECUTE on the existing native reservation-history verifier, so reconciliation correctly failed closed. Updated disposable test role with explicit EXECUTE on the three readonly saved-history verifiers, no business write permissions; added negative revoked-proof control. No application/production grant change or validator fallback. Final complete current19-case run required; this failed run is not acceptance.
 
 Final local audit2026-11-18 (T216): `pwsh -NoProfile -File scripts/check-rebuild.ps1` passed plan/dependency/evidence/cleanup and boundary checks. `pwsh -NoProfile -File scripts/check-discovery.ps1` passed781 legacy classifications/10 source-linked specifications/6 boundaries (static only). `git diff --check`, `git diff --cached --check`, and `python rebuild/.tools/check_staged_audit.py` passed11 intended files, permitted docs/rebuild and rebuild scope with no ignored artifacts/local secret values. Verified exact QA container ID and optics-rebuild.qa label before stopping only disposable optics-rebuild-portable-pg-20261114. Read-only `docker inspect --format '{{.State.Health.Status}}' optics-rebuild-web-1` returned healthy; existing user runtime/volume unchanged. No migration/grant/runtime deployment/public route/legacy change/deletion/push or remote change. STATUS records next standalone_issue_cost_source and outstanding native/correction/capacity/concurrency/cutover gates; only readonly review accepted.
+
+## T217 | failed
+Task: R11
+Step: R11-M05 standalone_issue_cost_source, ADR0091 (not accepted)
+Date: 2026-11-18
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_issue_posting.ValuedIssuePostingTests.test_actual_issue_cogs_correction_replay_and_retirement --verbosity 2 --noinput
+Result: exit1,1 test/11.781s, tenant setup rejected0024 because the protected delivery pending-source predicate occurs twice (events and lines), not once. Migration failed atomically before any new source. Corrected expected exact occurrence count to2 for delivery and return; no guard disabled or historical migration edited. Rerun required.
+
+## T218 | failed
+Task: R11
+Step: R11-M05 standalone_issue_cost_source, ADR0091 (not accepted)
+Date: 2026-11-18
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_issue_posting.ValuedIssuePostingTests.test_actual_issue_cogs_correction_replay_and_retirement --verbosity 2 --noinput
+Result: exit1,1 test/11.774s, tenant setup rejected protected return predicate count:3 occurrences including pool-version headroom, not only2 event/line budgets. Corrected exact expected count3 for return and2 for delivery; no source accepted, no fallback/bypass or production migration.
+
+## T219 | failed
+Task: R11
+Step: R11-M05 standalone_issue_cost_source, ADR0091 (not accepted)
+Date: 2026-11-18
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_issue_posting.ValuedIssuePostingTests.test_actual_issue_cogs_correction_replay_and_retirement --verbosity 2 --noinput
+Result: exit1,1 test/23.457s. Native account-ancestor query alias p collided with the PL/pgSQL pool record. Renamed alias and bounded ancestor traversal with cycle/depth/group checks. Actual new source transaction rolled back; no acceptance or runtime changes.
+
+## T220 | passed
+Task: R11
+Step: R11-M05 standalone_issue_cost_source initial core probe, not full acceptance
+Date: 2026-11-18
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_issue_posting.ValuedIssuePostingTests.test_actual_issue_cogs_correction_replay_and_retirement --verbosity 2 --noinput
+Result: exit0,1 PostgreSQL test/24.168s. Actual issue/asset-COGS/source seal/replay/exact correction/reconciliation/retirement passed. Overlaps later full regression; remaining native/runtime/failure/concurrency/tracking/capacity/migration controls still required. No parent completion or user-runtime change.
+
+## T221 | failed
+Task: R11
+Step: R11-M05 standalone_issue_cost_source, ADR0091 (not accepted)
+Date: 2026-11-18
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run migrations-check
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_issue_posting --verbosity 2 --noinput --failfast
+Result: migrations-check exit0/No changes detected; test exit1,18 selected/15 attempted in446.265s,14 passed/1 error. Actual native generic-financial reversal denial and typed HTML notice passed, but HTTP middleware restored the test connection to public before the subsequent private-service assertion. Corrected test to re-enter tenant_context after HTTP. Also refined pool inverse counting to count delivery value lines rather than allocations (physical steps counted separately), and strengthened readonly archive SQL-denial/financial-loss/live reverse-role controls. Full current regression required; partial failed run is not acceptance.
+
+## T223 | failed
+Task: R11
+Step: R11-M05 standalone_issue_cost_source mixed boundary and retained storage (not accepted)
+Date: 2026-11-19
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_issue_posting.MixedIssueDeliveryReturnTests.test_issue_delivery_return_and_all_saved_corrections_use_last_physical_slots inventory_tests.test_delivery_cost_storage inventory_tests.test_return_cost_storage --verbosity 2 --noinput --failfast
+Result: exit1,12 selected/4 attempted in130.007s,3 passed/1 assertion failure. Mixed eight-step physical-version boundary passed; old delivery corruption probe expected latest0024 migration still applied after attempted downgrade. With no issue history,0024 and its nullable financial layer may safely unwind before protected0023 refuses loss of retained delivery/return history. Updated storage checks to assert owning protected0023 stage and unchanged native history gates BEFORE cleanup/reapply; restore latest0024 after each probe before current-model use. No application/native guard weakening or production downgrade. Re-run complete12-case mixed/storage suite; partial failed run not acceptance. T22263 current application-code regression independently passed1949.176s (18new/45retained); full source awaits final retained controls/runtime evidence.
+
+Final local audit2026-11-19 (T222/T224/T225): `pwsh -NoProfile -File scripts/check-rebuild.ps1` passed plan/dependency/evidence/cleanup and negative boundary controls. `pwsh -NoProfile -File scripts/check-discovery.ps1` passed781 tracked legacy classifications/10 source-linked specifications/6 classification boundaries (static only). `git diff --check`, `git diff --cached --check` and `python rebuild/.tools/check_staged_audit.py` passed30 intended staged files, permitted rebuild/docs scope, no ignored artifacts or local secret values. Verified exact disposable QA container ID4a15de8d85c290873166c89b8f1d4b16eb502a757ff604323038a58e36d9ee3f and optics-rebuild.qa=business-delivery-plan-20261117 before stopping only optics-rebuild-portable-pg-20261114. `docker port optics-rebuild-web-1 8100/tcp` returned127.0.0.1:8100 and metadata-only health inspection healthy; user volume/binding retained. No legacy edits/deletions, inventory refresh, legacy DB access, push or remote change. STATUS records next standalone_receipt_boundary and unresolved adapter/production/cutover/provider gates; source only done, events/book/M05/R11 still in_progress.
