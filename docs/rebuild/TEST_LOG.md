@@ -1,5 +1,58 @@
 # سجل الاختبارات
 
+## T200 | passed
+Task: R11
+Step: R11-M05 reservation_coverage_source final source-audit index refinement (ADR0085)
+Date: 2026-11-18
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_book_lifecycle.CurrentBookLifecycleTests.test_additive_lifecycle_roundtrip_preserves_opening_then_daily_history_and_public_absence inventory_tests.test_reservation_coverage.ReservationCoverageTests.test_restricted_runtime_positive_and_source_history_immutable_after_retirement --verbosity 2 --noinput --failfast
+Result:2 overlapping PostgreSQL cases passed58.755s, exit0 on final code. Adds only native composite audit lookup index(target_id,action,actor_id) and its safe uninstall to T199 source logic; no functional source behavior changed. Fresh migration/index creation, safe schema/guard reverse-and-reapply preserving actual opening/daily history, positive limited SQL-role hold/release/retirement and permanent source/late-movement denial rerun. Not62 distinct tests; both overlap T19960. Runtime metadata separately asserts both audit and pending-source indexes valid/ready. No load benchmark or production-scale claim.
+
+## T199 | passed
+Task: R11
+Step: R11-M05 reservation_coverage_source private kernel acceptance (ADR0085); parent events/book/M05/R11 remain in_progress
+Date: 2026-11-18
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_reservation_coverage inventory_tests.test_delivery_posting.ValuedDeliveryPostingTests inventory_tests.test_book_lifecycle.CurrentBookLifecycleTests.test_admit_after_actual_issue_then_correct_and_retire_original_sources_once inventory_tests.test_book_lifecycle.CurrentBookLifecycleTests.test_current_version_retirement_refuses_lossy_downgrade inventory_tests.test_book_lifecycle.CurrentBookLifecycleTests.test_restricted_runtime_current_admission_retirement_and_direct_pool_edit_denied inventory_tests.test_book_lifecycle.CurrentBookLifecycleTests.test_native_current_book_rejects_physical_version_and_value_chain_drift inventory_tests.test_book_lifecycle.CurrentBookLifecycleTests.test_physical_version_last_reversible_pair_and_retirement_without_physical_increment inventory_tests.test_book_lifecycle.CurrentBookLifecycleTests.test_tracked_position_and_reservation_last_reversible_pair_then_retirement inventory_tests.test_book_lifecycle.CurrentBookLifecycleTests.test_additive_lifecycle_roundtrip_preserves_opening_then_daily_history_and_public_absence inventory_tests.test_book_lifecycle.CurrentBookLifecycleTests.test_independent_competing_retirements_consume_initial_sources_once inventory_tests.test_delivery_cost_storage.DeliveryCostStorageTests inventory_tests.test_cost_book.CostBookSeedTests.test_additive_migration_preserves_opening_and_no_public_epoch_tables inventory_tests.test_cost_setup.CostSetupTests.test_additive_guard_migration_and_twenty_row_redacted_read_history inventory_tests.test_empty_admission.EmptyAdmissionTests.test_source_history_blocks_lossy_downgrade_and_old_book_additive_backfill inventory_tests.test_opening_posting.OpeningPostingTests.test_additive_guards_preserve_existing_stock_setup_and_public_absence inventory_tests.test_value_events.OpeningValueEventTests.test_additive_backfill_active_retired_epochs_preserves_sources_pools_and_public_absence inventory_tests.test_value_events.OpeningValueEventTests.test_restricted_runtime_seed_and_correction_but_no_direct_transitions inventory_tests.test_empty_admission.EmptyAdmissionTests.test_restricted_runtime_admit_retire_and_forbidden_direct_source_edit inventory_tests.test_reservations.ReservationTests.test_partial_issue_release_cancel_and_reverse_preserve_history inventory_tests.test_reservations.ReservationTests.test_replays_and_changed_payloads_and_stale_versions sales_tests.test_invoices.InvoiceCoreTests.test_activation_closed_without_writes_or_counter_consumption sales_tests.test_payments.CashPaymentTests.test_partial_full_collection_posting_and_no_fiscal_stock_side_effect sales_tests.test_returns.SaleReturnTests.test_combined_return_and_full_correction_preserve_originals_and_match_cash finance_tests.test_journals.JournalTests.test_unbalanced_revision_then_balanced_posting_and_frozen_account_snapshot --verbosity 2 --noinput --failfast
+Result:60 distinct PostgreSQL cases passed1652.892s, exit0 (17new/43retained), native Linux/PDM/isolated disposable test_optics_rebuild_portable_linux. Actual neutral hold/partial/full release, known-zero/no value delta/JE/counter/movement, release of pre-opening expired holds without retro-costing, current tenant/role/branch/replay/stale denial, clerk with no cost.read, missing coverage/availability/invalid quantities/identity/inactive inputs, native coherent forged plan and duplicate physical mutation rejection, missing actual event/line/audit/tracked step and after-seal rollback/retry, same/different-key independent contention, inverse physical version headroom, restricted runtime, permanent source immutability and no late movement after retirement, archived history under SQL denied current stock/catalog with constant query count. Mixed ACTUAL hold→delivery/COGS→saved-cost correction→release→opening retirement shares one pool chain0→6, preserves original initial source links and actual stock/GL history. Only this mixed case uses the existing fixture isolation of the closed fiscal readiness predicate; it persists real local invoice/payment/reservation/delivery/GL facts, never official fiscal activation. Other new hold cases use actual opening/stock services without fiscal posting mocks.
+
+Retained all17 valued-delivery cases,8 lifecycle controls,5 storage/denial cases, all5 changed old migration probes, old restricted root/empty sources, original unvalued issue/release/cancel/reverse/replay, cash payment/return, manual JE and default fiscal-denial controls. Changed migration tests restore0020. T1971 and T19815 overlap, not extra cases; T2002 overlap on final index refinement, not extra cases. No SQLite/full-suite/CI/full I01-I20/browser/provider/device/production-load/authenticated real-data claim. Negative injection proves denial/rollback only. Public valued routes, owning sales-order/cancel integration and fiscal/provider gates remain closed; no new role template or HTTP writer.
+
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run migrations-check
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run migrate-all
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run configure-runtime
+Command: preserve existing process OSM_REBUILD_WEB_PORT from actual binding; docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web; restore previous process value in finally
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+Command: docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+Command: Get-Content -Raw rebuild/.tools/reservation_metadata.py | docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm -T admin pdm run manage-migration shell
+All exit0. No model drift; inventory0020 installed, runtime grants refreshed, previous volume/127.0.0.1:8100 preserved and healthy. Metadata ONLY verifies1 ready tenant/six invoker helpers/runtime EXECUTE/no PUBLIC EXECUTE, two valid/ready indexes, two initially deferred source FKs, two enabled permanent history/movement triggers, immutable new columns and absent public helpers. No private source/stock/financial command, seed or authenticated user workflow on runtime. Technical500/2000/80000 bounds remain staged; source lookup indexing is not scale acceptance. No dependency/lock/legacy files/remotes/push changed.
+
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+All exit0 on2026-11-18. Discovery781 classified legacy files/10 source-linked acceptance specs/6 boundaries, static only. Owned disposable QA PostgreSQL label verified and stopped after test DB destruction; ERP web/DB and unrelated containers retained. No legacy file/deletion/inventory refresh.
+
+Command: python rebuild/.tools/check_staged_audit.py
+Command: git diff --cached --check
+Both exit0; explicit25-file scope/ignored-artifact/local-secret audit passed. Local commit only, no push or remote change.
+
+## T198 | passed
+Task: R11
+Step: R11-M05 reservation_coverage_source initial full source probe (ADR0085), milestone still in_progress pending final retained/composed regression
+Date: 2026-11-18
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_reservation_coverage.ReservationCoverageTests --verbosity 2 --noinput --failfast
+Result:15 PostgreSQL cases passed380.671s, exit0; native Linux/PDM, isolated disposable test_optics_rebuild_portable_linux. Actual hold/partial/full release, zero value delta/no movement/JE/counter, known-zero, missing event/line/audit/tracked step and after-seal rollback/retry, independent same/different-key hold/release contention, actor/tenant/live branch/replay failure, clerk without cost.read, source-once/current reserved/physical/pool versions, native forged values/actor/version/after-state and duplicate mutation rejection, generic routes still frozen, restricted runtime and source history immutability after retirement, inverse version headroom, inactive tracking release, readonly archive denied current stock/catalog and constant queries. T197 overlaps one case, not16 distinct. This run predates final snapshot-presence invariant/guard ordering, permanent late-movement denial, explicit release replay refinement and expired-before-opening/mixed real delivery cases; those require separate final T199. No final milestone or public/fiscal/provider/capacity acceptance from this initial run.
+
+## T197 | passed
+Task: R11
+Step: R11-M05 reservation_coverage_source first actual source smoke (ADR0085)
+Date: 2026-11-18
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_reservation_coverage.ReservationCoverageTests.test_actual_hold_partial_full_release_no_quantity_value_journal_or_movement --verbosity 2 --noinput --failfast
+Result:1 PostgreSQL case passed26.165s, exit0. Real typed planned FK/source, actual reservation/event, balance and current shared pool versions/reserved state, partial/full release, archived source/pool/ledger reconciliation and unchanged stock quantity/value/JE/counter/movement verified. No positive public-route/provider acceptance. Final full regression still required. migrations-check on the QA image also exited0/no changes detected, repeated after the final schema invariant changed with the same outcome.
+
 ## T196 | passed
 Task: R11
 Step: R11-M05 operating_book_lifecycle staged private acceptance (ADR0084); parent events/book/M05/R11 remain in_progress

@@ -173,7 +173,7 @@ class OpeningValueEventTests(TransactionTestCase):
             original,retired=self.seed();self.core.core.reverse(original);current,active=self.seed()
             before=self.core.counts();pool_ids=set(CostPool.objects.values_list('id',flat=True))
             try:MigrationExecutor(connection).migrate([('inventory','0011_cost_epoch_seed_guards')])
-            finally:MigrationExecutor(connection).migrate([('inventory','0019_current_book_lifecycle')])
+            finally:MigrationExecutor(connection).migrate([('inventory','0020_reservation_coverage')])
             self.assertEqual(self.core.counts(),before);self.assertEqual(set(CostPool.objects.values_list('id',flat=True)),pool_ids)
             for epoch in (retired,active):
                 data=self.detail(epoch);self.assertTrue(data['source_match'] and data['pool_match'] and data['ledger_match'])

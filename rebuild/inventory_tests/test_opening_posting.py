@@ -186,7 +186,7 @@ class OpeningPostingTests(TransactionTestCase):
             MigrationExecutor(connection).migrate([('inventory','0008_costopening_costopeningline_and_more'),
                 ('finance','0014_journalentry_cost_opening_and_more'),('sales','0039_negative_rounding_invoice_guard')])
             try:self.assertEqual(self.core.counts(),before)
-            finally:MigrationExecutor(connection).migrate([('inventory','0019_current_book_lifecycle')])
+            finally:MigrationExecutor(connection).migrate([('inventory','0020_reservation_coverage')])
             self.assertEqual(self.core.counts(),before);self.assertEqual(self.core.status()['configuration'],snapshot)
             with connection.cursor() as cursor:
                 cursor.execute("SELECT to_regclass('public.inventory_costopening')");self.assertIsNone(cursor.fetchone()[0])

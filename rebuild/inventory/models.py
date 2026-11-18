@@ -262,6 +262,8 @@ class CostValueEvent(models.Model):
     delivery = models.OneToOneField("sales.SaleDelivery", null=True, on_delete=models.PROTECT, related_name="cost_event")
     empty_source = models.OneToOneField("CostEmptyAdmission", null=True, on_delete=models.PROTECT, related_name="value_event")
     reverses = models.OneToOneField("self", null=True, on_delete=models.PROTECT, related_name="correction")
+    reservation_event = models.OneToOneField("ReservationEvent", null=True, on_delete=models.PROTECT, related_name="cost_event")
+    reservation_snapshot = models.JSONField(null=True)
     delivery_snapshot = models.JSONField(null=True)
     operation_key = models.UUIDField(unique=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
@@ -269,14 +271,15 @@ class CostValueEvent(models.Model):
     sealed = models.BooleanField(default=False)
 
     class Meta:
-        indexes = [models.Index(fields=["delivery"],condition=Q(delivery__isnull=False,sealed=False),name="inventory_pending_delivery")]
-        constraints = [models.CheckConstraint(condition=Q(source__isnull=False,empty_source__isnull=True,delivery__isnull=True)|Q(source__isnull=True,empty_source__isnull=False,delivery__isnull=True)|Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=False), name="inventory_value_event_one_source")]
+        indexes = [models.Index(fields=["delivery"],condition=Q(delivery__isnull=False,sealed=False),name="inventory_pending_delivery"), models.Index(fields=["reservation_event"],condition=Q(reservation_event__isnull=False,sealed=False),name="inventory_pending_reservation")]
+        constraints = [models.CheckConstraint(condition=(Q(source__isnull=False,empty_source__isnull=True,delivery__isnull=True)|Q(source__isnull=True,empty_source__isnull=False,delivery__isnull=True)|Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=False)) & Q(reservation_event__isnull=True) | Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=False), name="inventory_value_event_one_source"), models.CheckConstraint(condition=Q(reservation_event__isnull=True,reservation_snapshot__isnull=True)|Q(reservation_event__isnull=False,reservation_snapshot__isnull=False),name="inventory_reservation_snapshot")]
 
 
 class CostValueLine(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     event = models.ForeignKey(CostValueEvent, on_delete=models.PROTECT, related_name="lines")
     pool = models.ForeignKey(CostPool, on_delete=models.PROTECT, related_name="events")
+    reservation_event = models.OneToOneField("ReservationEvent", null=True, on_delete=models.PROTECT, related_name="cost_line")
     source_line = models.OneToOneField(CostOpeningLine, null=True, on_delete=models.PROTECT)
     delivery = models.ForeignKey("sales.SaleDelivery", null=True, on_delete=models.PROTECT, related_name="cost_value_lines")
     empty_source = models.ForeignKey("CostEmptyAdmission", null=True, on_delete=models.PROTECT)
@@ -290,7 +293,7 @@ class CostValueLine(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["event", "pool"], name="inventory_value_event_pool"),
-            models.CheckConstraint(condition=Q(source_line__isnull=False,empty_source__isnull=True,delivery__isnull=True)|Q(source_line__isnull=True,empty_source__isnull=False,delivery__isnull=True)|Q(source_line__isnull=True,empty_source__isnull=True,delivery__isnull=False), name="inventory_value_line_one_source"),
+            models.CheckConstraint(condition=(Q(source_line__isnull=False,empty_source__isnull=True,delivery__isnull=True)|Q(source_line__isnull=True,empty_source__isnull=False,delivery__isnull=True)|Q(source_line__isnull=True,empty_source__isnull=True,delivery__isnull=False)) & Q(reservation_event__isnull=True) | Q(source_line__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=False), name="inventory_value_line_one_source"),
             models.CheckConstraint(condition=Q(before_quantity__gte=0, after_quantity__gte=0,
                 before_value__gte=0, after_value__gte=0, after_version=F("before_version")+1), name="inventory_value_line_valid")]
 

@@ -70,7 +70,7 @@ def reserve_stock(actor_id, *, branch_id, variant_id, quantity, operation_key, r
     return _reserve_stock(actor_id, branch_id=branch_id, variant_id=variant_id, quantity=quantity, operation_key=operation_key, reason=reason, reference=reference, position_id=position_id)
 
 
-def _reserve_stock(actor_id, *, branch_id, variant_id, quantity, operation_key, reason, reference="", position_id=None):
+def _reserve_stock(actor_id, *, branch_id, variant_id, quantity, operation_key, reason, reference="", position_id=None, reservation_id=None, event_id=None):
     """Private core: caller holds AccessLock and has authorized the owning workflow."""
     quantity = _integer(quantity, "الكمية عدد صحيح موجب حتى1000000.")
     if not isinstance(reference, str) or len(reference.strip()) > 100:
@@ -79,6 +79,8 @@ def _reserve_stock(actor_id, *, branch_id, variant_id, quantity, operation_key, 
     key, fingerprint, reason, previous = _request(actor_id, operation_key, reason, kind="reserve", branch=branch_id,
         variant=variant_id, quantity=quantity, reference=reference.strip(), **identity)
     if previous:
+        if event_id is not None and previous.pk != event_id:
+            raise ValidationError("مفتاح أثر الحجز مستخدم خارج مصدر التغطية الحالي.")
         return previous
     try:
         balance = StockBalance.objects.select_for_update().select_related("variant__product").get(branch_id=branch_id, variant_id=variant_id)
@@ -89,10 +91,10 @@ def _reserve_stock(actor_id, *, branch_id, variant_id, quantity, operation_key, 
     position = position_for(variant, branch_id, position_id, for_use=True)
     if quantity > balance.available or (position and quantity > position.available):
         raise ValidationError("الكمية المطلوبة تتجاوز المتاح؛ لم يُحجز أي رصيد.")
-    reservation = StockReservation.objects.create(branch_id=branch_id, variant=variant, position=position, quantity=quantity, held=quantity,
+    reservation = StockReservation.objects.create(id=reservation_id or uuid.uuid4(), branch_id=branch_id, variant=variant, position=position, quantity=quantity, held=quantity,
         reference=reference.strip(), created_by_id=actor_id, variant_snapshot=snapshot(variant, position))
     balance.reserved += quantity
-    return _event(actor_id, reservation, balance, kind="reserve", quantity=quantity, key=key, fingerprint=fingerprint, reason=reason, position=position)
+    return _event(actor_id, reservation, balance, kind="reserve", quantity=quantity, key=key, fingerprint=fingerprint, reason=reason, position=position, event_id=event_id)
 
 
 @transaction.atomic
