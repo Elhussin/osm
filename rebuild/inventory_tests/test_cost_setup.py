@@ -229,7 +229,7 @@ class CostSetupTests(TransactionTestCase):
         with tenant_context(self.f.a):
             MigrationExecutor(connection).migrate([('inventory','0006_costsetuprevision')])
             try:row=self.save();snapshot=copy.deepcopy(row.snapshot);before=self.counts()[2:]
-            finally:MigrationExecutor(connection).migrate([('inventory','0022_return_cost_storage')])
+            finally:MigrationExecutor(connection).migrate([('inventory','0023_atomic_return_cost')])
             row.refresh_from_db();self.assertEqual(row.snapshot,snapshot)
             for version in range(1,21):self.block(version)
             before_read=self.counts()

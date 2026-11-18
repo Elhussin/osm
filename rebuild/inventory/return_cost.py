@@ -1,6 +1,6 @@
 """Ephemeral original-cost review. Never restores stock, refunds or posts."""
 import hashlib
-from django.core.exceptions import PermissionDenied,ValidationError
+from django.core.exceptions import PermissionDenied,ValidationError,ObjectDoesNotExist
 from django.db import connection,transaction,DatabaseError
 from django.db.models import Prefetch,Sum,Max
 from access.authorization import current_company,require
@@ -68,10 +68,26 @@ def _plan(actor_id,delivery,lines):
         .annotate(n=Sum('quantity')).values_list('delivery_line_id','n'))
     version=SaleReturn.objects.filter(invoice=invoice).aggregate(n=Max('sequence'))['n'] or 0
     sources={r.position:r for r in event.delivery.lines.all()};frozen={r['position']:r for r in snap['rows']}
-    # A future typed return-cost source must prove prior restored values before
-    # accepting cumulative stock-return consumption. Quantity alone is not proof.
-    if any(r.stock_event_id and used.get(r.pk,0) for r in sources.values()):
-        raise ValidationError('مرتجع مخزني سابق بلا مصدر تكلفة مستردة؛ يلزم المسار المقيم المرتبط بالأصل.')
+    verified=set();prior_values={}
+    for prior in SaleReturnLine.objects.filter(document__in=active,delivery_line__delivery=delivery,
+        delivery_line__stock_event__isnull=False).select_related('cost_allocation__value_line__event'):
+        try:allocation=prior.cost_allocation;receipt=allocation.value_line.event
+        except ObjectDoesNotExist:
+            raise ValidationError('مرتجع سابق بلا مصدر تكلفة مستردة؛ لا تستنتج تكلفته من الكمية.') from None
+        if not receipt.sealed or receipt.sale_return_id!=prior.document_id:
+            raise ValidationError('مصدر تكلفة المرتجع السابق غير مكتمل.')
+        if receipt.pk not in verified:
+            try:
+                with transaction.atomic(),connection.cursor() as cursor:
+                    cursor.execute('SELECT inventory_assert_return_history(%s)',[receipt.pk])
+            except DatabaseError:raise ValidationError('تكلفة المرتجع السابق لا تطابق الأصل.') from None
+            verified.add(receipt.pk)
+        prior_values[prior.delivery_line_id]=prior_values.get(prior.delivery_line_id,0)+cents(format(allocation.value,'.2f'))
+    for line in sources.values():
+        prior=used.get(line.pk,0)
+        if line.stock_event_id and prior:
+            expected=returned_value(source_quantity=line.quantity,source_value=format(line.cost_allocation.value,'.2f'),quantity=prior)
+            if prior_values.get(line.pk)!=cents(expected):raise ValidationError('استهلاك تكلفة المصدر لا يطابق الكميات السابقة.')
     rows=[];total=0
     for item in selected:
         line=sources.get(item['position']);quantity=item['quantity']

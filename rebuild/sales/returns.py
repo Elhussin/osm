@@ -80,7 +80,7 @@ def _publish(actor,document,period,original=None):
 
 
 @transaction.atomic
-def post_sale_return(actor_id,*,delivery_id,shift_id,lines,operation_key,reason,expected_version=None):
+def _post_sale_return(actor_id,*,delivery_id,shift_id,lines,operation_key,reason,expected_version=None,coverage=None):
     lock_access();delivery=_source(actor_id,delivery_id);invoice=delivery.invoice;lines=_lines(lines)
     if expected_version is not None and (type(expected_version) is not int or expected_version<0):
         raise ValidationError('إصدار مراجعة المرتجع غير صالح.')
@@ -114,17 +114,20 @@ def post_sale_return(actor_id,*,delivery_id,shift_id,lines,operation_key,reason,
     sequence=(SaleReturn.objects.filter(invoice=invoice).aggregate(n=Max('sequence'))['n'] or 0)+1
     document=SaleReturn.objects.create(invoice=invoice,delivery=delivery,shift=shift,sequence=sequence,day=day,
         **total,operation_key=request[0],payload_digest=request[1],reason=request[2],created_by_id=actor_id)
+    if coverage is not None:coverage.prepare(actor_id,document,lines)
     for row in values['lines']:
         line=SaleReturnLine.objects.create(document=document,delivery_line=sources[row['position']],
             **{k:v for k,v in row.items() if k!='position'})
+        if coverage is not None:coverage.bind(line)
         post_return_line(line)
     _publish(actor_id,document,period)
     audit(actor_id,'sales.return.posted',document.pk);_complete();document.sealed=True
+    if coverage is not None:coverage.finish(actor_id,document,period)
     return document
 
 
 @transaction.atomic
-def reverse_sale_return(actor_id,*,return_id,shift_id,operation_key,reason):
+def _reverse_sale_return(actor_id,*,return_id,shift_id,operation_key,reason,coverage=None):
     lock_access()
     try:original=SaleReturn.objects.filter(invoice__in=invoices_for(actor_id)).select_related('delivery','invoice','shift__register').get(pk=return_id)
     except (SaleReturn.DoesNotExist,ValueError,ValidationError):raise PermissionDenied from None
@@ -145,11 +148,23 @@ def reverse_sale_return(actor_id,*,return_id,shift_id,operation_key,reason):
     document=SaleReturn.objects.create(invoice=original.invoice,delivery=original.delivery,shift=shift,reverses=original,
         sequence=SaleReturn.objects.filter(invoice=original.invoice).aggregate(n=Max('sequence'))['n']+1,day=day,
         **{k:getattr(original,k) for k in ('net','vat','rounding','credit')},operation_key=request[0],payload_digest=request[1],reason=request[2],created_by_id=actor_id)
-    for source in original.lines.select_related('delivery_line__stock_event__reservation__variant__product').order_by('id'):
+    if coverage is not None:coverage.prepare(actor_id,document,None,original)
+    for source in original.lines.select_related('delivery_line__stock_event__reservation__variant__product').order_by('delivery_line__position'):
         row=SaleReturnLine.objects.create(document=document,delivery_line=source.delivery_line,
             **{k:getattr(source,k) for k in ('quantity','net','vat','rounding','credit')})
+        if coverage is not None:coverage.bind(row)
         post_return_line(row,reverse=True)
     entry=getattr(original,'posted_entry',None)
     if entry:_publish(actor_id,document,period,entry)
     audit(actor_id,'sales.return.corrected',document.pk);_complete();document.sealed=True
+    if coverage is not None:coverage.finish(actor_id,document,period)
     return document
+
+
+def post_sale_return(actor_id,*,delivery_id,shift_id,lines,operation_key,reason,expected_version=None):
+    return _post_sale_return(actor_id,delivery_id=delivery_id,shift_id=shift_id,lines=lines,
+        operation_key=operation_key,reason=reason,expected_version=expected_version)
+
+
+def reverse_sale_return(actor_id,*,return_id,shift_id,operation_key,reason):
+    return _reverse_sale_return(actor_id,return_id=return_id,shift_id=shift_id,operation_key=operation_key,reason=reason)

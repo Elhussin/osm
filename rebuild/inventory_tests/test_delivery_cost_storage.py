@@ -13,7 +13,7 @@ from django.utils import timezone
 from inventory_tests import test_delivery_cost as fixtures
 
 
-LATEST=('inventory','0022_return_cost_storage')
+LATEST=('inventory','0023_atomic_return_cost')
 PREVIOUS=('inventory','0015_empty_coverage_guards')
 
 

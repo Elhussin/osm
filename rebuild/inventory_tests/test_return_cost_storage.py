@@ -12,7 +12,7 @@ from sales.models import SaleReturn,SaleReturnLine
 from inventory_tests import test_return_cost as fixtures
 
 
-LATEST=('inventory','0022_return_cost_storage')
+LATEST=('inventory','0023_atomic_return_cost')
 PREVIOUS=('inventory','0021_reservation_workflow')
 
 
@@ -90,7 +90,7 @@ class ReturnCostStorageTests(TransactionTestCase):
             with self.assertRaises(IntegrityError),transaction.atomic():CostValueLine.objects.filter(pk=value_line.pk).update(source_line=None,sale_return=document)
             self.assertEqual(before,self.counts());self.assertTrue(self.core.core.detail(epoch)['ledger_match'])
 
-    def test_runtime_select_only_native_gate_with_accidental_insert_grant_and_existing_sources(self):
+    def test_runtime_guarded_insert_immutable_history_and_existing_sources(self):
         with tenant_context(self.f.a):
             document,opening,epoch,actual=self.old_source(valued=True);original=actual.lines.get().cost_allocation;before=self.counts()
             role='qa_return_store_'+uuid.uuid4().hex[:10]
@@ -103,14 +103,14 @@ class ReturnCostStorageTests(TransactionTestCase):
                 with transaction.atomic(),connection.cursor() as c:
                     c.execute(sql.SQL('SET LOCAL ROLE {}').format(sql.Identifier(role)))
                     self.assertEqual(CostReturnAllocation.objects.count(),0)
-                    for privilege in ('INSERT','UPDATE','DELETE','TRUNCATE'):
+                    for privilege in ('UPDATE','DELETE','TRUNCATE'):
                         c.execute("SELECT has_table_privilege(current_user,'inventory_costreturnallocation',%s)",[privilege]);self.assertFalse(c.fetchone()[0])
                     for table,column in [('inventory_costvalueevent','sale_return_id'),('inventory_costvalueevent','return_snapshot'),('inventory_costvalueline','sale_return_id')]:
                         c.execute('SELECT has_column_privilege(current_user,%s,%s,%s)',[table,column,'UPDATE']);self.assertFalse(c.fetchone()[0])
                 query='INSERT INTO inventory_costreturnallocation(id,return_line_id,original_allocation_id,value_line_id,quantity,value) VALUES(%s,%s,%s,%s,1,0)'
                 params=[uuid.uuid4(),document.lines.get().pk,original.pk,original.value_line_id]
                 for statement in (query,'UPDATE inventory_costreturnallocation SET value=0 WHERE false','DELETE FROM inventory_costreturnallocation WHERE false','TRUNCATE inventory_costreturnallocation'):
-                    with self.assertRaises(ProgrammingError),transaction.atomic(),connection.cursor() as c:
+                    with self.assertRaises(IntegrityError if statement==query else ProgrammingError),transaction.atomic(),connection.cursor() as c:
                         c.execute(sql.SQL('SET LOCAL ROLE {}').format(sql.Identifier(role)));c.execute(statement,params if statement==query else None)
                 with connection.cursor() as c:c.execute(sql.SQL('GRANT INSERT ON inventory_costreturnallocation TO {}').format(sql.Identifier(role)))
                 with self.assertRaises(IntegrityError),transaction.atomic(),connection.cursor() as c:
