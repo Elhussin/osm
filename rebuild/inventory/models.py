@@ -260,6 +260,8 @@ class CostValueEvent(models.Model):
     epoch = models.ForeignKey(CostEpoch, on_delete=models.PROTECT, related_name="events")
     source = models.OneToOneField(CostOpening, null=True, on_delete=models.PROTECT)
     delivery = models.OneToOneField("sales.SaleDelivery", null=True, on_delete=models.PROTECT, related_name="cost_event")
+    sale_return = models.OneToOneField("sales.SaleReturn", null=True, on_delete=models.PROTECT, related_name="cost_event")
+    return_snapshot = models.JSONField(null=True)
     empty_source = models.OneToOneField("CostEmptyAdmission", null=True, on_delete=models.PROTECT, related_name="value_event")
     reverses = models.OneToOneField("self", null=True, on_delete=models.PROTECT, related_name="correction")
     reservation_event = models.OneToOneField("ReservationEvent", null=True, on_delete=models.PROTECT, related_name="cost_event")
@@ -274,7 +276,7 @@ class CostValueEvent(models.Model):
 
     class Meta:
         indexes = [models.Index(fields=["delivery"],condition=Q(delivery__isnull=False,sealed=False),name="inventory_pending_delivery"), models.Index(fields=["reservation_event"],condition=Q(reservation_event__isnull=False,sealed=False),name="inventory_pending_reservation")]
-        constraints = [models.CheckConstraint(condition=(Q(source__isnull=False,empty_source__isnull=True,delivery__isnull=True)|Q(source__isnull=True,empty_source__isnull=False,delivery__isnull=True)|Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=False)) & Q(reservation_event__isnull=True) | Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=False), name="inventory_value_event_one_source"), models.CheckConstraint(condition=Q(reservation_event__isnull=True,reservation_snapshot__isnull=True)|Q(reservation_event__isnull=False,reservation_snapshot__isnull=False),name="inventory_reservation_snapshot"), models.CheckConstraint(condition=Q(order_event__isnull=True,order_hold__isnull=True)|Q(order_event__isnull=False,order_hold__isnull=False,reservation_event__isnull=False),name="inventory_reservation_owner"), models.UniqueConstraint(fields=["order_event","order_hold"],name="inventory_order_hold_source")]
+        constraints = [models.CheckConstraint(condition=Q(source__isnull=False,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True) | Q(source__isnull=True,empty_source__isnull=False,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True) | Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=False,reservation_event__isnull=True,sale_return__isnull=True) | Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=False,sale_return__isnull=True) | Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=False), name="inventory_value_event_one_source"), models.CheckConstraint(condition=Q(reservation_event__isnull=True,reservation_snapshot__isnull=True)|Q(reservation_event__isnull=False,reservation_snapshot__isnull=False),name="inventory_reservation_snapshot"), models.CheckConstraint(condition=Q(order_event__isnull=True,order_hold__isnull=True)|Q(order_event__isnull=False,order_hold__isnull=False,reservation_event__isnull=False),name="inventory_reservation_owner"), models.UniqueConstraint(fields=["order_event","order_hold"],name="inventory_order_hold_source"), models.CheckConstraint(condition=Q(sale_return__isnull=True,return_snapshot__isnull=True)|Q(sale_return__isnull=False,return_snapshot__isnull=False),name="inventory_return_snapshot")]
 
 
 class CostValueLine(models.Model):
@@ -284,6 +286,7 @@ class CostValueLine(models.Model):
     reservation_event = models.OneToOneField("ReservationEvent", null=True, on_delete=models.PROTECT, related_name="cost_line")
     source_line = models.OneToOneField(CostOpeningLine, null=True, on_delete=models.PROTECT)
     delivery = models.ForeignKey("sales.SaleDelivery", null=True, on_delete=models.PROTECT, related_name="cost_value_lines")
+    sale_return = models.ForeignKey("sales.SaleReturn", null=True, on_delete=models.PROTECT, related_name="cost_value_lines")
     empty_source = models.ForeignKey("CostEmptyAdmission", null=True, on_delete=models.PROTECT)
     reverses = models.OneToOneField("self", null=True, on_delete=models.PROTECT, related_name="correction")
     before_quantity = models.BigIntegerField()
@@ -295,7 +298,7 @@ class CostValueLine(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["event", "pool"], name="inventory_value_event_pool"),
-            models.CheckConstraint(condition=(Q(source_line__isnull=False,empty_source__isnull=True,delivery__isnull=True)|Q(source_line__isnull=True,empty_source__isnull=False,delivery__isnull=True)|Q(source_line__isnull=True,empty_source__isnull=True,delivery__isnull=False)) & Q(reservation_event__isnull=True) | Q(source_line__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=False), name="inventory_value_line_one_source"),
+            models.CheckConstraint(condition=Q(source_line__isnull=False,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True) | Q(source_line__isnull=True,empty_source__isnull=False,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True) | Q(source_line__isnull=True,empty_source__isnull=True,delivery__isnull=False,reservation_event__isnull=True,sale_return__isnull=True) | Q(source_line__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=False,sale_return__isnull=True) | Q(source_line__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=False), name="inventory_value_line_one_source"),
             models.CheckConstraint(condition=Q(before_quantity__gte=0, after_quantity__gte=0,
                 before_value__gte=0, after_value__gte=0, after_version=F("before_version")+1), name="inventory_value_line_valid")]
 
@@ -332,3 +335,18 @@ class CostDeliveryAllocation(models.Model):
     class Meta:
         constraints = [models.CheckConstraint(condition=Q(quantity__gte=1,quantity__lte=1000000,value__gte=0)
             & (Q(reverses__isnull=True)|~Q(reverses=F("id"))), name="inventory_delivery_allocation_valid")]
+
+
+class CostReturnAllocation(models.Model):
+    """Gated future saved-cost restoration lineage, never a posting capability."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    return_line = models.OneToOneField("sales.SaleReturnLine", on_delete=models.PROTECT, related_name="cost_allocation")
+    original_allocation = models.ForeignKey(CostDeliveryAllocation, on_delete=models.PROTECT, related_name="return_allocations")
+    value_line = models.ForeignKey(CostValueLine, on_delete=models.PROTECT, related_name="return_allocations")
+    reverses = models.OneToOneField("self", null=True, on_delete=models.PROTECT, related_name="correction")
+    quantity = models.BigIntegerField()
+    value = models.DecimalField(max_digits=18, decimal_places=2)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=Q(quantity__gte=1,quantity__lte=1000000,value__gte=0)
+            & (Q(reverses__isnull=True)|~Q(reverses=F("id"))), name="inventory_return_allocation_valid")]
