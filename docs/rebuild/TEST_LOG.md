@@ -1,5 +1,13 @@
 # سجل الاختبارات
 
+## T216 | passed
+Task: R11
+Step: R11-M05 standalone_issue_cost_review, ADR0090 (readonly only)
+Date: 2026-11-18
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_issue_cost inventory_tests.test_reservations.ReservationTests.test_partial_issue_release_cancel_and_reverse_preserve_history inventory_tests.test_reservations.ReservationTests.test_permissions_rechecked_even_on_replay_and_inverse_owner_only inventory_tests.test_reservation_coverage.ReservationCoverageTests.test_actual_hold_partial_full_release_no_quantity_value_journal_or_movement inventory_tests.test_delivery_cost.DeliveryCostReviewTests.test_select_only_business_role_can_review_under_access_fence_without_mutations inventory_tests.test_delivery_posting.ValuedDeliveryPostingTests.test_real_cashier_delivery_and_exact_saved_cost_correction_reconcile inventory_tests.test_return_posting.ValuedReturnPostingTests.test_actual_return_refund_asset_cogs_and_exact_correction_reconcile inventory_tests.test_return_cost.SaleReturnCostReviewTests.test_actual_saved_partial_full_residuals_and_arithmetic_conservation_without_writes inventory_tests.test_cost_book.CostBookSeedTests.test_seed_exact_source_pools_replay_and_no_stock_or_journal_effects --verbosity 2 --noinput --failfast
+Result: exit0,19 PostgreSQL tests in 516.939s (11new/8retained). 19 PostgreSQL cases (11new/8retained). Actual current reservation/held quantity/version, active variant/unit/lot/serial/current expiry, known reconciled pool/stock/reserved/version, sealed current epoch/configured maps/open period. Exact HALF_UP partial/exhaustion/zero cost and asset/COGS projection; sales price never cost. Current company/branch/actions before reservation/catalog/confidential queries, no superuser bypass. Clerk receives only branch/reservation/quantity/version and false action/effect flags. Canonical actor/source/quantity/type/cost tampering, real release/catalog-version/current-stock drift/retirement and unknown current coverage fail. Actual old unvalued issue remains uncosted and its correction stays fenced; only remaining current held quantity has forward projection. Real owning sales OrderHold is rejected. SELECT-only business role plus AccessLock and explicit EXECUTE on native readonly history verifiers succeeds; business UPDATE denied and revoked reservation-history proof fails closed. State including stock/positions/reservations/audit/JE/lines/counters/value sources unchanged by review. Original reservation issue/correction+permissions2, covered hold1, readonly delivery1, valued delivery1, valued return1, saved return review1 and seed1 retained. Not full-suite/CI/official/provider/production-capacity acceptance. No schema/grant/HTTP/public cutover or user8100 runtime change; disposable DB only. Failed attempts retained, not added to accepted count.
+
 ## T213 | passed
 Task: R11
 Step: R11-M05 sale_return_cost_source + return_cost_atomic_writer private acceptance (ADR0089); parent events/book/M05/R11 remain in_progress
@@ -3362,3 +3370,20 @@ Command: git diff --check
 Final checks passed2026-11-11. Discovery:781 tracked legacy files,10 source-linked acceptance specifications,6 classification boundaries. git diff --check exit0 (line-ending warnings only); migrations-check repeated with no changes. These static checks supplement the executed tests; they do not validate SDK or compliance.
 
 Final local audit2026-11-18 (T213): `pwsh -NoProfile -File scripts/check-rebuild.ps1` passed plan/dependency/evidence/cleanup and boundary controls; `pwsh -NoProfile -File scripts/check-discovery.ps1` passed781 tracked legacy classifications/10 specifications/6 boundaries (static only). `git diff --check`, `git diff --cached --check`, and `python rebuild/.tools/check_staged_audit.py` passed32 staged files: permitted rebuild/docs scope, no ignored artifacts or local secret values. `pdm run migrations-check` through portable QA repeated after final76-case run: exit0, No changes detected. Verified exact QA container ID and optics-rebuild.qa ownership label, then stopped only disposable optics-rebuild-portable-pg-20261114; user8100 runtime retained healthy. No legacy changes/deletions, push, remotes or legacy database access. Next task and remaining gates recorded in STATUS.json.
+
+## T214 | failed
+Task: R11
+Step: R11-M05 standalone_issue_cost_review (ADR0090), not accepted
+Date: 2026-11-18
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_issue_cost --verbosity 2 --noinput --failfast
+Result: exit1,10 selected/4 attempted in105.720s,3 passed/1 error. Synthetic contact-lens fixture incorrectly used piece instead of supported box unit; catalog correctly rejected setup before review. Corrected fixture to box, kept device piece. No acceptance from this failed run; rerun full current module plus relevant original controls. No application policy weakened, production command or provider claim.
+
+## T215 | failed
+Task: R11
+Step: R11-M05 standalone_issue_cost_review (ADR0090), not accepted
+Date: 2026-11-18
+Command: pwsh -NoProfile -File rebuild/.tools/run-issue-review-final.ps1
+Result: exit1,19 selected/11 attempted in300.751s,10 passed/1 error, retained8 not reached. SELECT-only synthetic SQL role lacked EXECUTE on the existing native reservation-history verifier, so reconciliation correctly failed closed. Updated disposable test role with explicit EXECUTE on the three readonly saved-history verifiers, no business write permissions; added negative revoked-proof control. No application/production grant change or validator fallback. Final complete current19-case run required; this failed run is not acceptance.
+
+Final local audit2026-11-18 (T216): `pwsh -NoProfile -File scripts/check-rebuild.ps1` passed plan/dependency/evidence/cleanup and boundary checks. `pwsh -NoProfile -File scripts/check-discovery.ps1` passed781 legacy classifications/10 source-linked specifications/6 boundaries (static only). `git diff --check`, `git diff --cached --check`, and `python rebuild/.tools/check_staged_audit.py` passed11 intended files, permitted docs/rebuild and rebuild scope with no ignored artifacts/local secret values. Verified exact QA container ID and optics-rebuild.qa label before stopping only disposable optics-rebuild-portable-pg-20261114. Read-only `docker inspect --format '{{.State.Health.Status}}' optics-rebuild-web-1` returned healthy; existing user runtime/volume unchanged. No migration/grant/runtime deployment/public route/legacy change/deletion/push or remote change. STATUS records next standalone_issue_cost_source and outstanding native/correction/capacity/concurrency/cutover gates; only readonly review accepted.
