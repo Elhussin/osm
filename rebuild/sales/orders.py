@@ -83,9 +83,9 @@ def _positions(actor_id, quote, positions):
     return result
 
 
-def _event(actor_id, order, kind, request):
+def _event(actor_id, order, kind, request, event_id=None):
     key, digest, reason = request
-    event = OrderEvent.objects.create(order=order, version=order.version, kind=kind, operation_key=key, payload_digest=digest, reason=reason, created_by_id=actor_id)
+    event = OrderEvent.objects.create(id=event_id or uuid.uuid4(), order=order, version=order.version, kind=kind, operation_key=key, payload_digest=digest, reason=reason, created_by_id=actor_id)
     audit(actor_id, "sales.order." + kind, order.pk)
     return event
 
@@ -147,7 +147,7 @@ def save_order(actor_id, *, quote_id, shift_id, prescription_revision_id=None, p
 
 
 @transaction.atomic
-def act_on_order(actor_id, *, order_id, action, expected_version, operation_key, reason):
+def _act_on_order(actor_id, *, order_id, action, expected_version, operation_key, reason, coverage=None):
     lock_access()
     order = _read(actor_id, order_id)
     require(actor_id, "invoice.confirm", [order.branch_id])
@@ -178,15 +178,19 @@ def act_on_order(actor_id, *, order_id, action, expected_version, operation_key,
             operation_key=probe_key, reason=reason)
         if quote.payload != payload:
             raise ValidationError("تغير السعر أو التصنيف أو ملف البائع؛ راجع معاينة جديدة قبل التأكيد.")
+        order.confirmed_quote = quote
         for index, source in enumerate(payload["sources"]):
             variant = Variant.objects.select_related("product").get(pk=source["catalog"]["variant_id"])
             if variant.product.kind in STOCK_KINDS:
                 hold_key = uuid.uuid5(request[0], "hold-" + str(index))
                 if ReservationEvent.objects.filter(operation_key=hold_key).exists():
                     raise ValidationError("مفتاح حجز تابع مستخدم خارج التأكيد؛ لا يمكن تبني حجز سابق.")
-                event = _reserve_stock(actor_id, branch_id=order.branch_id, variant_id=variant.pk, quantity=payload["rows"][index]["quantity"],
-                    position_id=revision.positions[index], operation_key=hold_key, reason=reason, reference="SALE-" + str(order.pk))
-                OrderHold.objects.create(revision=revision, position=index+1, reservation=event.reservation)
+                if coverage is not None:
+                    coverage.reserve(actor_id,order,revision,index,variant,hold_key,request)
+                else:
+                    event = _reserve_stock(actor_id, branch_id=order.branch_id, variant_id=variant.pk, quantity=payload["rows"][index]["quantity"],
+                        position_id=revision.positions[index], operation_key=hold_key, reason=reason, reference="SALE-" + str(order.pk))
+                    OrderHold.objects.create(revision=revision, position=index+1, reservation=event.reservation)
         order.confirmed_quote = quote
         order.state = "confirmed"
     else:
@@ -203,9 +207,17 @@ def act_on_order(actor_id, *, order_id, action, expected_version, operation_key,
             reservation = hold.reservation
             if reservation.issued or reservation.released or reservation.cancelled or reservation.held != reservation.quantity:
                 raise ValidationError("تغير الحجز أو صرف منه؛ يلزم مسار تسوية مرتبط بالأصل.")
-            _change_reservation(actor_id, reservation_id=reservation.pk, kind="cancel", expected_version=reservation.version,
-                operation_key=uuid.uuid5(request[0], "release-" + str(hold.position)), reason=reason)
+            if coverage is not None:
+                coverage.cancel(actor_id,order,revision,hold,request)
+            else:
+                _change_reservation(actor_id, reservation_id=reservation.pk, kind="cancel", expected_version=reservation.version,
+                    operation_key=uuid.uuid5(request[0], "release-" + str(hold.position)), reason=reason)
         order.state = "cancelled"
     order.version += 1
     order.save(update_fields=["version", "state", "confirmed_quote"])
-    return _event(actor_id, order, "confirmed" if action == "confirm" else "cancelled", request)
+    return _event(actor_id, order, "confirmed" if action == "confirm" else "cancelled", request, event_id=coverage.event_id if coverage else None)
+
+
+def act_on_order(actor_id, *, order_id, action, expected_version, operation_key, reason):
+    """Public original workflow; no valued-stock strategy or activation option."""
+    return _act_on_order(actor_id,order_id=order_id,action=action,expected_version=expected_version,operation_key=operation_key,reason=reason)

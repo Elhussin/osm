@@ -263,6 +263,8 @@ class CostValueEvent(models.Model):
     empty_source = models.OneToOneField("CostEmptyAdmission", null=True, on_delete=models.PROTECT, related_name="value_event")
     reverses = models.OneToOneField("self", null=True, on_delete=models.PROTECT, related_name="correction")
     reservation_event = models.OneToOneField("ReservationEvent", null=True, on_delete=models.PROTECT, related_name="cost_event")
+    order_event = models.ForeignKey("sales.OrderEvent", null=True, db_index=False, on_delete=models.PROTECT, related_name="cost_events")
+    order_hold = models.ForeignKey("sales.OrderHold", null=True, on_delete=models.PROTECT, related_name="cost_events")
     reservation_snapshot = models.JSONField(null=True)
     delivery_snapshot = models.JSONField(null=True)
     operation_key = models.UUIDField(unique=True)
@@ -272,7 +274,7 @@ class CostValueEvent(models.Model):
 
     class Meta:
         indexes = [models.Index(fields=["delivery"],condition=Q(delivery__isnull=False,sealed=False),name="inventory_pending_delivery"), models.Index(fields=["reservation_event"],condition=Q(reservation_event__isnull=False,sealed=False),name="inventory_pending_reservation")]
-        constraints = [models.CheckConstraint(condition=(Q(source__isnull=False,empty_source__isnull=True,delivery__isnull=True)|Q(source__isnull=True,empty_source__isnull=False,delivery__isnull=True)|Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=False)) & Q(reservation_event__isnull=True) | Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=False), name="inventory_value_event_one_source"), models.CheckConstraint(condition=Q(reservation_event__isnull=True,reservation_snapshot__isnull=True)|Q(reservation_event__isnull=False,reservation_snapshot__isnull=False),name="inventory_reservation_snapshot")]
+        constraints = [models.CheckConstraint(condition=(Q(source__isnull=False,empty_source__isnull=True,delivery__isnull=True)|Q(source__isnull=True,empty_source__isnull=False,delivery__isnull=True)|Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=False)) & Q(reservation_event__isnull=True) | Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=False), name="inventory_value_event_one_source"), models.CheckConstraint(condition=Q(reservation_event__isnull=True,reservation_snapshot__isnull=True)|Q(reservation_event__isnull=False,reservation_snapshot__isnull=False),name="inventory_reservation_snapshot"), models.CheckConstraint(condition=Q(order_event__isnull=True,order_hold__isnull=True)|Q(order_event__isnull=False,order_hold__isnull=False,reservation_event__isnull=False),name="inventory_reservation_owner"), models.UniqueConstraint(fields=["order_event","order_hold"],name="inventory_order_hold_source")]
 
 
 class CostValueLine(models.Model):

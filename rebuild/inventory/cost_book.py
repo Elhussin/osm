@@ -85,7 +85,7 @@ def _epoch_detail(branch_id, target, *, page=1):
     from django.db.models import Prefetch
     from sales.models import SaleDeliveryLine
     from django.db import DatabaseError
-    events = list(row.events.select_related('source','empty_source','delivery','reservation_event').prefetch_related(
+    events = list(row.events.select_related('source','empty_source','delivery','reservation_event','order_event','order_hold').prefetch_related(
         Prefetch('delivery__lines',queryset=SaleDeliveryLine.objects.select_related('cost_allocation__value_line','stock_event__movement'))).all()[:2001])
     events_by_id={event.pk:event for event in events}
     daily_ledger_good=True
@@ -155,7 +155,7 @@ def _epoch_detail(branch_id, target, *, page=1):
                 good = good and line['reverses_id'] is None and before==(0,0,0) and after[2]==1
                 initial[pool['id']]=line['id']
             source_good = source_good and good
-        history.append(dict(id=event.pk,source_id=event.source_id,empty_source_id=event.empty_source_id,delivery_id=event.delivery_id,reservation_event_id=event.reservation_event_id,
+        history.append(dict(id=event.pk,source_id=event.source_id,empty_source_id=event.empty_source_id,delivery_id=event.delivery_id,reservation_event_id=event.reservation_event_id,order_event_id=event.order_event_id,order_hold_id=event.order_hold_id,
             kind=kind,reverses_id=event.reverses_id,day=day,
             value_delta=sum((line['after_value']-line['before_value'] for line in lines),Decimal(0)),lines=lines))
     for line in sorted(all_lines,key=lambda l:(str(l['pool_id']),l['before_version'])):
