@@ -1,5 +1,26 @@
 # سجل الاختبارات
 
+## T206 | passed
+Task: R11
+Step: R11-M05 sale_return_cost_review readonly acceptance (ADR0087); parent events/book/M05/R11 remain in_progress
+Date: 2026-11-18
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_return_cost inventory_tests.test_costing sales_tests.test_returns.SaleReturnTests.test_partial_multiple_returns_lifo_and_replay_keep_prefix_totals sales_tests.test_returns.SaleReturnTests.test_concurrent_same_key_returns_one_result_and_review_reads_actual_prior sales_tests.test_returns.SaleReturnTests.test_restricted_runtime_and_additive_migration_preserve_history inventory_tests.test_delivery_posting.ValuedDeliveryPostingTests.test_real_cashier_delivery_and_exact_saved_cost_correction_reconcile inventory_tests.test_delivery_posting.ValuedDeliveryPostingTests.test_partial_sources_restore_saved_zero_and_nonzero_after_average_changes inventory_tests.test_reservation_workflow.ReservationWorkflowTests.test_cashier_confirm_cancel_binds_real_parent_and_hold_without_stock_or_cost_grants sales_tests.test_return_review_http.ReturnReviewHttpTests.test_cashier_permission_withdrawal_superuser_and_unknown_tenant_scope sales_tests.test_invoices.InvoiceCoreTests.test_activation_closed_without_writes_or_counter_consumption --verbosity 2 --noinput --failfast
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run migrations-check
+Result:29 relevant cases passed556.148s, exit0:19 PostgreSQL (11new/8retained) and10 retained pure arithmetic. Actual saved source partial/full/zero/per-line residual; corrected later source changes average but original return cost stays exact; actual tracked position after variant deactivation; native immutable allocation and native COGS-helper permission failure; accountant SQL readonly/current stock+catalog/business-write denial; business cost redaction/current scope/tenant/superuser; actor/source-cost/selection/correction stale rejection; real service returns/correction/exhaustion/sequence; actual unvalued stock return/delivery denial. Retained original cumulative returns/LIFO/replay, independent same-key actual prior review, constrained runtime/additive return history, valued delivery/correction/changed average, owning cashier order, HTTP scope and default fiscal activation denial; pure prefix/conservation controls. T205 initial failed fixture retained; its two passed cases overlap, not31 total. No full-suite/provider/production-size or persisted cumulative valued-stock-return claim. Active stock-return history without typed restored-cost source fails closed; actual writer/corrections/consumption remain next. migrations-check exit0/No changes detected.
+
+Runtime commands2026-11-18: docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web; up -d --wait --no-deps web (actual existing127.0.0.1:8100 binding/OSM_REBUILD_WEB_PORT restored); exec -T web pdm run verify-runtime; exec -T web pdm run python -m scripts.container_smoke. All exit0; prior independent volume retained and healthy. No migration/grant/new HTTP route/private source/stock/financial/seed command on runtime; no authenticated real-data/browser/official compliance claim.
+
+Repository checks2026-11-18: `pwsh -NoProfile -File scripts/check-rebuild.ps1`, `pwsh -NoProfile -File scripts/check-discovery.ps1`, `git diff --check`, `git diff --cached --check` and `python rebuild/.tools/check_staged_audit.py` all exit0.12 staged files pass scope/ignored-artifact/local-secret scan. Discovery781 tracked legacy files/10 linked specifications/6 boundary checks is static only. No legacy edits/deletions or dependency/remote changes; no cleanup/inventory refresh. Owned disposable PostgreSQL stopped after test completion and exact ID+label verification; independent runtime healthy127.0.0.1:8100. Local commit only, no push.
+
+## T205 | failed
+Task: R11
+Step: R11-M05 sale_return_cost_review initial actual-source probes (ADR0087)
+Date: 2026-11-18
+Command: docker build -t optics-rebuild-portable-qa:local rebuild/.tools/portable-linux-context
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_return_cost --verbosity 2 --noinput --failfast
+Result:10 selected/3 attempted83.859s, exit1. Accountant positive readonly SQL-role/current-stock denial and actual old-unvalued return denial passed. Partial-return fixture then requested a new three-unit order while the inherited original invoice already held one of three units; original inventory availability guard correctly rejected. Fixed TEST stock setup for the existing hold, including analogous multiline/two-unit fixtures; no production guard changed. Added an actual changed-average source and expanded negative SQL/snapshot probes for final T206. This attempt remains failed, not acceptance. No runtime source or seed command.
+
 ## T204 | passed
 Task: R11
 Step: R11-M05 reservation_workflow_coverage (ADR0086); parent events/book/M05/R11 remain in_progress
