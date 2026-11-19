@@ -1,5 +1,14 @@
 # سجل الاختبارات
 
+## T231 | blocked
+Task: R11
+Step: R11-M05 transfer_accounting_contract draft, ADR0094 (not accepted)
+Date: 2026-11-19
+Command: pwsh -NoProfile -File scripts/check-rebuild.ps1
+Command: pwsh -NoProfile -File scripts/check-discovery.ps1
+Command: git diff --check
+Result: static checks exited0; plan/dependencies/evidence boundary checks and781 tracked legacy classifications/10 specifications/6 discovery boundaries passed. Inspected actual JournalEntry.branch, JournalLine fields, branch-filtered trial_balance/account_ledger and cost setup roles; drafted concrete alternatives, no policy selected. Business input requested: independently balanced branch books versus company-only attribution. No application/model/migration/grant/data/runtime changes, no database business tests run and no functional acceptance inferred from static checks or prior T229/T230. transfer_accounting_contract remains in_progress with no passing evidence. Next resolve user preference then implement/test selected contract; public transfer writer and parent R11 remain open.
+
 ## T230 | passed
 Task: R11
 Step: R11-M05 transfer_cost_review retained controls, ADR0093
