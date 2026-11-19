@@ -13,3 +13,5 @@ Financial boundary: two pools conserve company value, with no COGS or selling-pr
 Acceptance requires PostgreSQL actual unequal source/destination averages, partial/exhaustion/zero, known/unknown pool and retired source boundaries, reserved availability, lot/serial/present/absent destination identity with no births, canonical type/source/version staleness, BOTH-branch live scope/company/superuser and restricted SQL read proof, unchanged business state and retained original transfer/track/cost controls. No mock, pure arithmetic, provider, full-suite or production-capacity acceptance. Parent events/book/M05/R11/public cutover stays open.
 
 Acceptance2026-11-19:21 distinct actual PostgreSQL cases passed (11new/10retained), T229/T230. This accepts review only; transfer_accounting_contract and full typed writer remain pending. No schema/grants/public UI or operational source write.
+
+2026-11-19: branch attribution resolved by user-selected ADR0094/T232 paired branch journal contract. Original review remains readonly with journal_policy_ready=false; persisted clearing configuration and full typed writer are still required.

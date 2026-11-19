@@ -1,6 +1,6 @@
-# ADR0094 — Transfer accounting attribution (draft)
+# ADR0094 — Transfer accounting attribution — selected branch policy
 
-2026-11-19; R11-M05 transfer_accounting_contract in_progress. Depends on accepted transfer_cost_review ADR0093/T229/T230. Business reporting preference requested; neither alternative is selected or authorized for posting. No acceptance evidence yet.
+2026-11-19; R11-M05 transfer_accounting_contract accepted locally T232. Depends on accepted transfer_cost_review ADR0093/T229/T230. User explicitly selected independently balanced branch books. Option A is binding; option B is rejected. Eight actual PostgreSQL contract cases passed; no posting authority from this decision.
 
 ## Verified repository constraints
 
@@ -11,7 +11,7 @@
 
 ## Concrete decision presented to the user
 
-A. Independently balanced branch books (recommended architecture for current branch-filtered reports): keep each JournalEntry single-branch and create a pair linked to one future typed transfer group, committed atomically. For a saved transfer cost of8.52, origin: debit explicitly configured interbranch clearing8.52, credit origin inventory8.52; destination: debit destination inventory8.52, credit the same configured clearing8.52. Same inventory account in both branches does not suppress either branch entry. At company scope, inventory change nets to zero for same maps and clearing nets to zero; different inventory maps reclassify exactly8.52 between those maps without cost gain/loss. Exact clearing-account classification and allowed roles require explicit validated configuration; none is selected in this draft.
+Selected A. Independently balanced branch books: keep each JournalEntry single-branch and create a pair linked to one future typed transfer group, committed atomically. For a saved transfer cost of8.52, origin: debit explicitly configured interbranch clearing8.52, credit origin inventory8.52; destination: debit destination inventory8.52, credit the same configured clearing8.52. Same inventory account in both branches does not suppress either branch entry. At company scope, inventory change nets to zero for same maps and clearing nets to zero; different inventory maps reclassify exactly8.52 between those maps without cost gain/loss. The selected software contract uses one dedicated asset/debit clearing account, allowed to carry opposite branch balances. It must be an active posting account in an active valid tree, distinct from ALL current cost-setup roles in either branch and every configured cash-register account. No account code is selected or saved automatically. Later company-scoped revisioned configuration must explicitly reference it and retain its snapshots; it must not mutate sealed opening setup.
 
 B. Company-only accounting attribution: requires an explicit reporting/source model for company-level entries and branch authorization; current required header branch cannot silently mean company scope. Branch inventory value reports remain distinct from ledger trial balance. Do not implement by assigning an arbitrary branch, bypassing ledger.read, or making branch nullable without a reviewed schema/report/access contract.
 
@@ -25,6 +25,10 @@ For option A, later storage/configuration must provide independently revisioned 
 
 For option B, first specify company entry ownership, access filtering, source linkage, report aggregation and migration compatibility, then prove those behaviors on PostgreSQL before a transfer writer. Do not implement both architectures speculatively.
 
-## Current session boundary
+## Readonly executable contract
 
-No application/model/migration/grant/UI/operational data changes. transfer_accounting_contract remains in_progress pending the user's reporting preference and subsequent tested contract; parent events/book/M05/R11 remains open. Existing accepted readonly review is unchanged. Next action is resolve the displayed preference, finalize this decision and implement/test only the selected contract before full atomic transfer posting.
+inventory/transfer_accounting.py adds confidential review_transfer_accounting. It reuses current BOTH-branch authorization and actual source reconciliation before proposed clearing-account lookup, and returns paired branch journal proposals using exact current source cost. The proposed clearing code is never saved configuration; configuration_saved=false, proposal_only=true and all posting/effect/readiness flags remain false. No HTTP route/model/migration/grant/writer. Canonical actor/company/source/account/version/period/day-bound snapshot invalidates stale proposals, including clearing rename/disable. Zero value retains two branch descriptors with empty lines and journal_required=false, never a zero JE. Same account maps still require two positive branch journals; different maps debit destination asset and credit source asset by exactly the saved source cost. No current-average correction is implemented: future inverse must reverse BOTH original saved journal sides and saved value with current valid periods/accounts and source-once proof.
+
+Acceptance for transfer_accounting_contract only: actual PostgreSQL same/different inventory maps, partial/full/zero, balance of each proposed branch and company clearing cancellation, invalid/occupied/inactive/stale clearing and closed-period denial, current BOTH-branch/company/confidential scope before account lookup, restricted SQL read and no business state effects, retained ADR0093 boundary controls. This accepts neither saved mapping nor source/native/atomic writer. Next transfer_accounting_setup must implement and test explicit immutable revisioned company configuration and retained history before source storage/writer. Parent events/book/M05/R11 and public/fiscal gates remain open.
+
+Acceptance2026-11-19: T232 passed8 PostgreSQL cases (6new/2retained). Readonly contract/proposal only, no saved setup/paired physical-value-JE posting or inverse accepted. User choice resolves T231; next transfer_accounting_setup remains pending.
