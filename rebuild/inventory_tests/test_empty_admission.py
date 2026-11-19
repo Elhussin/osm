@@ -68,10 +68,11 @@ class EmptyAdmissionTests(TransactionTestCase):
             data=self.detail(epoch);self.assertEqual(data['event_count'],2)
             self.assertTrue(data['source_match'] and data['pool_match'] and data['ledger_match']);self.assertFalse(data['can_operate'])
             for action in (lambda:StockBalance.objects.filter(pk=balance.pk).update(on_hand=1),
-                lambda:StockBalance.objects.filter(pk=balance.pk).update(cost_admission=None),
-                lambda:receive_stock(self.f.owner.pk,branch_id=self.f.branch.pk,variant_id=variant.pk,quantity=1,
-                    operation_key=uuid.uuid4(),reason='Still frozen')):
+                lambda:StockBalance.objects.filter(pk=balance.pk).update(cost_admission=None)):
                 with self.assertRaises(IntegrityError),transaction.atomic():action()
+            with self.assertRaises(ValidationError):
+                receive_stock(self.f.owner.pk,branch_id=self.f.branch.pk,variant_id=variant.pk,quantity=1,
+                    operation_key=uuid.uuid4(),reason='Still frozen')
 
     def test_existing_zero_balance_unchanged_and_exact_historical_replay_after_disable_retirement(self):
         with tenant_context(self.f.a):

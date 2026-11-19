@@ -49,7 +49,7 @@ class CostBookSeedTests(TransactionTestCase):
             for changes in ({'reason':'Changed intent'}, {'opening_id':uuid.uuid4()}):
                 with self.assertRaises(ValidationError): seed_epoch(self.f.owner.pk, **(values | changes))
             with self.assertRaises(ValidationError): seed_epoch(self.f.owner.pk, **self.values(opening))
-            with self.assertRaises(IntegrityError):
+            with self.assertRaises(ValidationError):
                 receive_stock(self.f.owner.pk, branch_id=self.f.branch.pk, variant_id=self.f.variant.pk,
                     quantity=1, operation_key=uuid.uuid4(), reason='Still frozen')
 

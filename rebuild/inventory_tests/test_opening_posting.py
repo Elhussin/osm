@@ -125,13 +125,15 @@ class OpeningPostingTests(TransactionTestCase):
             row=self.post();before=self.counts()
             actions=[lambda:StockBalance.objects.filter(branch_id=row.branch_id).update(version=F('version')+1),
                 lambda:StockBalance.objects.filter(branch_id=row.branch_id).delete(),
-                lambda:receive_stock(self.f.owner.pk,branch_id=row.branch_id,variant_id=self.f.variant.pk,quantity=1,
-                    operation_key=uuid.uuid4(),reason='Denied valued receipt'),
                 lambda:reserve_stock(self.f.owner.pk,branch_id=row.branch_id,variant_id=self.f.variant.pk,quantity=1,
                     operation_key=uuid.uuid4(),reason='Denied valued reservation'),lambda:self.core.block(1)]
             for action in actions:
                 with self.assertRaises(IntegrityError),transaction.atomic():action()
                 self.assertEqual(self.counts(),before)
+            with self.assertRaises(ValidationError):
+                receive_stock(self.f.owner.pk,branch_id=row.branch_id,variant_id=self.f.variant.pk,quantity=1,
+                    operation_key=uuid.uuid4(),reason='Denied valued receipt')
+            self.assertEqual(self.counts(),before)
             self.reverse(row);self.core.block(1)
 
     def test_scope_stale_source_and_ownership_replay_denied_before_lookup(self):
