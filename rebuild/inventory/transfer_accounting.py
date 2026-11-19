@@ -13,6 +13,23 @@ from .models import CostSetupRevision
 from .transfer_cost import review_transfer_cost
 
 
+def _paired_journals(transfer, account):
+    """Private arithmetic only; caller owns authorization and source validity."""
+    amount = transfer['transferred_cost']
+    journals = []
+    for side, debit, credit in (
+        ('source', account, transfer['source']['inventory_asset']),
+        ('destination', transfer['destination']['inventory_asset'], account),
+    ):
+        branch = transfer[side]
+        journals.append(dict(side=side, branch_id=branch['branch_id'], period=branch['period'],
+            entry_date=branch['day'], total_debit=amount, total_credit=amount,
+            journal_required=amount != '0.00',
+            lines=[dict(account=debit, debit=amount, credit='0.00'),
+                   dict(account=credit, debit='0.00', credit=amount)] if amount != '0.00' else []))
+    return journals
+
+
 @transaction.atomic
 def review_transfer_accounting(actor_id, *, proposed_clearing_code,
                                expected_snapshot=None, **transfer_input):
@@ -28,18 +45,7 @@ def review_transfer_accounting(actor_id, *, proposed_clearing_code,
     if clearing.pk in occupied or CashRegister.objects.filter(cash_account=clearing).exists():
         raise ValidationError('حساب جاري الفروع مستقل عن أدوار التكلفة والصناديق.')
     account = account_snapshot(clearing) | {'id': str(clearing.pk)}
-    amount = transfer['transferred_cost']
-    journals = []
-    for side, debit, credit in (
-        ('source', account, transfer['source']['inventory_asset']),
-        ('destination', transfer['destination']['inventory_asset'], account),
-    ):
-        branch = transfer[side]
-        journals.append(dict(side=side, branch_id=branch['branch_id'], period=branch['period'],
-            entry_date=branch['day'], total_debit=amount, total_credit=amount,
-            journal_required=amount != '0.00',
-            lines=[dict(account=debit, debit=amount, credit='0.00'),
-                   dict(account=credit, debit='0.00', credit=amount)] if amount != '0.00' else []))
+    journals = _paired_journals(transfer, account)
     snapshot = dict(transfer=transfer, policy='paired_branch_journals_v1',
         proposed_clearing=account, journals=journals, configuration_saved=False,
         correction_policy='reverse_both_saved_journals_and_saved_value_in_current_open_period')
