@@ -132,6 +132,11 @@ def change_account(actor_id, *, account_id, action, expected_version, operation_
             raise ValidationError("حالة الحساب مطابقة بالفعل.")
         if not active and account.children.filter(active=True).exists():
             raise ValidationError("عطّل الحسابات الفرعية النشطة أولًا؛ لا تعطيل ضمني للشجرة.")
+        if not active:
+            from inventory.models import TransferAccountingRevision
+            current = TransferAccountingRevision.objects.order_by('-version').first()
+            if current and current.clearing_id == account.pk:
+                raise ValidationError('استبدل إعداد جاري الفروع أو احظره قبل تعطيل الحساب.')
         if active and account.parent_id and not _account(account.parent_id).active:
             raise ValidationError("فعّل المجموعة الأب أولًا.")
         account.active = active

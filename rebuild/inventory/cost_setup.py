@@ -45,12 +45,15 @@ def _codes(values):
 
 
 def _validate_accounts(codes):
+    from .models import TransferAccountingRevision
     required=set(ROLES)-{'input_vat'}
     if any(codes[role] is None for role in required):
         raise ValidationError('حسابات المخزون والموردين والتكلفة والافتتاح والتقريب مطلوبة.')
     values=[value for value in codes.values() if value]
     if len(values)!=len(set(values)):raise ValidationError('لكل دور حساب مستقل.')
     accounts=_accounts([{'account_code':code} for code in values])
+    if TransferAccountingRevision.objects.filter(clearing_id__in=[a.pk for a in accounts.values()]).exists():
+        raise ValidationError('حساب جاري الفروع المحفوظ مستقل عن أدوار التكلفة.')
     result={role:accounts[code] if code else None for role,code in codes.items()}
     if any(account and (account.kind,account.normal_side)!=ROLES[role] for role,account in result.items()):
         raise ValidationError('تصنيف الحساب وطبيعته لا يطابقان دور التكلفة.')

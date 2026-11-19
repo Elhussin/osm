@@ -41,9 +41,12 @@ def _request(actor_id, kind, operation_key, reason, **payload):
 
 
 def _cash_account(code):
+    from inventory.models import TransferAccountingRevision
     account = Account.objects.filter(code=code).first()
     if account is None or account.kind != "asset" or account.normal_side != "debit" or account.is_group or not account.active:
         raise ValidationError("اختر حساب نقدية نشطًا من الأصول، بطبيعة مدينة ومن نوع حساب ترحيل.")
+    if TransferAccountingRevision.objects.filter(clearing=account).exists():
+        raise ValidationError('حساب جاري الفروع المحفوظ مستقل عن حسابات الصناديق.')
     node, visited = account, set()
     while node:
         if node.pk in visited or len(visited) >= 8 or not node.active or node.kind != "asset":

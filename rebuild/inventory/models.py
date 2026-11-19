@@ -37,6 +37,24 @@ class CostSetupRevision(models.Model):
         ]
 
 
+class TransferAccountingRevision(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    version = models.PositiveIntegerField(unique=True)
+    state = models.CharField(max_length=12, choices=[('configured', 'إعداد محفوظ'), ('blocked', 'محظور')])
+    clearing = models.ForeignKey('finance.Account', null=True, on_delete=models.PROTECT, related_name='+')
+    snapshot = models.JSONField()
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=Q(version__gte=1) & (
+            Q(state='configured', clearing__isnull=False) | Q(state='blocked', clearing__isnull=True)),
+            name='inventory_transfer_setup_state')]
+
+
 class StockBalance(models.Model):
     cost_admission = models.OneToOneField("CostEmptyAdmission", null=True, on_delete=models.PROTECT, related_name="created_balance")
     variant = models.ForeignKey("catalog.Variant", on_delete=models.PROTECT)
