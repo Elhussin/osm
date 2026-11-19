@@ -12,9 +12,14 @@ from sales.models import SaleReturn,SaleReturnLine
 from inventory_tests import test_return_cost as fixtures
 
 
-LATEST=('inventory','0024_standalone_issue_cost')
 PROTECTED=('inventory','0023_atomic_return_cost')
 PREVIOUS=('inventory','0021_reservation_workflow')
+
+
+def restore_current_schema():
+    # Restore the complete current graph before using current application code.
+    executor = MigrationExecutor(connection)
+    executor.migrate(executor.loader.graph.leaf_nodes())
 
 
 @override_settings(ALLOWED_HOSTS=['a.r05.test','b.r05.test'],SECURE_SSL_REDIRECT=False,
@@ -59,7 +64,7 @@ class ReturnCostStorageTests(TransactionTestCase):
                 MigrationExecutor(connection).migrate([PREVIOUS])
                 with connection.cursor() as c:
                     c.execute("SELECT to_regclass(current_schema()||'.inventory_costreturnallocation')");self.assertIsNone(c.fetchone()[0])
-            finally:MigrationExecutor(connection).migrate([LATEST])
+            finally:restore_current_schema()
             self.assertEqual(before,self.counts());self.retained()
             self.assertTrue(self.core.core.detail(epoch)['source_match'])
             with connection.cursor() as c:
@@ -141,7 +146,7 @@ class ReturnCostStorageTests(TransactionTestCase):
                 with self.assertRaises(IntegrityError),transaction.atomic():CostReturnAllocation.objects.filter(pk=key).delete()
             finally:
                 with self.trusted_corruption('inventory_costreturnallocation',['inventory_return_allocation_gate']):CostReturnAllocation.objects.filter(pk=key).delete()
-                MigrationExecutor(connection).migrate([LATEST])
+                restore_current_schema()
             self.assertEqual(before,self.counts())
 
     def test_privileged_injected_return_event_refuses_loss_without_rewriting_opening(self):
@@ -157,7 +162,7 @@ class ReturnCostStorageTests(TransactionTestCase):
             finally:
                 with self.trusted_corruption('inventory_costvalueevent',triggers):
                     CostValueEvent.objects.filter(pk=event.pk).update(source=opening,sale_return=None,return_snapshot=None)
-                MigrationExecutor(connection).migrate([LATEST])
+                restore_current_schema()
             self.assertEqual(before,self.counts());self.assertTrue(self.core.core.detail(epoch)['source_match'])
 
     def test_privileged_injected_return_line_refuses_loss_before_columns_drop(self):
@@ -173,5 +178,5 @@ class ReturnCostStorageTests(TransactionTestCase):
             finally:
                 with self.trusted_corruption('inventory_costvalueline',triggers):
                     CostValueLine.objects.filter(pk=line.pk).update(source_line_id=original,sale_return=None)
-                MigrationExecutor(connection).migrate([LATEST])
+                restore_current_schema()
             self.assertEqual(before,self.counts());self.assertTrue(self.core.core.detail(epoch)['source_match'])

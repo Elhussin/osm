@@ -276,7 +276,9 @@ class ValuedIssuePostingTests(TransactionTestCase):
         with tenant_context(self.f.a):
             _,epoch=self.core.book();held=self.core.hold();before=self.core.state()
             try:MigrationExecutor(connection).migrate([('inventory','0023_atomic_return_cost')])
-            finally:MigrationExecutor(connection).migrate([('inventory','0024_standalone_issue_cost')])
+            finally:
+                executor=MigrationExecutor(connection)
+                executor.migrate(executor.loader.graph.leaf_nodes())
             self.assertEqual(before,self.core.state());self.good(epoch)
             with connection.cursor() as cursor:
                 cursor.execute("SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='inventory_assert_issue_history'")

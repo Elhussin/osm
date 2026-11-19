@@ -13,9 +13,14 @@ from django.utils import timezone
 from inventory_tests import test_delivery_cost as fixtures
 
 
-LATEST=('inventory','0024_standalone_issue_cost')
 PROTECTED=('inventory','0023_atomic_return_cost')
 PREVIOUS=('inventory','0015_empty_coverage_guards')
+
+
+def restore_current_schema():
+    # Restore the complete current graph before using current application code.
+    executor = MigrationExecutor(connection)
+    executor.migrate(executor.loader.graph.leaf_nodes())
 
 
 @override_settings(ALLOWED_HOSTS=['a.r05.test','b.r05.test'],SECURE_SSL_REDIRECT=False,
@@ -52,7 +57,7 @@ class DeliveryCostStorageTests(TransactionTestCase):
                 with connection.cursor() as cursor:
                     cursor.execute("SELECT to_regclass(current_schema()||'.inventory_costdeliveryallocation')")
                     self.assertIsNone(cursor.fetchone()[0])
-            finally:MigrationExecutor(connection).migrate([LATEST])
+            finally:restore_current_schema()
             self.assertEqual(before,self.counts());self.assertFalse(CostDeliveryAllocation.objects.exists())
             self.assertTrue(all(self.detail(epoch)[k] for k in ('source_match','pool_match','ledger_match')))
             self.assertFalse(self.detail(epoch)['can_operate'])
@@ -150,7 +155,7 @@ class DeliveryCostStorageTests(TransactionTestCase):
                     cursor.execute('ALTER TABLE inventory_costdeliveryallocation DISABLE TRIGGER inventory_delivery_allocation_gate')
                     try:cursor.execute('DELETE FROM inventory_costdeliveryallocation WHERE id=%s',[key])
                     finally:cursor.execute('ALTER TABLE inventory_costdeliveryallocation ENABLE TRIGGER inventory_delivery_allocation_gate')
-                MigrationExecutor(connection).migrate([LATEST])
+                restore_current_schema()
             self.assertEqual(before,self.counts())
 
     def test_privileged_injected_delivery_source_history_blocks_downgrade_without_rewriting_opening(self):
@@ -168,5 +173,5 @@ class DeliveryCostStorageTests(TransactionTestCase):
                     cursor.execute('ALTER TABLE inventory_costvalueevent DISABLE TRIGGER inventory_value_event_guard')
                     try:cursor.execute('UPDATE inventory_costvalueevent SET source_id=%s,delivery_id=NULL WHERE id=%s',[opening.pk,event.pk])
                     finally:cursor.execute('ALTER TABLE inventory_costvalueevent ENABLE TRIGGER inventory_value_event_guard')
-                MigrationExecutor(connection).migrate([LATEST])
+                restore_current_schema()
             self.assertEqual(before,self.counts());self.assertTrue(self.detail(epoch)['source_match'])

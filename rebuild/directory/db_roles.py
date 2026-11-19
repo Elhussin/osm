@@ -7,7 +7,7 @@ def grant_tenant_runtime(cursor, schema, role):
     cursor.execute(sql.SQL("GRANT USAGE ON SCHEMA {} TO {}").format(schema_id, role_id))
     cursor.execute(sql.SQL("GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA {} TO {}").format(schema_id, role_id))
     cursor.execute(sql.SQL("GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA {} TO {}").format(schema_id, role_id))
-    for function in ('inventory_guard_transfer_setup', 'inventory_complete_transfer_setup', 'inventory_fence_transfer_account'):
+    for function in ('inventory_gate_transfer_storage', 'inventory_guard_transfer_setup', 'inventory_complete_transfer_setup', 'inventory_fence_transfer_account'):
         cursor.execute("SELECT to_regprocedure(%s)", [schema + "." + function + "()"])
         if cursor.fetchone()[0]:
             cursor.execute(sql.SQL("GRANT EXECUTE ON FUNCTION {}.{}() TO {}").format(schema_id, sql.Identifier(function), role_id))
@@ -20,7 +20,7 @@ def grant_tenant_runtime(cursor, schema, role):
         cursor.execute("SELECT to_regprocedure(%s)", [schema + "." + function + "()"])
         if cursor.fetchone()[0]:
             cursor.execute(sql.SQL("GRANT EXECUTE ON FUNCTION {}.{}() TO {}").format(schema_id, sql.Identifier(function), role_id))
-    for table, privileges in (("inventory_costreturnallocation", "UPDATE, DELETE"), ("inventory_costdeliveryallocation", "UPDATE, DELETE"), ("sales_fiscalarchivehead", "UPDATE, DELETE"), ("sales_fiscalgenerationarchive", "INSERT, UPDATE, DELETE")):
+    for table, privileges in (("inventory_costtransfer", "INSERT, UPDATE, DELETE, TRUNCATE"), ("inventory_costtransferleg", "INSERT, UPDATE, DELETE, TRUNCATE"), ("inventory_costreturnallocation", "UPDATE, DELETE"), ("inventory_costdeliveryallocation", "UPDATE, DELETE"), ("sales_fiscalarchivehead", "UPDATE, DELETE"), ("sales_fiscalgenerationarchive", "INSERT, UPDATE, DELETE")):
         cursor.execute("SELECT to_regclass(%s)", [schema + "." + table])
         if cursor.fetchone()[0]:
             cursor.execute(sql.SQL("REVOKE " + privileges + " ON TABLE {}.{} FROM {}").format(schema_id, sql.Identifier(table), role_id))

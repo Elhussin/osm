@@ -368,3 +368,48 @@ class CostReturnAllocation(models.Model):
     class Meta:
         constraints = [models.CheckConstraint(condition=Q(quantity__gte=1,quantity__lte=1000000,value__gte=0)
             & (Q(reverses__isnull=True)|~Q(reverses=F("id"))), name="inventory_return_allocation_valid")]
+
+
+class CostTransfer(models.Model):
+    """Typed pair identity; native writes stay closed until full atomic writer."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    stock_operation = models.OneToOneField(StockOperation, on_delete=models.PROTECT, related_name='cost_transfer')
+    configuration = models.ForeignKey(TransferAccountingRevision, on_delete=models.PROTECT)
+    source = models.ForeignKey('access.Branch', on_delete=models.PROTECT, related_name='cost_transfers_from')
+    destination = models.ForeignKey('access.Branch', on_delete=models.PROTECT, related_name='cost_transfers_to')
+    source_epoch = models.ForeignKey(CostEpoch, on_delete=models.PROTECT, related_name='outgoing_transfers')
+    destination_epoch = models.ForeignKey(CostEpoch, on_delete=models.PROTECT, related_name='incoming_transfers')
+    variant = models.ForeignKey('catalog.Variant', on_delete=models.PROTECT)
+    quantity = models.BigIntegerField()
+    total_cost = models.DecimalField(max_digits=18, decimal_places=2)
+    day = models.DateField()
+    period = models.ForeignKey('finance.AccountingPeriod', on_delete=models.PROTECT)
+    reverses = models.OneToOneField('self', null=True, on_delete=models.PROTECT, related_name='correction')
+    snapshot = models.JSONField()
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    reason = models.CharField(max_length=300)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+    sealed = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=Q(quantity__gte=1, quantity__lte=1000000, total_cost__gte=0)
+            & ~Q(source=F('destination')) & ~Q(source_epoch=F('destination_epoch'))
+            & (Q(reverses__isnull=True) | ~Q(reverses=F('id'))), name='inventory_transfer_identity')]
+
+
+class CostTransferLeg(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    transfer = models.ForeignKey(CostTransfer, on_delete=models.PROTECT, related_name='legs')
+    side = models.CharField(max_length=11, choices=[('source', 'المصدر'), ('destination', 'الوجهة')])
+    branch = models.ForeignKey('access.Branch', on_delete=models.PROTECT)
+    movement = models.OneToOneField(StockMovement, on_delete=models.PROTECT, related_name='transfer_leg')
+    event = models.OneToOneField(CostValueEvent, on_delete=models.PROTECT, related_name='transfer_leg')
+    value_line = models.OneToOneField(CostValueLine, on_delete=models.PROTECT, related_name='transfer_leg')
+    journal_entry = models.OneToOneField('finance.JournalEntry', null=True, on_delete=models.PROTECT, related_name='transfer_leg')
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['transfer', 'side'], name='inventory_transfer_side'),
+            models.UniqueConstraint(fields=['transfer', 'branch'], name='inventory_transfer_branch'),
+            models.CheckConstraint(condition=Q(side__in=['source', 'destination']), name='inventory_transfer_leg_side')]
