@@ -274,6 +274,8 @@ class CostPool(models.Model):
 
 
 class CostValueEvent(models.Model):
+    transfer = models.ForeignKey('CostTransfer', null=True, on_delete=models.PROTECT, related_name='events')
+    transfer_side = models.CharField(max_length=11, null=True, choices=[('source','المصدر'),('destination','الوجهة')])
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     epoch = models.ForeignKey(CostEpoch, on_delete=models.PROTECT, related_name="events")
     source = models.OneToOneField(CostOpening, null=True, on_delete=models.PROTECT)
@@ -294,10 +296,11 @@ class CostValueEvent(models.Model):
 
     class Meta:
         indexes = [models.Index(fields=["delivery"],condition=Q(delivery__isnull=False,sealed=False),name="inventory_pending_delivery"), models.Index(fields=["reservation_event"],condition=Q(reservation_event__isnull=False,sealed=False),name="inventory_pending_reservation")]
-        constraints = [models.CheckConstraint(condition=Q(source__isnull=False,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True) | Q(source__isnull=True,empty_source__isnull=False,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True) | Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=False,reservation_event__isnull=True,sale_return__isnull=True) | Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=False,sale_return__isnull=True) | Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=False), name="inventory_value_event_one_source"), models.CheckConstraint(condition=Q(reservation_event__isnull=True,reservation_snapshot__isnull=True)|Q(reservation_event__isnull=False,reservation_snapshot__isnull=False),name="inventory_reservation_snapshot"), models.CheckConstraint(condition=Q(order_event__isnull=True,order_hold__isnull=True)|Q(order_event__isnull=False,order_hold__isnull=False,reservation_event__isnull=False),name="inventory_reservation_owner"), models.UniqueConstraint(fields=["order_event","order_hold"],name="inventory_order_hold_source"), models.CheckConstraint(condition=Q(sale_return__isnull=True,return_snapshot__isnull=True)|Q(sale_return__isnull=False,return_snapshot__isnull=False),name="inventory_return_snapshot")]
+        constraints = [models.CheckConstraint(condition=((Q(source__isnull=False,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True) | Q(source__isnull=True,empty_source__isnull=False,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True) | Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=False,reservation_event__isnull=True,sale_return__isnull=True) | Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=False,sale_return__isnull=True) | Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=False)) & Q(transfer__isnull=True, transfer_side__isnull=True)) | (Q(source__isnull=True, empty_source__isnull=True, delivery__isnull=True, reservation_event__isnull=True, sale_return__isnull=True, transfer__isnull=False) & Q(transfer_side__in=['source','destination'])), name="inventory_value_event_one_source"), models.CheckConstraint(condition=Q(reservation_event__isnull=True,reservation_snapshot__isnull=True)|Q(reservation_event__isnull=False,reservation_snapshot__isnull=False),name="inventory_reservation_snapshot"), models.UniqueConstraint(fields=['transfer','transfer_side'],name='inventory_transfer_event_side'), models.CheckConstraint(condition=Q(order_event__isnull=True,order_hold__isnull=True)|Q(order_event__isnull=False,order_hold__isnull=False,reservation_event__isnull=False),name="inventory_reservation_owner"), models.UniqueConstraint(fields=["order_event","order_hold"],name="inventory_order_hold_source"), models.CheckConstraint(condition=Q(sale_return__isnull=True,return_snapshot__isnull=True)|Q(sale_return__isnull=False,return_snapshot__isnull=False),name="inventory_return_snapshot")]
 
 
 class CostValueLine(models.Model):
+    transfer = models.ForeignKey('CostTransfer', null=True, on_delete=models.PROTECT, related_name='value_lines')
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     event = models.ForeignKey(CostValueEvent, on_delete=models.PROTECT, related_name="lines")
     pool = models.ForeignKey(CostPool, on_delete=models.PROTECT, related_name="events")
@@ -316,7 +319,7 @@ class CostValueLine(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["event", "pool"], name="inventory_value_event_pool"),
-            models.CheckConstraint(condition=Q(source_line__isnull=False,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True) | Q(source_line__isnull=True,empty_source__isnull=False,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True) | Q(source_line__isnull=True,empty_source__isnull=True,delivery__isnull=False,reservation_event__isnull=True,sale_return__isnull=True) | Q(source_line__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=False,sale_return__isnull=True) | Q(source_line__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=False), name="inventory_value_line_one_source"),
+            models.CheckConstraint(condition=((Q(source_line__isnull=False,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True) | Q(source_line__isnull=True,empty_source__isnull=False,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True) | Q(source_line__isnull=True,empty_source__isnull=True,delivery__isnull=False,reservation_event__isnull=True,sale_return__isnull=True) | Q(source_line__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=False,sale_return__isnull=True) | Q(source_line__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=False)) & Q(transfer__isnull=True)) | (Q(source_line__isnull=True, empty_source__isnull=True, delivery__isnull=True, reservation_event__isnull=True, sale_return__isnull=True, transfer__isnull=False)), name="inventory_value_line_one_source"),
             models.CheckConstraint(condition=Q(before_quantity__gte=0, after_quantity__gte=0,
                 before_value__gte=0, after_value__gte=0, after_version=F("before_version")+1), name="inventory_value_line_valid")]
 
@@ -371,7 +374,7 @@ class CostReturnAllocation(models.Model):
 
 
 class CostTransfer(models.Model):
-    """Typed pair identity; native writes stay closed until full atomic writer."""
+    """Immutable stock/value/journal pair completed by the native transfer protocol."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     stock_operation = models.OneToOneField(StockOperation, on_delete=models.PROTECT, related_name='cost_transfer')
     configuration = models.ForeignKey(TransferAccountingRevision, on_delete=models.PROTECT)

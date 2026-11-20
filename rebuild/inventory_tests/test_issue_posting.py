@@ -198,11 +198,17 @@ class ValuedIssuePostingTests(TransactionTestCase):
     def test_lossy_issue_and_financial_downgrade_refused_before_guard_removal(self):
         with tenant_context(self.f.a):
             _,epoch=self.core.book();held=self.core.hold();first=self.issue(held)
-            executor=MigrationExecutor(connection)
-            with self.assertRaisesRegex(RuntimeError,'Refuse lossy standalone issue'):executor.migrate([('inventory','0023_atomic_return_cost')])
-            from importlib import import_module
-            with self.assertRaisesRegex(RuntimeError,'Refuse lossy issue-cost financial'):
-                import_module('finance.migrations.0017_issue_cost_source').preserve_history(MigrationExecutor(connection).loader.project_state().apps,connection.schema_editor())
+            try:
+                executor=MigrationExecutor(connection)
+                with self.assertRaisesRegex(RuntimeError,'Refuse lossy standalone issue'):executor.migrate([('inventory','0023_atomic_return_cost')])
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT count(*) FROM django_migrations WHERE app='inventory' AND name='0024_standalone_issue_cost'")
+                    self.assertEqual(cursor.fetchone()[0],1)
+                from importlib import import_module
+                with self.assertRaisesRegex(RuntimeError,'Refuse lossy issue-cost financial'):
+                    import_module('finance.migrations.0017_issue_cost_source').preserve_history(MigrationExecutor(connection).loader.project_state().apps,connection.schema_editor())
+            finally:
+                executor=MigrationExecutor(connection);executor.migrate(executor.loader.graph.leaf_nodes())
             self.assertTrue(first.cost_event.sealed);self.reverse(first);self.good(epoch)
 
     def test_decimal_context_and_archive_without_current_stock_catalog_queries(self):

@@ -3601,3 +3601,118 @@ Final local audit2026-11-19 (T237/T238/T239): `pwsh -NoProfile -File scripts/che
 Runtime2026-11-19 (T240): `docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web` and `pwsh -NoProfile -File rebuild/.tools/deploy-transfer-preparation.ps1` exited0. Code-only refresh retained actual127.0.0.1:8100/volume/schema/grants; no migrate-all, configure-runtime or operational source/config/seed command. verify-runtime/container_smoke passed runtime-only non-root web/live/ready/invalid-host/login/detached crypto diagnostics; metadata-only admin read:1 ready tenant, inventory0026/finance0017, paired source tables SELECT only/no column writes, four storage gates and existing config/stock fences enabled. No new UI/authenticated business or actual transfer/fiscal/provider acceptance.
 
 Final local audit2026-11-19 (T240): `pwsh -NoProfile -File scripts/check-rebuild.ps1` passed plan/dependency/evidence/cleanup and negative completion controls; `pwsh -NoProfile -File scripts/check-discovery.ps1` passed781 legacy classifications/10 specifications/6 static boundaries. `pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration makemigrations --check --dry-run` exited0/No changes detected. Python py_compile of changed helper/private preparation/tests, `git diff --check`, `git diff --cached --check` and `python rebuild/.tools/check_staged_audit.py` passed14 intended rebuild/docs files, no ignored artifacts or local secret values. Exact disposable QA ID4a15de8d85c290873166c89b8f1d4b16eb502a757ff604323038a58e36d9ee3f/name/optics-rebuild.qa=business-delivery-plan-20261117 verified immediately before stopping only owned PostgreSQL; stopped state confirmed. Main user web127.0.0.1:8100/healthy and prior volume retained. No migration/grant/operational source/config/seed command, legacy edits/deletions, inventory refresh, legacy DB access, push or remote change. Only nested transfer_command_preparation done; transfer_cost_atomic_writer and parent transfer_cost_source/events/book/M05/R11 remain in_progress. Next full typed native paired completion/actual writer/recovery/saved correction/shared capacity/runtime/concurrency/history acceptance; storage/preparation does not close those or public/fiscal/provider/hosted gates.
+
+## T241 | failed
+Task: R11
+Step: R11-M05 transfer_cost_atomic_writer, ADR0098 (in progress)
+Date: 2026-11-20
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_transfer_posting.TransferPostingTests --verbosity 2 --noinput --failfast
+Result: 1 attempted in12.508s, migration failed with PL/pgSQL CASE expression syntax at tracking-count IF; no business command ran. Disposable owned PostgreSQL only; runtime8100/schema/grants unchanged.
+
+## T242 | failed
+Task: R11
+Step: R11-M05 transfer_cost_atomic_writer, ADR0098 (in progress)
+Date: 2026-11-20
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_transfer_posting.TransferPostingTests --verbosity 1 --noinput --failfast
+Result: 1 attempted in12.514s, migration failed at unparenthesized CASE in journal-number IF; no business command ran. Disposable owned PostgreSQL only; runtime8100/schema/grants unchanged.
+
+## T243 | failed
+Task: R11
+Step: R11-M05 transfer_cost_atomic_writer, ADR0098 (in progress)
+Date: 2026-11-20
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_transfer_posting.TransferPostingTests --verbosity 1 --noinput --failfast
+Result: 1 attempted in27.019s; existing opening setup exposed a local record/SQL alias collision in finance_gate_transfer_family before transfer posting. Renamed SQL alias; no acceptance. Disposable owned PostgreSQL only; runtime8100/schema/grants unchanged.
+
+## T244 | passed
+Task: R11
+Step: R11-M05 transfer_cost_atomic_writer, ADR0098 (in progress)
+Date: 2026-11-20
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_transfer_posting.TransferPostingTests --verbosity 1 --noinput --failfast
+Result: 1 actual PostgreSQL case in29.036s passed forward paired posting, actor-bound replay, company value conservation and saved-cost full correction. This single path is preliminary evidence only; full writer acceptance remains open. Disposable owned PostgreSQL only; runtime8100/schema/grants unchanged.
+
+## T245 | failed
+Task: R11
+Step: R11-M05 transfer_cost_atomic_writer, ADR0098 (in progress)
+Date: 2026-11-20
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_transfer_posting.TransferPostingTests inventory_tests.test_transfer_storage.TransferStorageTests --verbosity 2 --noinput --failfast
+Result: 11 selected/3 attempted in90.966s;2 passed and clerk revocation assertion failed because baseline included the legitimate revocation audit. Moved baseline after revocation; application authorization already denied replay. Disposable owned PostgreSQL only; runtime8100/schema/grants unchanged.
+
+## T246 | failed
+Task: R11
+Step: R11-M05 transfer_cost_atomic_writer, ADR0098 (in progress)
+Date: 2026-11-20
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_transfer_posting.TransferPostingTests inventory_tests.test_transfer_storage.TransferStorageTests inventory_tests.test_transfer_preparation.TransferPreparationTests --verbosity 2 --noinput --failfast
+Result: 23 selected/7 attempted in202.696s;6 passed, tracked fixture used piece instead of required box for contact lenses. Corrected fixture unit. Prior partial results are not full acceptance. Disposable owned PostgreSQL only; runtime8100/schema/grants unchanged.
+
+## T247 | failed
+Task: R11
+Step: R11-M05 transfer_cost_atomic_writer, ADR0098 (in progress)
+Date: 2026-11-20
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_transfer_posting.TransferPostingTests inventory_tests.test_transfer_storage.TransferStorageTests inventory_tests.test_transfer_preparation.TransferPreparationTests --verbosity 2 --noinput --failfast
+Result:30 selected/8 attempted in241.696s;7 passed, mixed source test wrongly tried releasing a fully consumed hold after saved issue correction (existing policy returns issued quantity to available and increases released, not held). Transfer/issue and both saved corrections succeeded; replace invalid release with accepted zero-held cancellation to exercise final shared version slot. Native guards also strengthened to bind saved correction asset/config and actual catalog command snapshots. Disposable PostgreSQL only; no full acceptance or runtime update.
+
+## T248 | failed
+Task: R11
+Step: R11-M05 transfer_cost_atomic_writer, ADR0098 (in progress)
+Date: 2026-11-20
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_transfer_posting.TransferPostingTests inventory_tests.test_transfer_storage.TransferStorageTests inventory_tests.test_transfer_preparation.TransferPreparationTests --verbosity 2 --noinput
+Result:30 actual PostgreSQL cases in920.730s;29 passed/1 error. The exact last reversible physical-version pair exposed double-counted forward version headroom in fresh group validation: version was pre-incremented while extra=2 already counted forward+inverse. Pass current versions to the shared budget; retain extra2 for forward and extra0 for saved correction consuming its original claim. Add opposite no-inverse-space rejection proof. Full current31-case rerun T249 required; prior partial successes (including saved correction/archive/runtime/tracking/SQL/migrations) do not close parent. Production runtime8100 still unchanged.
+
+## T249 | passed
+Task: R11
+Step: R11-M05 transfer_cost_atomic_writer, ADR0098 (full acceptance pending current history guard regression)
+Date: 2026-11-20
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_transfer_posting.TransferPostingTests inventory_tests.test_transfer_storage.TransferStorageTests inventory_tests.test_transfer_preparation.TransferPreparationTests --verbosity 2 --noinput
+Result:31 actual PostgreSQL cases passed in977.779s (16 new writer cases,6 retained storage,9 retained preparation). Exact final reversible physical slots and opposite no-inverse-space denial passed after budget correction. Actual forward/zero/partial/full/different maps/branch trial balances, saved corrections after average/config/catalog changes and retirement/closed-period replay, tracked lot births/existing lot/same serial, restricted runtime, paired rollback/missing journal/audit/forged plan, native immutable group/leg, old-unvalued denial and independent key/version/correction races passed. Retained additive/lossy storage controls, source constraints and preparation current scope/resource locks also passed. Subsequent review added permanent StockOperation and late movement/financial-operation history protection under AccessLock and archive SQL probes; final current43-case T250 must pass before source closure/deployment. This is not full-app/cutover/production/provider/fiscal/hosted acceptance; runtime8100 remains unchanged.
+
+## T250 | failed
+Task: R11
+Step: R11-M05 transfer_cost_atomic_writer, ADR0098 (current source passes; affected migration controls require correction)
+Date: 2026-11-20
+Command: pwsh -NoProfile -File rebuild/.tools/run-transfer-regression.ps1
+Result:43 actual PostgreSQL cases in1359.427s;41 passed/2 errors. All16 current writer cases passed, including permanent StockOperation/StockMovement/JournalOperation history fences, actual actor-bound inverse replay and archive late append/mutation denials.25 retained controls individually passed; the two old issue/delivery downgrade probes correctly refused history loss at their protected stages, but then reused current CostValueEvent models against the temporarily older schema (UndefinedColumn transfer_id). Add finally restoration to all current graph leaves before current model/service reads; explicitly retain original protected-stage migration checks. Apply same harness fix to affected return downgrade probe and execute it too. No production posting code changed for this correction. T251 rechecks all16 writer cases (with strengthened accountant/SQL readonly archive scope) and3 affected issue/delivery/return migration controls. T250 remains an overall failed run, not a clean full-suite or deployment result.
+Selection: all inventory_tests.test_transfer_posting.TransferPostingTests (16 cases), plus the following27 retained cases:
+- inventory_tests.test_issue_posting.ValuedIssuePostingTests.test_actual_issue_cogs_correction_replay_and_retirement
+- inventory_tests.test_issue_posting.ValuedIssuePostingTests.test_two_actual_partial_issues_exhaust_and_restore_saved_different_averages
+- inventory_tests.test_issue_posting.ValuedIssuePostingTests.test_faults_missing_journal_native_after_seal_rollback_and_same_key_retry
+- inventory_tests.test_issue_posting.ValuedIssuePostingTests.test_native_forged_plan_line_and_direct_pool_or_source_mutation_denied
+- inventory_tests.test_issue_posting.ValuedIssuePostingTests.test_restricted_runtime_positive_issue_correction_and_immutable_history
+- inventory_tests.test_issue_posting.ValuedIssuePostingTests.test_independent_same_key_competing_version_and_correction_exactly_once
+- inventory_tests.test_issue_posting.ValuedIssuePostingTests.test_lossy_issue_and_financial_downgrade_refused_before_guard_removal
+- inventory_tests.test_issue_posting.ValuedIssuePostingTests.test_decimal_context_and_archive_without_current_stock_catalog_queries
+- inventory_tests.test_issue_posting.ValuedIssuePostingTests.test_safe_upgrade_roundtrip_preserves_existing_neutral_source_and_public_absence
+- inventory_tests.test_issue_posting.ValuedIssuePostingTests.test_actual_lot_serial_expiry_and_inactive_saved_correction
+- inventory_tests.test_issue_posting.MixedIssueDeliveryReturnTests.test_issue_delivery_return_and_all_saved_corrections_use_last_physical_slots
+- inventory_tests.test_delivery_posting.ValuedDeliveryPostingTests.test_real_cashier_delivery_and_exact_saved_cost_correction_reconcile
+- inventory_tests.test_delivery_posting.ValuedDeliveryPostingTests.test_restricted_runtime_positive_post_and_correction_immutable_cost_and_no_generic_je_reverse
+- inventory_tests.test_delivery_posting.ValuedDeliveryPostingTests.test_real_valued_history_blocks_lossy_downgrade_and_late_sql_changes
+- inventory_tests.test_return_posting.ValuedReturnPostingTests.test_actual_return_refund_asset_cogs_and_exact_correction_reconcile
+- inventory_tests.test_return_posting.ValuedReturnPostingTests.test_runtime_positive_and_permanent_immutable_source_history
+- inventory_tests.test_return_posting.ValuedReturnPostingTests.test_archived_retired_source_with_readonly_role_denied_current_stock_catalog
+- inventory_tests.test_book_lifecycle.CurrentBookLifecycleTests.test_admit_after_actual_issue_then_correct_and_retire_original_sources_once
+- inventory_tests.test_book_lifecycle.CurrentBookLifecycleTests.test_restricted_runtime_current_admission_retirement_and_direct_pool_edit_denied
+- inventory_tests.test_reservation_workflow.ReservationWorkflowTests.test_cashier_confirm_cancel_binds_real_parent_and_hold_without_stock_or_cost_grants
+- inventory_tests.test_reservation_workflow.ReservationWorkflowTests.test_restricted_runtime_and_archive_denied_current_stock_catalog
+- finance_tests.test_journals.JournalTests.test_unbalanced_revision_then_balanced_posting_and_frozen_account_snapshot
+- finance_tests.test_journals.JournalTests.test_concurrent_post_same_key_and_different_keys_post_once
+- finance_tests.test_journals.JournalTests.test_runtime_executes_complete_posting_and_reversal_but_cannot_mutate_history
+- inventory_tests.test_transfer_setup.TransferSetupTests.test_strict_inputs_global_cost_maps_cash_tree_and_version_fail_closed
+- inventory_tests.test_transfer_setup.TransferSetupTests.test_positive_restricted_runtime_append_and_negative_sql_mutations
+- inventory_tests.test_transfer_cost.TransferCostReviewTests.test_actual_old_unvalued_transfer_is_not_costed_and_generic_new_transfer_stays_fenced
+
+## T251 | passed
+Task: R11
+Step: R11-M05 transfer_cost_atomic_writer / transfer_cost_source, ADR0098
+Date: 2026-11-20
+Command: pwsh -NoProfile -File rebuild/.tools/run-transfer-final-controls.ps1
+Command expansion: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_transfer_posting.TransferPostingTests inventory_tests.test_issue_posting.ValuedIssuePostingTests.test_lossy_issue_and_financial_downgrade_refused_before_guard_removal inventory_tests.test_delivery_posting.ValuedDeliveryPostingTests.test_real_valued_history_blocks_lossy_downgrade_and_late_sql_changes inventory_tests.test_return_posting.ValuedReturnPostingTests.test_lossy_source_or_financial_downgrade_refuses_before_guard_removal --verbosity 2 --noinput
+Result:19 actual PostgreSQL cases passed in607.758s: all16 current new writer cases plus3 retained issue/delivery/return downgrade controls. Current native permanent header/movement/financial-operation fences, shared AccessLock, typed paired completion, zero/nonzero/same/different maps, full/partial/saved corrections, live BOTH-branch scope before recovery, stock clerk no financial grants/cost DTO, inverse and forward replay, conflicting/stale intents, rollback on either side, missing required records/forged plan, actual lot birth/existing lot/same serial, runtime least privileges, independent same-key/competing-version/source-once correction and shared last-slot protection passed. Real archives reject late edits/appends even to an unvalued third branch. Actual accountant without stock.read and restricted SQL role denied SELECT on current balances/positions/reservations/catalog successfully reconciled saved transfer history after retirement, account/config/catalog changes and closed period; no new broader reader privilege. Migration probes now restore all current graph leaves before current model/service use, retain original protected-stage assertions, preserve actual source history and refuse loss before removal.
+Coverage accounting:59 distinct related PostgreSQL cases now have successful individual results across T249/T250/T251:16 new writer and43 retained. T249 passed31 at its recorded stage; T250 passed41 individual cases but remains FAILED overall because of2 older migration harness errors; those2 were corrected and re-executed here, with the affected return migration probe added. Current16 writer cases are all re-executed here, including strengthened archive permission proof. Repeats and T244 are excluded from the distinct total. This is targeted incremental verification, NOT a clean whole-app/full-CI or production-load/composed cutover/provider/fiscal result. No legacy database or source reset used.
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration makemigrations --check --dry-run --noinput
+Result: exit0, No changes detected. Current Python compilation of18 changed application/migration/test files passed. Main image build succeeded; local deployment/metadata and required root checks are recorded separately below.
+
+Runtime2026-11-20 (T251): `docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web` and `pwsh -NoProfile -File rebuild/.tools/deploy-transfer-posting.ps1` exited0. Additive inventory0027/0028 and finance0018 applied via `pdm run migrate-all`; `pdm run configure-runtime` installed constrained grants. Existing127.0.0.1:8100 binding and independent volume retained. `pdm run verify-runtime` and `pdm run python -m scripts.container_smoke` passed non-root/runtime-only/no schema creation or directory write, live/ready/invalid-host/login and detached crypto diagnostics (no issuer trust or issuance authority). Metadata-only admin checks:1 ready tenant; inventory0028/finance0018; paired source SELECT/INSERT and group sealed-only column UPDATE, no table UPDATE/DELETE/TRUNCATE or leg column UPDATE; native completion/storage/operation-history functions and exact EXECUTE, existing setup/stock gates enabled. No operational source/config/seed command, no authenticated business UI or public valued/fiscal/provider activation inferred. `docker inspect --format '{{.State.Health.Status}}' optics-rebuild-web-1` returned healthy; `docker port optics-rebuild-web-1 8100/tcp` returned127.0.0.1:8100.
+
+Final local checks2026-11-20 (T249/T251): `pwsh -NoProfile -File scripts/check-rebuild.ps1` passed plan/dependency/evidence/cleanup and negative state controls; its existing depth10 serialization warnings are retained in the local log. `pwsh -NoProfile -File scripts/check-discovery.ps1` passed781 tracked legacy classifications/10 source-linked specifications/6 static boundaries. Verified exact QA container ID4a15de8d85c290873166c89b8f1d4b16eb502a757ff604323038a58e36d9ee3f and optics-rebuild.qa=business-delivery-plan-20261117 before stopping ONLY optics-rebuild-portable-pg-20261114 after tests. User web remains healthy/127.0.0.1:8100. No legacy edits/deletions, inventory refresh, legacy DB access, push or remote changes. STATUS closes only private transfer source/writer, records next count_cost_review/count_cost_source and unfinished parent/cutover/production/provider/fiscal/hosted work.
+
+Staged audit2026-11-20: `git diff --check`, `git diff --cached --check` and `python rebuild/.tools/check_staged_audit.py` passed27 intended rebuild/docs files with no ignored artifacts or local secret values. Parsed successful test identifiers from T249/T250/T251 confirm exactly59 distinct cases, with failed-run status and corrected probes retained. Local commit only on codex/r03-foundation; no push/remotes changed.

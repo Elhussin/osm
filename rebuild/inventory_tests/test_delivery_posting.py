@@ -270,7 +270,13 @@ class ValuedDeliveryPostingTests(TransactionTestCase):
         from django.db.migrations.executor import MigrationExecutor
         with tenant_context(self.f.a):
             self.review.book();delivery=self.post();before=self.states()
-            with self.assertRaises(RuntimeError):MigrationExecutor(connection).migrate([('inventory','0016_delivery_cost_source_storage')])
+            try:
+                with self.assertRaises(RuntimeError):MigrationExecutor(connection).migrate([('inventory','0016_delivery_cost_source_storage')])
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT count(*) FROM django_migrations WHERE app='inventory' AND name='0018_delivery_source_guards'")
+                    self.assertEqual(cursor.fetchone()[0],1)
+            finally:
+                executor=MigrationExecutor(connection);executor.migrate(executor.loader.graph.leaf_nodes())
             self.assertEqual(before,self.states());event=delivery.cost_event
             with self.assertRaises(IntegrityError),transaction.atomic():CostValueEvent.objects.filter(pk=event.pk).update(delivery_snapshot={})
             with self.assertRaises(IntegrityError),transaction.atomic():CostDeliveryAllocation.objects.filter(delivery_line__delivery=delivery).update(value=0)

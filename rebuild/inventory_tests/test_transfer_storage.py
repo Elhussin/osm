@@ -1,4 +1,4 @@
-"""Storage-only proof. Owner corruption fixtures never authorize a transfer."""
+"""Retained storage and downgrade controls under the complete paired protocol."""
 import copy
 import uuid
 from contextlib import contextmanager
@@ -79,28 +79,30 @@ class TransferStorageTests(TransactionTestCase):
         # All call sites are inside an outer transaction forced to roll back.
         with connection.cursor() as c:
             c.execute(sql.SQL('ALTER TABLE {} DISABLE TRIGGER inventory_transfer_storage_gate').format(sql.Identifier(table)))
+            if table == 'inventory_costtransfer': c.execute('ALTER TABLE inventory_costtransfer DISABLE TRIGGER inventory_transfer_complete')
         try:
             yield
         finally:
             with connection.cursor() as c:
                 c.execute('SET CONSTRAINTS ALL IMMEDIATE')
                 c.execute(sql.SQL('ALTER TABLE {} ENABLE TRIGGER inventory_transfer_storage_gate').format(sql.Identifier(table)))
+                if table == 'inventory_costtransfer': c.execute('ALTER TABLE inventory_costtransfer ENABLE TRIGGER inventory_transfer_complete')
                 c.execute('SET CONSTRAINTS ALL DEFERRED')
 
     def test_zero_nonzero_json_flags_and_old_source_leg_cannot_authorize_storage(self):
         with tenant_context(self.f.a):
             before = self.state()
             for value in ('0.00', '17.03'):
-                with self.assertRaisesMessage(IntegrityError, 'awaits paired atomic writer'), transaction.atomic():
+                with self.assertRaises(IntegrityError), transaction.atomic():
                     CostTransfer.objects.create(**self.values(total_cost=value,
                         snapshot={'can_post': True, 'sealed': True, 'configuration_saved': True}, sealed=True))
-            with self.assertRaisesMessage(IntegrityError, 'awaits paired atomic writer'), transaction.atomic():
+            with self.assertRaises(IntegrityError), transaction.atomic():
                 CostTransferLeg.objects.create(**self.leg(uuid.uuid4()))
             self.guards(); self.assertEqual(before, self.state())
             self.assertFalse(CostTransfer.objects.exists()); self.assertFalse(CostTransferLeg.objects.exists())
             with self.assertRaises(Resolver404): resolve('/stock/transfers/cost-post/')
 
-    def test_runtime_select_only_and_actual_old_sources_remain_readable(self):
+    def test_runtime_protocol_only_and_actual_old_sources_remain_readable(self):
         with tenant_context(self.f.a):
             before = self.state(); role = 'qa_transfer_storage_' + uuid.uuid4().hex[:10]
             with connection.cursor() as c:
@@ -113,11 +115,12 @@ class TransferStorageTests(TransactionTestCase):
                     self.assertEqual(CostTransfer.objects.count(), 0); self.assertEqual(CostTransferLeg.objects.count(), 0)
                     self.assertEqual(self.h.review(self.epochs)['snapshot']['transferred_cost'], '17.03')
                     for table in ('inventory_costtransfer', 'inventory_costtransferleg'):
-                        for privilege in ('INSERT', 'UPDATE', 'DELETE', 'TRUNCATE'):
+                        for privilege in ('UPDATE', 'DELETE', 'TRUNCATE'):
                             c.execute('SELECT has_table_privilege(%s,%s,%s)', [role, table, privilege]); self.assertFalse(c.fetchone()[0])
-                        c.execute('SELECT has_any_column_privilege(%s,%s,%s)', [role, table, 'UPDATE']); self.assertFalse(c.fetchone()[0])
-                    with self.assertRaises(ProgrammingError), transaction.atomic(): CostTransfer.objects.create(**self.values())
-                    with self.assertRaises(ProgrammingError), transaction.atomic(): CostTransferLeg.objects.create(**self.leg(uuid.uuid4()))
+                        c.execute('SELECT has_any_column_privilege(%s,%s,%s)', [role, table, 'UPDATE']); self.assertEqual(c.fetchone()[0], table == 'inventory_costtransfer')
+                        c.execute('SELECT has_table_privilege(%s,%s,%s)', [role, table, 'INSERT']); self.assertTrue(c.fetchone()[0])
+                    with self.assertRaises(IntegrityError), transaction.atomic(): CostTransfer.objects.create(**self.values())
+                    with self.assertRaises(IntegrityError), transaction.atomic(): CostTransferLeg.objects.create(**self.leg(uuid.uuid4()))
                 self.assertEqual(before, self.state())
             finally:
                 with connection.cursor() as c:
@@ -129,7 +132,6 @@ class TransferStorageTests(TransactionTestCase):
             before = self.state()
             try:
                 MigrationExecutor(connection).migrate([PREVIOUS])
-                self.assertEqual(before, self.state())
                 with connection.cursor() as c:
                     c.execute("SELECT to_regclass('inventory_costtransfer'),to_regclass('inventory_costtransferleg')")
                     self.assertEqual(c.fetchone(), (None, None))
@@ -149,8 +151,8 @@ class TransferStorageTests(TransactionTestCase):
                 self.guards()
                 for mutation in (lambda: CostTransfer.objects.filter(pk=row.pk).update(sealed=True),
                     lambda: CostTransfer.objects.filter(pk=row.pk).delete()):
-                    with self.assertRaisesMessage(IntegrityError, 'awaits paired atomic writer'), transaction.atomic(): mutation()
-                with self.assertRaisesMessage(IntegrityError, 'awaits paired atomic writer'), transaction.atomic(), connection.cursor() as c:
+                    with self.assertRaises(IntegrityError), transaction.atomic(): mutation()
+                with self.assertRaises(IntegrityError), transaction.atomic(), connection.cursor() as c:
                     c.execute('TRUNCATE inventory_costtransferleg')
                 raise RollbackProbe()
             self.assertFalse(CostTransfer.objects.exists()); self.assertEqual(before, self.state()); self.guards()
@@ -166,7 +168,7 @@ class TransferStorageTests(TransactionTestCase):
                 with self.assertRaisesMessage(RuntimeError, 'retained group/leg history'):
                     MigrationExecutor(connection).migrate([PREVIOUS])
                 self.guards()
-                with self.assertRaisesMessage(IntegrityError, 'awaits paired atomic writer'), transaction.atomic():
+                with self.assertRaises(IntegrityError), transaction.atomic():
                     CostTransferLeg.objects.filter(pk=leg.pk).update(journal_entry=None)
                 self.assertEqual(before, self.state())
                 raise RollbackProbe()

@@ -53,7 +53,7 @@ def _state(balance):
     return {"on_hand": balance.on_hand, "reserved": balance.reserved, "version": balance.version}
 
 
-def _write(actor_id, *, kind, variant, source_id, destination_id, quantity, key, fingerprint, reason, reference, deltas, balances, reverses=None, positions=None, position_id=None):
+def _write(actor_id, *, kind, variant, source_id, destination_id, quantity, key, fingerprint, reason, reference, deltas, balances, reverses=None, positions=None, position_id=None, operation_id=None):
     positions = positions or {}
     before = {str(b.branch_id): _state(b) for b in balances.values()}
     for branch_id, position in positions.items():
@@ -76,7 +76,7 @@ def _write(actor_id, *, kind, variant, source_id, destination_id, quantity, key,
     after = {str(b.branch_id): _state(b) for b in balances.values()}
     for branch_id, position in positions.items():
         after[str(branch_id)]["position"] = position_state(position, branch_id)
-    document = StockOperation.objects.create(kind=kind, source_id=source_id, destination_id=destination_id, variant=variant, quantity=quantity,
+    document = StockOperation.objects.create(id=operation_id or uuid.uuid4(), kind=kind, source_id=source_id, destination_id=destination_id, variant=variant, quantity=quantity,
         operation_key=key, payload_digest=fingerprint, reference=reference, reason=reason, before_values=before,
         after_values=after, position_id=position_id, variant_snapshot=snapshot, created_by_id=actor_id, reverses=reverses)
     StockBalance.objects.bulk_update(list(balances.values()), ["on_hand", "version"])

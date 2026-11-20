@@ -8,7 +8,7 @@ from access.services import lock_access
 from finance.setup_services import account_snapshot, period_snapshot
 from .cost_book import _uuid
 from .cost_transitions import transfer
-from .costing import Pool, cents, CostError
+from .costing import Pool, cents, CostError, receive, reverse_restoration
 from .delivery_cost import _context
 from .empty_coverage import _canonical
 from .models import CostEpoch, CostPool, StockPosition
@@ -17,7 +17,7 @@ from .tracking import check_stockable, position_for
 from catalog.models import Variant
 
 
-def _scope(actor, source_branch_id, destination_branch_id, *, confidential=False):
+def _scope(actor, source_branch_id, destination_branch_id, *, confidential=False, stock_action='stock.transfer'):
     branches = [_uuid(source_branch_id), _uuid(destination_branch_id)]
     if branches[0] == branches[1]:
         raise ValidationError('التحويل يحتاج فرعين مختلفين.')
@@ -25,7 +25,7 @@ def _scope(actor, source_branch_id, destination_branch_id, *, confidential=False
         for action in ('cost.read', 'ledger.read'):
             require(actor, action, branches)
     require(actor, 'catalog.read')
-    for action in ('stock.read', 'stock.transfer'):
+    for action in ('stock.read', stock_action):
         require(actor, action, branches)
     if Branch.objects.filter(pk__in=branches, active=True).count() != 2:
         raise PermissionDenied
@@ -39,7 +39,7 @@ def _position(position):
             present=False, id=None, version=None, on_hand=0, reserved=0, lot_id=None, expires_on=None)
 
 
-def _plan(actor, branches, variant_id, quantity, source_epoch_id, destination_epoch_id, position_id):
+def _plan(actor, branches, variant_id, quantity, source_epoch_id, destination_epoch_id, position_id, *, saved_value=None, active=True):
     quantity = _number(quantity, minimum=1)
     contexts = {}
     for branch, epoch_id in sorted(zip(branches, [source_epoch_id, destination_epoch_id]), key=lambda row: str(row[0])):
@@ -50,7 +50,7 @@ def _plan(actor, branches, variant_id, quantity, source_epoch_id, destination_ep
         variant = Variant.objects.select_related('product').defer('base_price').get(pk=_uuid(variant_id))
     except Variant.DoesNotExist:
         raise ValidationError('الصنف غير متاح للمراجعة.') from None
-    check_stockable(variant)
+    check_stockable(variant, active=active)
     sides = []
     for branch in branches:
         epoch, setup, mapped, period, day = contexts[branch]
@@ -83,11 +83,18 @@ def _plan(actor, branches, variant_id, quantity, source_epoch_id, destination_ep
         if target and target.on_hand + quantity > 9223372036854775807:
             raise ValidationError('كمية الوجهة تتجاوز السعة.')
     try:
-        result = transfer(Pool(source['quantity_before'], cents(source['value_before'])),
-            Pool(destination['quantity_before'], cents(destination['value_before'])), quantity)
+        origin = Pool(source['quantity_before'], cents(source['value_before']))
+        target_pool = Pool(destination['quantity_before'], cents(destination['value_before']))
+        if saved_value is None:
+            result = transfer(origin, target_pool, quantity)
+            source_after, destination_after, transferred_cost = result.issued.after, result.destination_after, result.issued.value
+        else:
+            source_after = reverse_restoration(origin, quantity=quantity, value=saved_value)
+            destination_after = receive(target_pool, quantity, saved_value)
+            transferred_cost = saved_value
     except CostError as error:
         raise ValidationError('تعذرت مراجعة التحويل بتكلفة محفوظة ومتسقة.') from error
-    for side, after in zip(sides, [result.issued.after, result.destination_after]):
+    for side, after in zip(sides, [source_after, destination_after]):
         side.update(quantity_after=after.quantity, value_after=after.value,
             pool_version_after=side['pool_version']+1, balance_version_after=side['balance_version']+1)
     positions = dict(kind='serial' if physical and physical.serial else 'lot' if physical else 'plain',
@@ -101,7 +108,7 @@ def _plan(actor, branches, variant_id, quantity, source_epoch_id, destination_ep
     return dict(company_id=str(current_company().pk), actor_id=str(actor), variant_id=str(variant.pk),
         variant_version=variant.version, product_version=variant.product.version, sku=variant.sku, unit=variant.unit,
         quantity=quantity, source=source, destination=destination, positions=positions,
-        transferred_cost=result.issued.value, value_conserved=True,
+        transferred_cost=transferred_cost, value_conserved=True,
         accounting_policy='branch_attribution_contract_required', correction_policy='saved_typed_transfer_only')
 
 

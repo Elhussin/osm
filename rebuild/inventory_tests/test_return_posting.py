@@ -319,7 +319,13 @@ class ValuedReturnPostingTests(TransactionTestCase):
         with tenant_context(self.f.a):
             self.core.review.book();delivery=self.core.post();document=self.post(delivery);before=self.states()
             for target in [('inventory','0022_return_cost_storage'),('finance','0015_delivery_cost_source')]:
-                with self.assertRaisesMessage(RuntimeError,'Refuse lossy'):MigrationExecutor(connection).migrate([target])
+                try:
+                    with self.assertRaisesMessage(RuntimeError,'Refuse lossy'):MigrationExecutor(connection).migrate([target])
+                    with connection.cursor() as cursor:
+                        cursor.execute("SELECT count(*) FROM django_migrations WHERE app='inventory' AND name='0023_atomic_return_cost'")
+                        self.assertEqual(cursor.fetchone()[0],1)
+                finally:
+                    executor=MigrationExecutor(connection);executor.migrate(executor.loader.graph.leaf_nodes())
                 self.assertEqual(before,self.states())
             self.reverse(document)
 

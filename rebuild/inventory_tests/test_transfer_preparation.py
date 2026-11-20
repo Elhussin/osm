@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from psycopg import sql
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import connection, connections, transaction, DatabaseError, ProgrammingError, close_old_connections
+from django.db import connection, connections, transaction, DatabaseError, ProgrammingError, IntegrityError, close_old_connections
 from django.test import TransactionTestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
@@ -214,7 +214,7 @@ class TransferPreparationTests(TransactionTestCase):
                     for pk in ids: self.assertTrue(self.locked_elsewhere(model, pk), (model.__name__, str(pk)))
             self.assertEqual(before, self.state())
 
-    def test_production_sql_grants_can_prepare_but_cannot_write_gated_source(self):
+    def test_production_sql_grants_can_prepare_but_cannot_forge_source(self):
         with tenant_context(self.f.a):
             self.book(); before = self.state(); role = 'qa_transfer_prepare_' + uuid.uuid4().hex[:10]
             with connection.cursor() as c:
@@ -227,8 +227,8 @@ class TransferPreparationTests(TransactionTestCase):
                     plan = self.call(); self.assertEqual(plan['transfer']['transferred_cost'], '8.52')
                     self.assertFalse(plan['posting_enabled'])
                     c.execute('SELECT has_table_privilege(%s,%s,%s)', [role, 'inventory_costtransfer', 'INSERT'])
-                    self.assertFalse(c.fetchone()[0])
-                    with self.assertRaises(ProgrammingError), transaction.atomic():
+                    self.assertTrue(c.fetchone()[0])
+                    with self.assertRaises(IntegrityError), transaction.atomic():
                         CostTransfer.objects.create(snapshot={'posting_enabled': True})
                 self.assertEqual(before, self.state())
             finally:
