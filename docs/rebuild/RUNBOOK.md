@@ -115,7 +115,7 @@ web تعمل بدور runtime وبمستخدم نظام غير root على127.0.
 
 ```powershell
 $companySetupKey = [guid]::NewGuid().ToString()
-docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run manage-migration provision_company --name "شركة التجربة" --domain tenant-a.localhost --owner owner --operation-key $companySetupKey
+docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run manage-migration provision_company --name "Trial" --domain tenant-a.localhost --owner owner --operation-key $companySetupKey
 ```
 
 افتح http://tenant-a.localhost:8100/auth/login/ باسم owner وكلمة المرور المختارة. عدم وجود شركة لهذا النطاق يعطي404؛ صفحة الصحة ليست شاشة ERP ولا تنشئ شركة تلقائيًا. smoke يبلغ صراحة إن لم توجد شركة جاهزة، ولا يعد ذلك اختبار دخول ناجحًا. لا يضيف التشغيل بيانات منتجات أو مخزون أو إعدادات مالية جاهزة.

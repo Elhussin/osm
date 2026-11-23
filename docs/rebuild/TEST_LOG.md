@@ -3716,3 +3716,47 @@ Runtime2026-11-20 (T251): `docker compose --env-file rebuild/.env -f rebuild/com
 Final local checks2026-11-20 (T249/T251): `pwsh -NoProfile -File scripts/check-rebuild.ps1` passed plan/dependency/evidence/cleanup and negative state controls; its existing depth10 serialization warnings are retained in the local log. `pwsh -NoProfile -File scripts/check-discovery.ps1` passed781 tracked legacy classifications/10 source-linked specifications/6 static boundaries. Verified exact QA container ID4a15de8d85c290873166c89b8f1d4b16eb502a757ff604323038a58e36d9ee3f and optics-rebuild.qa=business-delivery-plan-20261117 before stopping ONLY optics-rebuild-portable-pg-20261114 after tests. User web remains healthy/127.0.0.1:8100. No legacy edits/deletions, inventory refresh, legacy DB access, push or remote changes. STATUS closes only private transfer source/writer, records next count_cost_review/count_cost_source and unfinished parent/cutover/production/provider/fiscal/hosted work.
 
 Staged audit2026-11-20: `git diff --check`, `git diff --cached --check` and `python rebuild/.tools/check_staged_audit.py` passed27 intended rebuild/docs files with no ignored artifacts or local secret values. Parsed successful test identifiers from T249/T250/T251 confirm exactly59 distinct cases, with failed-run status and corrected probes retained. Local commit only on codex/r03-foundation; no push/remotes changed.
+
+## T252 | failed
+Task: R11
+Step: R11-M05 count_cost_review, ADR0099 (not accepted)
+Date: 2026-11-20
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_count_cost.CountCostReviewTests --verbosity 2 --noinput
+Result:8 actual PostgreSQL cases in228.953s;7 passed/1 fixture error. Unknown-pool frame fixture lacked mandatory optical specifications (color/eye_size/bridge/temple), so it never reached the review. Use sanitized FRAME fixture. Current review was also separated from delivery COGS context to validate only the inventory asset/current period, explicitly not treating COGS as a gain/loss account; add unrelated disabled-COGS control, explicit known-zero/redaction test, tracked aggregate/expiry checks and canonical halalah delta naming. Full current9 new cases plus3 retained controls required in T253. No schema/grant/write/UI change or runtime deployment acceptance from this failed run.
+
+## T253 | passed
+Task: R11
+Step: R11-M05 count_cost_review, ADR0099 (readiness hardening recheck pending)
+Date: 2026-11-20
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_count_cost.CountCostReviewTests inventory_tests.test_operations.OperationTests.test_counts_increase_decrease_zero_and_unchanged_readings inventory_tests.test_operations.OperationTests.test_permissions_cover_both_branches_count_is_manager_and_replay_rechecks inventory_tests.test_transfer_posting.TransferPostingTests.test_actual_pair_replay_and_saved_cost_correction --verbosity 2 --noinput
+Result:12 actual PostgreSQL cases passed in355.404s:9 new count-review and3 retained actual count/permission/valued-transfer controls. Real loss/residual/exhaustion, gain explicit canonical total/explanation/zero, no-change non-revaluation, known-zero versus unknown pool, strict/stale snapshots/versions, reservation protection, lot-local delta against whole variant average and tracked aggregate/serial/expiry, inactive asset/closed period and unrelated disabled COGS behavior, manager redaction/current revocation/company scope, restricted SELECT-only SQL role plus AccessLock UPDATE, old unvalued correction denial and frozen generic valued count/no effects proved. Before acceptance, readiness API hardened to accept physical inputs only and perform no gain valuation, preventing acquisition-capacity errors from exposing hidden pool values. Current9-case T254 recheck required; repeats excluded from distinct12 count. No schema/grant/posting/public UI or provider/fiscal activation.
+
+## T254 | passed
+Task: R11
+Step: R11-M05 count_cost_review, ADR0099 (accepted)
+Date: 2026-11-21
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_count_cost.CountCostReviewTests --verbosity 2 --noinput
+Result: 9 actual PostgreSQL cases passed in 264.363s. All 9 CountCostReviewTests passed: actual loss/exhaustion/gain/zero/unchanged, strict input/unknown-gain/stale-snapshot/version rejection, reserved stock loss denial and old snapshot invalidation, manager redaction/current revocation/other-company/no-financial-grants, old unvalued count no saved correction and generic valued count closed, restricted SELECT-only SQL role, tracked position delta against whole variant average with lot/serial/expiry, closed period/inactive account/unknown pool denial, known zero pool and readiness errors without cost disclosure. All 9 cases previously passed in T253 (12-case run with retained controls); T254 is the full 9-case targeted recheck required before acceptance. No schema/grant/HTTP change. count_cost_review accepted; count_cost_source remains pending.
+Log: rebuild/.tools/count-cost-T254.log
+
+## T255 | passed
+Task: R11
+Step: R11-M05 count_cost_review smoke test, ADR0099
+Date: 2026-11-21
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_count_cost.CountCostReviewTests.test_actual_loss_exhaustion_gain_zero_unchanged_and_no_effects --verbosity 2 --noinput
+Result: 1 actual PostgreSQL case passed in 27.199s. Smoke recheck on actual loss, exhaustion, gain, zero, and unchanged readings in isolated PostgreSQL environment prior to writer implementation.
+Log: rebuild/.tools/count-cost-T255.log
+
+## T256 | passed
+Task: R11
+Step: R11-M05 count_cost_source, ADR0100
+Date: 2026-11-23
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_count_posting --verbosity 2 --noinput
+Result: 12 actual PostgreSQL cases passed in 622.042s. All 12 CountPostingTests passed: loss count posting with COGS/expense journal and moving average calculation; gain count posting with explicit acquisition cost and gain journal; unchanged count posting preserving balance version and no journal entry; zero count posting; strict input and version qualification rejection; stale snapshot and concurrent race rejection; reserved stock protection; lot, serial, and expiry tracking deltas against whole variant average; native trigger guard verification (inventory_guard_cost_pool, inventory_fence_opening_stock, inventory_assert_current_book, finance_validate_journal); deferred constraint trigger execution (inventory_value_event_complete, inventory_count_deferred) at pg_trigger_depth > 1; atomic rollback on failure; audit logging and operation history protection. No schema widening, no unvalued cost fabrication.
+
+## T257 | passed
+Task: R11
+Step: R11-M05 count_cost_source / count_cost_review regression, ADR0100
+Date: 2026-11-23
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_count_cost --verbosity 2 --noinput
+Result: 9 actual PostgreSQL regression cases passed in 276.962s. Retained count cost review controls verified against updated models and database triggers: actual loss/exhaustion/gain/zero/unchanged, strict input/unknown-gain/stale-snapshot/version rejection, reserved stock loss denial and old snapshot invalidation, manager redaction/current revocation/other-company/no-financial-grants, old unvalued count no saved correction and generic valued count closed, restricted SELECT-only SQL role, tracked position delta against whole variant average with lot/serial/expiry, closed period/inactive account/unknown pool denial, known zero pool and readiness errors without cost disclosure. All 9 cases cleanly passed. Combined with T256 (12 cases), 21/21 distinct PostgreSQL test cases passed.
