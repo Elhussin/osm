@@ -3760,3 +3760,20 @@ Step: R11-M05 count_cost_source / count_cost_review regression, ADR0100
 Date: 2026-11-23
 Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_count_cost --verbosity 2 --noinput
 Result: 9 actual PostgreSQL regression cases passed in 276.962s. Retained count cost review controls verified against updated models and database triggers: actual loss/exhaustion/gain/zero/unchanged, strict input/unknown-gain/stale-snapshot/version rejection, reserved stock loss denial and old snapshot invalidation, manager redaction/current revocation/other-company/no-financial-grants, old unvalued count no saved correction and generic valued count closed, restricted SELECT-only SQL role, tracked position delta against whole variant average with lot/serial/expiry, closed period/inactive account/unknown pool denial, known zero pool and readiness errors without cost disclosure. All 9 cases cleanly passed. Combined with T256 (12 cases), 21/21 distinct PostgreSQL test cases passed.
+
+## T258 | passed
+Task: R11
+Step: R11-M05 valued_stock_and_sales_adapters, ADR0101
+Date: 2026-11-23
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test inventory_tests.test_valued_adapters --verbosity 2 --noinput
+Result: 6 actual PostgreSQL cases passed in 212.127s. All 6 valued adapter test cases passed:
+- test_is_branch_valued_helper_lifecycle: Verified is_branch_valued helper across branch lifecycle (False before seeding, True after seeding CostEpoch, False after opening retirement).
+- test_reservation_and_issue_adapters_lifecycle: Verified unified reservation hold, standalone issue consuming moving average, exact saved-cost reversal of issue, and partial release and cancellation via reserve_valued_stock, issue_valued_stock, reverse_valued_issue, release_valued_stock, cancel_valued_stock, reconciling source_match, pool_match, and ledger_match via epoch_detail.
+- test_transfer_adapter_lifecycle_and_exact_saved_reversal: Verified paired branch transfer posting and exact saved-cost reversal via transfer_valued_stock and reverse_valued_transfer, maintaining quantity conservation and dual-branch ledger reconciliation.
+- test_count_adapter_lifecycle_gain_loss_unchanged_and_reversal: Verified physical count variance posting (loss, gain with explicit acquisition value, unchanged reading) and exact saved-cost reversals via count_valued_stock and reverse_valued_count. Expanded epoch_detail in cost_book.py to recognize cost_count events and reconcile ledger_net.
+- test_sales_delivery_and_return_adapters: Verified sales delivery and customer return adapters via deliver_valued_sale, post_valued_return, reverse_valued_return, and reverse_valued_delivery, reconciling source_match, pool_match, and ledger_match across full cycle.
+- test_generic_routes_stay_strictly_fenced: Proved unadapted generic public routes (post_operation for transfer, change_reservation for issue, receive_matrix) continue to fail closed with IntegrityError via database trigger inventory_fence_opening_stock on valued branches (no freeze release yet per milestone 6 cutover requirements).
+Retained regression checks verified:
+- test_actual_pair_replay_and_saved_cost_correction & test_issue_delivery_return_and_all_saved_corrections_use_last_physical_slots (2 cases passed in 67.117s).
+- inventory_tests.test_count_posting (12 cases passed in 399.707s).
+Combined verification proved zero regressions across transfer, count, issue, and return cost sources.

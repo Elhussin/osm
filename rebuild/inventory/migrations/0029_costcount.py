@@ -29,8 +29,8 @@ def uninstall(apps, editor):
         raise RuntimeError('Refuse lossy count downgrade: retained count history.')
     schema = editor.quote_name(editor.connection.schema_name)
     for trigger in ('inventory_count_storage_gate', 'inventory_count_storage_truncate'):
-        editor.execute(f'DROP TRIGGER {trigger} ON {schema}.inventory_costcount')
-    editor.execute(f'DROP FUNCTION {schema}.inventory_gate_count_storage()')
+        editor.execute(f'DROP TRIGGER IF EXISTS {trigger} ON {schema}.inventory_costcount')
+    editor.execute(f'DROP FUNCTION IF EXISTS {schema}.inventory_gate_count_storage()')
 
 
 class Migration(migrations.Migration):

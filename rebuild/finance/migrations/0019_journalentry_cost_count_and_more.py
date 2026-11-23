@@ -33,8 +33,8 @@ def uninstall(apps, editor):
             raise RuntimeError('Refuse lossy count finance downgrade')
     schema = editor.quote_name(editor.connection.schema_name)
     for table in ['finance_journalentry', 'finance_journaloperation']:
-        editor.execute(f'DROP TRIGGER count_family_gate ON {schema}.{table}')
-    editor.execute(f'DROP FUNCTION {schema}.finance_gate_count_family()')
+        editor.execute(f'DROP TRIGGER IF EXISTS count_family_gate ON {schema}.{table}')
+    editor.execute(f'DROP FUNCTION IF EXISTS {schema}.finance_gate_count_family()')
 
 
 class Migration(migrations.Migration):

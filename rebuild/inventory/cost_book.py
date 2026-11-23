@@ -85,7 +85,7 @@ def _epoch_detail(branch_id, target, *, page=1):
     from django.db.models import Prefetch
     from sales.models import SaleDeliveryLine
     from django.db import DatabaseError
-    events = list(row.events.select_related('source','empty_source','delivery','reservation_event','order_event','order_hold','sale_return','transfer').prefetch_related(
+    events = list(row.events.select_related('source','empty_source','delivery','reservation_event','order_event','order_hold','sale_return','transfer','cost_count').prefetch_related(
         Prefetch('delivery__lines',queryset=SaleDeliveryLine.objects.select_related('cost_allocation__value_line','stock_event__movement'))).all()[:2001])
     events_by_id={event.pk:event for event in events}
     daily_ledger_good=True
@@ -114,10 +114,16 @@ def _epoch_detail(branch_id, target, *, page=1):
                 cursor.execute('SELECT inventory_assert_return_history(id) FROM inventory_costvalueevent WHERE epoch_id=%s AND sale_return_id IS NOT NULL',[row.pk])
                 cursor.fetchall()
         except DatabaseError:return_sources_good=False;daily_ledger_good=False
+    if any(getattr(event, 'cost_count_id', None) for event in events):
+        try:
+            with transaction.atomic(),connection.cursor() as cursor:
+                cursor.execute('SELECT inventory_assert_count(cost_count_id) FROM inventory_costvalueevent WHERE epoch_id=%s AND cost_count_id IS NOT NULL',[row.pk])
+                cursor.fetchall()
+        except DatabaseError:daily_ledger_good=False
     events.sort(key=lambda e:(2 if e.reverses_id else 1 if e.empty_source_id else 0,e.created_at,str(e.pk)))
     all_lines = list(CostValueLine.objects.filter(event__epoch=row).order_by('pool_id').values('id','event_id','pool_id',
         'empty_source_id','reverses_id','before_quantity','after_quantity','before_value','after_value','before_version','after_version',
-        'delivery_id','reservation_event_id','sale_return_id','transfer_id','source_line__opening_id','source_line__variant_id','source_line__quantity','source_line__value')[:80001])
+        'delivery_id','reservation_event_id','sale_return_id','transfer_id','cost_count_id','source_line__opening_id','source_line__variant_id','source_line__quantity','source_line__value')[:80001])
     by_event = {}
     for line in all_lines:by_event.setdefault(line['event_id'],[]).append(line)
     by_pool = {p['id']:p for p in pools}
@@ -126,7 +132,7 @@ def _epoch_detail(branch_id, target, *, page=1):
     chain = {}; initial = {}; history = []
     root = next((e for e in events if e.source_id==row.opening_id),None)
     source_good = len(pools)<=500 and len(events)<=2000 and len(all_lines)<=80000 and root is not None
-    source_good = source_good and len(events)==1+len(empty_pools)+(not active)+sum(bool(e.delivery_id or e.reservation_event_id or e.sale_return_id or e.transfer_id) for e in events)
+    source_good = source_good and len(events)==1+len(empty_pools)+(not active)+sum(bool(e.delivery_id or e.reservation_event_id or e.sale_return_id or e.transfer_id or getattr(e, 'cost_count_id', None)) for e in events)
     for event in events:
         lines = by_event.get(event.pk,[])
         if event.transfer_id:
@@ -148,6 +154,10 @@ def _epoch_detail(branch_id, target, *, page=1):
             origin = event.empty_source
             good = origin.sealed and origin.epoch_id==row.pk and event.reverses_id is None and len(lines)==1
             kind = 'empty'; day=timezone.localtime(origin.created_at).date()
+        elif getattr(event, 'cost_count_id', None):
+            origin = event.cost_count
+            good = origin is not None and origin.sealed
+            kind = 'count_correction' if event.reverses_id else 'count'; day=origin.day
         else:
             origin = event.source
             good = origin is not None and origin.sealed
@@ -161,7 +171,7 @@ def _epoch_detail(branch_id, target, *, page=1):
             if pool is None:source_good=False;continue
             before=(line['before_quantity'],line['before_value'],line['before_version'])
             after=(line['after_quantity'],line['after_value'],line['after_version'])
-            if event.delivery_id or event.reservation_event_id or event.sale_return_id or event.transfer_id:
+            if event.delivery_id or event.reservation_event_id or event.sale_return_id or event.transfer_id or getattr(event, 'cost_count_id', None):
                 continue
             if pool['empty_source_id']:
                 good = line['empty_source_id']==pool['empty_source_id'] and line['source_line__opening_id'] is None
@@ -177,7 +187,7 @@ def _epoch_detail(branch_id, target, *, page=1):
                 good = good and line['reverses_id'] is None and before==(0,0,0) and after[2]==1
                 initial[pool['id']]=line['id']
             source_good = source_good and good
-        history.append(dict(id=event.pk,source_id=event.source_id,empty_source_id=event.empty_source_id,delivery_id=event.delivery_id,sale_return_id=event.sale_return_id,reservation_event_id=event.reservation_event_id,order_event_id=event.order_event_id,order_hold_id=event.order_hold_id,
+        history.append(dict(id=event.pk,source_id=event.source_id,empty_source_id=event.empty_source_id,delivery_id=event.delivery_id,sale_return_id=event.sale_return_id,reservation_event_id=event.reservation_event_id,order_event_id=event.order_event_id,order_hold_id=event.order_hold_id,cost_count_id=getattr(event, 'cost_count_id', None),
             kind=kind,transfer_id=event.transfer_id,transfer_side=event.transfer_side,reverses_id=event.reverses_id,day=day,
             value_delta=sum((line['after_value']-line['before_value'] for line in lines),Decimal(0)),lines=lines))
     for line in sorted(all_lines,key=lambda l:(str(l['pool_id']),l['before_version'])):
@@ -193,8 +203,8 @@ def _epoch_detail(branch_id, target, *, page=1):
             from finance.models import JournalEntry
             ledger_good=ledger_good and original_journal is not None and JournalEntry.objects.get(pk=correction_journal['id']).reverses_id==original_journal['id']
         ledger_net+=delta
-    ledger_net+=sum((e['value_delta'] for e in history if e['kind'] in ('delivery','delivery_correction','return','return_correction','reservation_issue','reservation_reverse_issue','transfer','transfer_correction')),Decimal(0))
-    ledger_good=ledger_good and all(e.sealed for e in events if e.delivery_id or e.sale_return_id)
+    ledger_net+=sum((e['value_delta'] for e in history if e['kind'] in ('delivery','delivery_correction','return','return_correction','reservation_issue','reservation_reverse_issue','transfer','transfer_correction','count','count_correction')),Decimal(0))
+    ledger_good=ledger_good and all(e.sealed for e in events if e.delivery_id or e.sale_return_id or getattr(e, 'cost_count_id', None))
     total=sum((p['value'] for p in pools),Decimal(0));value_net=sum((e['value_delta'] for e in history),Decimal(0))
     event_history=Paginator(history,20).get_page(page)
     return dict(id=row.pk,opening_id=row.opening_id,branch_id=branch_id,sealed=row.sealed,active=active,can_operate=False,
