@@ -3777,3 +3777,23 @@ Retained regression checks verified:
 - test_actual_pair_replay_and_saved_cost_correction & test_issue_delivery_return_and_all_saved_corrections_use_last_physical_slots (2 cases passed in 67.117s).
 - inventory_tests.test_count_posting (12 cases passed in 399.707s).
 Combined verification proved zero regressions across transfer, count, issue, and return cost sources.
+
+## T259 | passed
+Task: R11
+Step: R11-M05 combined_purchase_posting, ADR0102
+Date: 2026-11-24
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test purchasing_tests.test_posting --verbosity 2 --noinput
+Result: 8 actual PostgreSQL cases passed in 403.345s. All 8 CombinedPurchasePostingTests passed:
+- test_combined_purchase_positive_posting: Verified atomic combined purchase posting creating immutable PurchaseInvoice and lines, physical stock receipt with tracking (contact lens lot and expiry, device serial number), moving average cost pool increase with automatic empty coverage admission, and mathematically balanced double-entry financial journal entry (Debit Inventory Asset, Debit Input VAT, Credit Supplier Payable).
+- test_idempotency_and_cancelled_draft_rejection: Verified exact replay idempotency returning the same PurchaseInvoice instance for matching operation key and payload digest, closed failure on payload mismatch, and fail-closed rejection of cancelled purchase drafts.
+- test_normalized_reference_duplicate_rejection: Verified NFKC normalized reference uniqueness per supplier (rejecting whitespace and casing variations across identical supplier invoices, while allowing same reference across distinct suppliers).
+- test_purchase_detail_structure: Verified structured read-only purchase detail endpoint displaying invoice header, line totals, VAT recovery bases, physical lots/serials, reversing capability, and journal breakdown.
+- test_reversal_rejected_when_stock_insufficient: Verified fail-closed refusal of purchase reversal when available stock is insufficient (using reserve_valued_stock to hold physical stock).
+- test_saved_cost_reversal_and_clean_book_reconciliation: Verified exact saved-cost reversal (reverse_combined_purchase) creating reversing PurchaseInvoice and swapping journal entry debit/credit lines, reducing stock and cost pool quantities/values by the exact original acquisition amounts, protecting against double reversal and reversing a reversal, and reconciling epoch_detail (source_match, pool_match, ledger_match).
+- test_unresolved_tax_basis_pending_rejection: Verified strict rejection of drafts with unresolved ('pending') VAT basis prior to posting.
+- test_zero_total_sample_posting_and_reversal: Verified zero-total promotional vendor sample posting and reversal admitting stock and pool quantities with zero acquisition value and zero financial journal entry.
+Retained regression checks verified:
+- purchasing_tests.test_drafts: 13 cases passed in 365.049s.
+- inventory_tests.test_valued_adapters: 6 cases passed in 212.199s.
+- inventory_tests.test_count_posting: 12 cases passed in 402.140s.
+Combined verification across 39 PostgreSQL test cases proved zero regressions and complete lifecycle integrity for combined purchase posting and reversal.
