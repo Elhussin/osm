@@ -3824,3 +3824,7 @@ Retained regression checks verified:
 - purchasing_tests.test_posting: 8 cases passed.
 - purchasing_tests.test_drafts: 13 cases passed.
 Combined regression execution (21 cases) passed in 669.157s. Total 36 PostgreSQL cases verified zero regressions and complete workspace integrity for purchase posting and reversal.
+
+Review2026-11-25: static inspection of HEAD1eef3c4 and pending ADR0104 routing; findings recorded in PLAN_AUDIT_2026-11-25.md. `docker ps -a --filter name=optics-rebuild-portable-pg --format ...` returned no disposable QA container. Business verification unavailable in this session; no PostgreSQL/HTTP/browser/cutover pass claimed. No runtime deploy, source edit, deletion, remote change or legacy database access. Prior evidence retained at original scope. Independent approval for each count variance recorded as binding user decision and cutover prerequisite.
+
+Audit checks2026-11-25: `pwsh -NoProfile -File scripts/check-rebuild.ps1` exited0. `pwsh -NoProfile -File scripts/check-discovery.ps1` FAILED with Inventory is stale. Independent CSV/tracked-existing path set comparison found781 identical paths, zero absent/extra paths; remaining row/order/representation cause unresolved. No -RefreshInventory used. `git diff --check -- docs/rebuild` passed. These static results do not establish business acceptance.
