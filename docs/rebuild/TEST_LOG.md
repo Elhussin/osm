@@ -3797,3 +3797,30 @@ Retained regression checks verified:
 - inventory_tests.test_valued_adapters: 6 cases passed in 212.199s.
 - inventory_tests.test_count_posting: 12 cases passed in 402.140s.
 Combined verification across 39 PostgreSQL test cases proved zero regressions and complete lifecycle integrity for combined purchase posting and reversal.
+
+## T260 | passed
+Task: R11
+Step: R11-M05 purchase_posting_workspace, ADR0103
+Date: 2026-11-25
+Command: pwsh -NoProfile -File rebuild/.tools/run-portable-qa.ps1 pdm run manage-migration test purchasing_tests.test_workspace --verbosity 2 --noinput
+Result: 15 actual PostgreSQL cases passed in 531.148s (7 new / 8 retained). All PurchasePostingWorkspaceTests and PurchaseWorkspaceTests passed:
+- test_post_purchase_positive_and_invoice_detail_view: Verified complete workspace lifecycle for posting purchase draft to immutable PurchaseInvoice, generating balanced double-entry journal entry, redirecting to structured invoice detail view, reflecting posted non-editable state across draft views, and filtering posted invoices in the listing.
+- test_idempotent_post_replay_and_changed_reason_rejected: Verified exact idempotent replay returning 302 redirect to the same invoice for duplicate operation key, and fail-closed 422 rejection when replay attempts to alter the reason.
+- test_stale_expected_version_and_cancelled_draft_rejected: Verified fail-closed 422 rejection when attempting to post with mismatched expected_version or posting a cancelled draft.
+- test_reverse_purchase_and_reversal_invoice_detail: Verified full reversal workflow in workspace: posting purchase, reversing via UI form to create reversing PurchaseInvoice with swapped debit/credit entries, rendering reversal and reversed invoice detail views with proper badges and form hiding, and rejecting double-reversal and reversal-of-reversal attempts with 422.
+- test_reversal_rejected_when_stock_insufficient: Verified fail-closed 422 rejection with clear Arabic error message when attempting to reverse a purchase whose physical stock has been reserved/depleted.
+- test_permissions_and_unauthorized_access_denials: Verified role-based access control denying post and reverse actions to unauthorized roles (cashier 403), and preventing cross-branch invoice detail access (403).
+- test_authenticated_csrf_for_post_and_reverse: Verified strict CSRF protection denying unauthenticated/missing-token POST requests (403) and permitting authenticated submissions with valid CSRF tokens for both post and reverse endpoints.
+Retained workspace test suite checks verified:
+- test_authenticated_csrf_for_save_add_preview_cancel_and_no_extra_effects
+- test_cancel_required_confirmation_replay_after_disable_and_changed_intent_rejected
+- test_create_add_preserves_inputs_edit_archived_read_and_authority_not_from_body
+- test_invalid_amount_tracking_management_action_and_required_fields_never_save
+- test_list_filters_paging_redaction_history_and_unknown_sources
+- test_live_permissions_reader_no_stock_or_choices_tenant_and_owner_withdrawal
+- test_live_preview_stamp_detects_stock_change_and_never_posts_or_reserves
+- test_preview_expired_tampered_other_source_and_old_revision_stamps_rejected
+Retained regression checks verified:
+- purchasing_tests.test_posting: 8 cases passed.
+- purchasing_tests.test_drafts: 13 cases passed.
+Combined regression execution (21 cases) passed in 669.157s. Total 36 PostgreSQL cases verified zero regressions and complete workspace integrity for purchase posting and reversal.

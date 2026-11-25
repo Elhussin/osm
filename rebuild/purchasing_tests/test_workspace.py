@@ -1,4 +1,6 @@
 import uuid,time,copy
+from datetime import timedelta
+from decimal import Decimal
 from unittest.mock import patch
 from django.core import signing
 from django.db import connection
@@ -8,9 +10,14 @@ from django.urls import reverse
 from django.utils import timezone
 from django_tenants.utils import tenant_context
 from access.services import assign_role,revoke_branch_access,transfer_ownership
+from catalog.services import create_product, create_variant
+from inventory.models import StockBalance
+from inventory.valued_adapters import reserve_valued_stock
+from inventory_tests import test_issue_cost as issue_fixtures
 from suppliers.services import save_supplier
 from inventory.receiving import receive_stock
-from purchasing.models import PurchaseDraft,PurchaseRevision
+from purchasing.models import PurchaseDraft,PurchaseRevision,PurchaseInvoice
+from purchasing.services import save_draft,cancel_draft
 from purchasing.views import SALT
 from . import test_drafts as fixtures
 from workspace_tests.test_workspace import PASSWORD
@@ -183,3 +190,388 @@ class PurchaseWorkspaceTests(TransactionTestCase):
         self.assertNotContains(detail,'HIDDEN_PURCHASE_REASON');self.assertNotContains(detail,'payload_digest')
         self.assertEqual(self.get('purchase-detail',uuid.uuid4()).status_code,403)
         with tenant_context(self.f.a):self.assertEqual(self.core.counts(),before)
+
+
+@override_settings(ALLOWED_HOSTS=['a.r05.test','b.r05.test'],SECURE_SSL_REDIRECT=False,
+    PASSWORD_HASHERS=['django.contrib.auth.hashers.MD5PasswordHasher'])
+class PurchasePostingWorkspaceTests(TransactionTestCase):
+    def setUp(self):
+        self.h = issue_fixtures.StandaloneIssueCostReviewTests()
+        self.h.client = self.client
+        self.addCleanup(self.h.doCleanups)
+        self.h.setUp()
+        self.f = self.h.f
+        self.f.login()
+        self.client = self.f.client
+        self.branch = self.f.branch.pk
+
+        with tenant_context(self.f.a):
+            self.opening, self.epoch = self.h.book(value='20.00')
+            self.supplier = save_supplier(
+                self.f.owner.pk,
+                code='SUP-001',
+                expected_version=0,
+                data=dict(
+                    name='Al-Futtaim Optics Supply',
+                    phone='',
+                    email='',
+                    address='Riyadh Commercial District',
+                    tax_reference='300000000000003',
+                    active=True,
+                ),
+                operation_key=uuid.uuid4(),
+                reason='Synthetic supplier setup',
+            ).supplier
+
+            from catalog_tests.test_catalog import CONTACT
+
+            p_cl = create_product(self.f.owner.pk, code_value='CL-PROD', name='Acuvue Oasys', kind='contact_lens')
+            self.cl_variant = create_variant(self.f.owner.pk, product_id=p_cl.pk, sku='CL-OASYS-01', unit='box', base_price='100.00', specifications=CONTACT)
+            p_dev = create_product(self.f.owner.pk, code_value='DEV-PROD', name='Autorefractor AR-1', kind='device')
+            self.dev_variant = create_variant(self.f.owner.pk, product_id=p_dev.pk, sku='DEV-AR1-01', unit='piece', base_price='5000.00', specifications={'specification': 'Standard AR-1'})
+
+    def tearDown(self):
+        connection.set_schema_to_public()
+        super().tearDown()
+
+    def url(self, name, draft=None, branch=None, purchase_id=None):
+        if purchase_id:
+            return reverse(name, args=[branch or self.branch, purchase_id])
+        return reverse(name, args=[branch or self.branch] + ([draft] if draft else []))
+
+    def get(self, name, draft=None, purchase_id=None, **params):
+        return self.client.get(self.url(name, draft=draft, purchase_id=purchase_id), params, HTTP_HOST='a.r05.test')
+
+    def post(self, name, body, draft=None, purchase_id=None):
+        return self.client.post(self.url(name, draft=draft, purchase_id=purchase_id), body, HTTP_HOST='a.r05.test')
+
+    def draft_lines(self):
+        return [
+            dict(
+                variant_id=str(self.f.variant.pk),
+                unit='piece',
+                quantity=4,
+                unit_cost='10.000000',
+                discount='0.00',
+                tax_amount='6.00',
+                vat_basis='cost',
+                tax_evidence='Commercial invoice cost basis',
+                zero_reason='',
+                lot_code='',
+                expires_on=None,
+                serial='',
+            ),
+            dict(
+                variant_id=str(self.cl_variant.pk),
+                unit='box',
+                quantity=5,
+                unit_cost='20.000000',
+                discount='0.00',
+                tax_amount='15.00',
+                vat_basis='recoverable',
+                tax_evidence='Commercial contact lens invoice',
+                zero_reason='',
+                lot_code='LOT-POST-01',
+                expires_on=(timezone.localdate() + timedelta(days=365)).isoformat(),
+                serial='',
+            ),
+            dict(
+                variant_id=str(self.dev_variant.pk),
+                unit='piece',
+                quantity=1,
+                unit_cost='500.000000',
+                discount='50.00',
+                tax_amount='67.50',
+                vat_basis='cost',
+                tax_evidence='Commercial device invoice',
+                zero_reason='',
+                lot_code='',
+                expires_on=None,
+                serial='SN-POST-001',
+            ),
+        ]
+
+    def make_draft(self, **changes):
+        kwargs = dict(
+            branch_id=self.branch,
+            supplier_id=self.supplier.pk,
+            expected_version=0,
+            reference='INV-WORKSPACE-01',
+            invoice_on=timezone.localdate(),
+            due_on=timezone.localdate() + timedelta(days=30),
+            lines=self.draft_lines(),
+            operation_key=uuid.uuid4(),
+            reason='Commercial stock purchase for workspace test',
+        ) | changes
+        with tenant_context(self.f.a):
+            return save_draft(self.f.owner.pk, **kwargs)
+
+    def test_post_purchase_positive_and_invoice_detail_view(self):
+        draft = self.make_draft()
+        detail_before = self.get('purchase-detail', draft.draft_id)
+        self.assertEqual(detail_before.status_code, 200)
+        self.assertIsNotNone(detail_before.context['post_form'])
+        self.assertFalse(detail_before.context['is_posted'])
+
+        op_key = uuid.uuid4()
+        post_data = dict(
+            expected_version=draft.version,
+            operation_key=str(op_key),
+            reason='Approved commercial posting in workspace',
+            confirmed='on',
+        )
+        response = self.post('purchase-post', post_data, draft=draft.draft_id)
+        self.assertEqual(response.status_code, 302)
+
+        with tenant_context(self.f.a):
+            inv = PurchaseInvoice.objects.get(draft_id=draft.draft_id)
+            self.assertEqual(inv.reference, 'INV-WORKSPACE-01')
+        self.assertIn(str(inv.pk), response.url)
+
+        # GET invoice detail
+        inv_page = self.get('purchase-invoice-detail', purchase_id=inv.pk)
+        self.assertEqual(inv_page.status_code, 200)
+        self.assertContains(inv_page, 'INV-WORKSPACE-01')
+        self.assertContains(inv_page, 'Al-Futtaim Optics Supply')
+        self.assertContains(inv_page, 'قيد اليومية المالي')
+        self.assertIsNotNone(inv_page.context['reverse_form'])
+        self.assertFalse(inv_page.context['is_reversal'])
+
+        # GET draft detail after posting
+        detail_after = self.get('purchase-detail', draft.draft_id)
+        self.assertEqual(detail_after.status_code, 200)
+        self.assertTrue(detail_after.context['is_posted'])
+        self.assertIsNone(detail_after.context['post_form'])
+        self.assertFalse(detail_after.context['editable'])
+        self.assertIsNone(detail_after.context['cancel_form'])
+        self.assertContains(detail_after, 'المسودة مرحّلة')
+
+        # GET listing with posted state
+        list_page = self.get('purchase-list')
+        self.assertEqual(list_page.status_code, 200)
+        self.assertContains(list_page, 'مرحّلة')
+        posted_list = self.get('purchase-list', state='posted')
+        self.assertEqual(posted_list.context['history'].paginator.count, 1)
+
+    def test_idempotent_post_replay_and_changed_reason_rejected(self):
+        draft = self.make_draft(reference='INV-IDEMP-01')
+        op_key = uuid.uuid4()
+        post_data = dict(
+            expected_version=draft.version,
+            operation_key=str(op_key),
+            reason='Idempotent post test',
+            confirmed='on',
+        )
+        res1 = self.post('purchase-post', post_data, draft=draft.draft_id)
+        self.assertEqual(res1.status_code, 302)
+
+        # Replay identical key
+        res2 = self.post('purchase-post', post_data, draft=draft.draft_id)
+        self.assertEqual(res2.status_code, 302)
+        self.assertEqual(res1.url, res2.url)
+
+        # Replay same key with altered reason -> 422
+        res3 = self.post('purchase-post', dict(post_data, reason='Altered reason'), draft=draft.draft_id)
+        self.assertEqual(res3.status_code, 422)
+        self.assertContains(res3, 'مفتاح عملية الشراء مستخدم بمحتوى مختلف', status_code=422)
+
+    def test_stale_expected_version_and_cancelled_draft_rejected(self):
+        draft = self.make_draft(reference='INV-STALE-01')
+        # Mismatched expected version -> 422
+        res_stale = self.post('purchase-post', dict(
+            expected_version=99,
+            operation_key=str(uuid.uuid4()),
+            reason='Post with wrong version',
+            confirmed='on',
+        ), draft=draft.draft_id)
+        self.assertEqual(res_stale.status_code, 422)
+        self.assertContains(res_stale, 'مسودة متغيرة أو ملغاة', status_code=422)
+
+        # Cancel draft then try to post -> 422
+        with tenant_context(self.f.a):
+            cancel_draft(
+                self.f.owner.pk,
+                branch_id=self.branch,
+                draft_id=draft.draft_id,
+                expected_version=draft.version,
+                operation_key=uuid.uuid4(),
+                reason='Cancel draft before post',
+            )
+        res_cancel = self.post('purchase-post', dict(
+            expected_version=draft.version,
+            operation_key=str(uuid.uuid4()),
+            reason='Post cancelled draft',
+            confirmed='on',
+        ), draft=draft.draft_id)
+        self.assertEqual(res_cancel.status_code, 422)
+        self.assertContains(res_cancel, 'مسودة متغيرة أو ملغاة', status_code=422)
+
+    def test_reverse_purchase_and_reversal_invoice_detail(self):
+        draft = self.make_draft(reference='INV-REV-01')
+        self.post('purchase-post', dict(
+            expected_version=draft.version,
+            operation_key=str(uuid.uuid4()),
+            reason='Post before reversal',
+            confirmed='on',
+        ), draft=draft.draft_id)
+
+        with tenant_context(self.f.a):
+            inv = PurchaseInvoice.objects.get(draft_id=draft.draft_id)
+
+        # Reverse invoice
+        rev_op = uuid.uuid4()
+        rev_data = dict(
+            operation_key=str(rev_op),
+            reason='Vendor return reversal',
+            confirmed='on',
+        )
+        rev_res = self.post('purchase-reverse', rev_data, purchase_id=inv.pk)
+        self.assertEqual(rev_res.status_code, 302)
+
+        with tenant_context(self.f.a):
+            reversal = PurchaseInvoice.objects.get(reverses=inv)
+        self.assertIn(str(reversal.pk), rev_res.url)
+
+        # View reversal invoice detail
+        rev_page = self.get('purchase-invoice-detail', purchase_id=reversal.pk)
+        self.assertEqual(rev_page.status_code, 200)
+        self.assertContains(rev_page, 'فاتورة شراء عكسية')
+        self.assertTrue(rev_page.context['is_reversal'])
+        self.assertIsNone(rev_page.context['reverse_form'])
+
+        # View original invoice detail
+        orig_page = self.get('purchase-invoice-detail', purchase_id=inv.pk)
+        self.assertEqual(orig_page.status_code, 200)
+        self.assertContains(orig_page, 'فاتورة شراء معكوسة')
+        self.assertIsNone(orig_page.context['reverse_form'])
+
+        # Double reverse attempt -> 422
+        double_res = self.post('purchase-reverse', dict(
+            operation_key=str(uuid.uuid4()),
+            reason='Double rev attempt',
+            confirmed='on',
+        ), purchase_id=inv.pk)
+        self.assertEqual(double_res.status_code, 422)
+        self.assertContains(double_res, 'فاتورة الشراء معكوسة بالفعل', status_code=422)
+
+        # Reversing a reversal attempt -> 422
+        rev_of_rev = self.post('purchase-reverse', dict(
+            operation_key=str(uuid.uuid4()),
+            reason='Rev of rev attempt',
+            confirmed='on',
+        ), purchase_id=reversal.pk)
+        self.assertEqual(rev_of_rev.status_code, 422)
+        self.assertContains(rev_of_rev, 'لا يمكن عكس فاتورة عكسية', status_code=422)
+
+    def test_reversal_rejected_when_stock_insufficient(self):
+        draft = self.make_draft(reference='INV-INSUFF-01')
+        self.post('purchase-post', dict(
+            expected_version=draft.version,
+            operation_key=str(uuid.uuid4()),
+            reason='Post for insuff test',
+            confirmed='on',
+        ), draft=draft.draft_id)
+
+        with tenant_context(self.f.a):
+            inv = PurchaseInvoice.objects.get(draft_id=draft.draft_id)
+            b = StockBalance.objects.get(branch_id=self.branch, variant=self.f.variant)
+            reserve_valued_stock(
+                self.f.owner.pk,
+                branch_id=self.branch,
+                variant_id=self.f.variant.pk,
+                quantity=b.on_hand,
+                operation_key=uuid.uuid4(),
+                reason='Hold all available stock',
+            )
+
+        rev_res = self.post('purchase-reverse', dict(
+            operation_key=str(uuid.uuid4()),
+            reason='Attempt reversal with held stock',
+            confirmed='on',
+        ), purchase_id=inv.pk)
+        self.assertEqual(rev_res.status_code, 422)
+        self.assertContains(rev_res, 'كمية المخزون المتاحة لا تكفي لعكس الشراء', status_code=422)
+
+    def test_permissions_and_unauthorized_access_denials(self):
+        draft = self.make_draft(reference='INV-PERM-01')
+
+        # Cashier cannot post
+        self.f.login('cashier')
+        self.client = self.f.client
+        cashier_post = self.post('purchase-post', dict(
+            expected_version=draft.version,
+            operation_key=str(uuid.uuid4()),
+            reason='Cashier attempt',
+            confirmed='on',
+        ), draft=draft.draft_id)
+        self.assertEqual(cashier_post.status_code, 403)
+
+        # Owner posts invoice
+        self.f.login()
+        self.client = self.f.client
+        self.post('purchase-post', dict(
+            expected_version=draft.version,
+            operation_key=str(uuid.uuid4()),
+            reason='Owner post',
+            confirmed='on',
+        ), draft=draft.draft_id)
+        with tenant_context(self.f.a):
+            inv = PurchaseInvoice.objects.get(draft_id=draft.draft_id)
+
+        # Cashier cannot reverse
+        self.f.login('cashier')
+        self.client = self.f.client
+        cashier_rev = self.post('purchase-reverse', dict(
+            operation_key=str(uuid.uuid4()),
+            reason='Cashier rev attempt',
+            confirmed='on',
+        ), purchase_id=inv.pk)
+        self.assertEqual(cashier_rev.status_code, 403)
+
+        # Cross-branch denial
+        self.f.login()
+        self.client = self.f.client
+        other_branch_detail = self.client.get(
+            reverse('purchase-invoice-detail', args=[self.f.other.pk, inv.pk]),
+            HTTP_HOST='a.r05.test',
+        )
+        self.assertEqual(other_branch_detail.status_code, 403)
+
+    def test_authenticated_csrf_for_post_and_reverse(self):
+        strict = Client(enforce_csrf_checks=True)
+        strict.cookies = self.client.cookies.copy()
+        self.client = strict
+
+        draft = self.make_draft(reference='INV-CSRF-01')
+        post_data = dict(
+            expected_version=draft.version,
+            operation_key=str(uuid.uuid4()),
+            reason='CSRF post test',
+            confirmed='on',
+        )
+        # Without CSRF -> 403
+        self.assertEqual(self.post('purchase-post', post_data, draft=draft.draft_id).status_code, 403)
+
+        # With CSRF
+        self.get('purchase-detail', draft.draft_id)
+        csrf = self.client.cookies['csrftoken'].value
+        res = self.post('purchase-post', dict(post_data, csrfmiddlewaretoken=csrf), draft=draft.draft_id)
+        self.assertEqual(res.status_code, 302)
+
+        with tenant_context(self.f.a):
+            inv = PurchaseInvoice.objects.get(draft_id=draft.draft_id)
+
+        rev_data = dict(
+            operation_key=str(uuid.uuid4()),
+            reason='CSRF rev test',
+            confirmed='on',
+        )
+        # Without CSRF -> 403
+        self.assertEqual(self.post('purchase-reverse', rev_data, purchase_id=inv.pk).status_code, 403)
+
+        # With CSRF
+        self.get('purchase-invoice-detail', purchase_id=inv.pk)
+        csrf = self.client.cookies['csrftoken'].value
+        rev_res = self.post('purchase-reverse', dict(rev_data, csrfmiddlewaretoken=csrf), purchase_id=inv.pk)
+        self.assertEqual(rev_res.status_code, 302)
+

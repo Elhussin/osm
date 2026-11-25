@@ -16,9 +16,10 @@ from inventory.tracking import STOCK_KINDS
 from suppliers.models import Supplier
 from suppliers.services import code_value
 from workspace.views import page,secured
-from .models import PurchaseDraft,PurchaseRevision
+from .models import PurchaseDraft,PurchaseRevision,PurchaseInvoice
 from .services import _access,save_draft,cancel_draft,draft_detail,preview_purchase
-from .forms import DraftForm,LineForm,Lines,CancelForm,PreviewForm
+from .posting import post_combined_purchase,reverse_combined_purchase,purchase_detail
+from .forms import DraftForm,LineForm,Lines,CancelForm,PreviewForm,PostForm,ReverseForm
 
 SALT='purchasing.preview.consistency.v1'
 BLOCKERS={
@@ -49,10 +50,25 @@ def can_preview(actor,branch):
     return can_write(actor,branch) and all(allowed(actor,a,[branch]) for a in ('cost.read','ledger.read'))
 
 
+def can_post(actor,branch):
+    return allowed(actor,'stock.receive',[branch]) and allowed(actor,'ledger.post',[branch])
+
+
+def can_reverse(actor,branch):
+    return allowed(actor,'stock.reverse',[branch]) and allowed(actor,'ledger.post',[branch])
+
+
 def attempt(form,fn):
     try:return fn()
-    except ValidationError as error:form.add_error(None,' '.join(error.messages))
-    except IntegrityError:form.add_error(None,'تعذّر حفظ المسودة؛ حدّث المصدر وراجع القيم والإصدار.')
+    except ValidationError as error:
+        if hasattr(error,'message_dict'):
+            for field,msgs in error.message_dict.items():
+                form.add_error(field if field in form.fields else None,' '.join(msgs))
+        elif hasattr(error,'messages'):
+            form.add_error(None,' '.join(error.messages))
+        else:
+            form.add_error(None,str(error))
+    except IntegrityError:form.add_error(None,'تعذّر إكمال العملية؛ حدّث المصدر وراجع القيم والإصدار.')
 
 
 @require_GET
@@ -77,13 +93,23 @@ def listing(request,branch_id):
     with transaction.atomic():
         lock_access();branch=_access(request.user.pk,branch_id)
         q=''.join(c for c in request.GET.get('q','') if ord(c)>=32).strip()[:100];state=request.GET.get('state','')
-        if state not in ('','draft','cancelled'):state=''
+        if state not in ('','draft','cancelled','posted'):state=''
         rows=PurchaseRevision.objects.filter(draft__branch=branch,version=F('draft__version')).order_by('-draft__created_at','-draft_id')
         if q:rows=rows.filter(Q(data__facts__reference__icontains=q)|Q(draft__supplier__code__icontains=q))
-        if state:rows=rows.filter(state=state)
+        if state=='posted':
+            rows=rows.filter(draft__invoices__reverses__isnull=True)
+        elif state=='draft':
+            rows=rows.filter(state='draft').exclude(draft__invoices__reverses__isnull=True)
+        elif state=='cancelled':
+            rows=rows.filter(state='cancelled')
         rows=rows.values('draft_id','version','state','data__facts__reference','data__totals__payable','draft__supplier__code')
         history=Paginator(rows,20).get_page(request.GET.get('page'))
-        history.object_list=[dict(id=r['draft_id'],version=r['version'],state=r['state'],reference=r['data__facts__reference'],
+        draft_ids=[r['draft_id'] for r in history]
+        posted_map={inv.draft_id: inv.pk for inv in PurchaseInvoice.objects.filter(draft_id__in=draft_ids, reverses__isnull=True)}
+        history.object_list=[dict(id=r['draft_id'],version=r['version'],
+            state='posted' if r['draft_id'] in posted_map else r['state'],
+            invoice_id=posted_map.get(r['draft_id']),
+            reference=r['data__facts__reference'],
             payable=r['data__totals__payable'],supplier_code=r['draft__supplier__code']) for r in history]
         options=list(branches_for(request.user.pk).values('id','code','name')[:100])
         if branch.pk not in {r['id'] for r in options}:options.append(dict(id=branch.pk,code=branch.code,name=branch.name))
@@ -165,10 +191,82 @@ def detail(request,branch_id,draft_id):
             except ValueError:raise PermissionDenied from None
         data=draft_detail(request.user.pk,branch_id=branch_id,draft_id=draft_id,version=version,page=request.GET.get('page'))
         for row in data['data']['rows']:row['unit_label']=dict(UNITS).get(row['unit'],row['unit'])
-        editable=can_write(request.user.pk,branch_id) and data['current_state']=='draft'
+        invoice=PurchaseInvoice.objects.filter(draft_id=draft_id,reverses__isnull=True).first()
+        is_posted=invoice is not None
+        editable=can_write(request.user.pk,branch_id) and data['current_state']=='draft' and not is_posted
         cancel=CancelForm(initial=dict(expected_version=data['current_version'],operation_key=uuid.uuid4())) if editable and data['version']==data['current_version'] else None
         preview=PreviewForm(initial=dict(expected_version=data['current_version'])) if editable and can_preview(request.user.pk,branch_id) and data['version']==data['current_version'] else None
-    return page(request,'purchasing/detail.html',title='مسودة شراء محفوظة',active_page='purchases',cancel_form=cancel,preview_form=preview,editable=editable,**data)
+        post_form=PostForm(initial=dict(expected_version=data['current_version'],operation_key=uuid.uuid4(),reason='اعتماد وترحيل الشراء')) if not is_posted and data['current_state']=='draft' and can_post(request.user.pk,branch_id) and data['version']==data['current_version'] else None
+    return page(request,'purchasing/detail.html',title='مسودة شراء محفوظة',active_page='purchases',
+        cancel_form=cancel,preview_form=preview,post_form=post_form,editable=editable,is_posted=is_posted,invoice=invoice,**data)
+
+
+@require_POST
+@secured()
+def post_purchase(request,branch_id,draft_id):
+    with transaction.atomic():
+        lock_access();_access(request.user.pk,branch_id,writing=True)
+        require(request.user.pk,'stock.receive',[branch_id])
+        require(request.user.pk,'ledger.post',[branch_id])
+        data=draft_detail(request.user.pk,branch_id=branch_id,draft_id=draft_id)
+        form=PostForm(request.POST)
+        if form.is_valid():
+            row=attempt(form,lambda:post_combined_purchase(
+                request.user.pk,
+                branch_id=branch_id,
+                draft_id=draft_id,
+                expected_version=form.cleaned_data['expected_version'],
+                operation_key=form.cleaned_data['operation_key'],
+                reason=form.cleaned_data['reason'],
+            ))
+            if row:
+                messages.success(request,'تم ترحيل فاتورة واستلام الشراء بنجاح.')
+                return redirect('purchase-invoice-detail',branch_id=branch_id,purchase_id=row.pk)
+        for row in data['data']['rows']:row['unit_label']=dict(UNITS).get(row['unit'],row['unit'])
+        invoice=PurchaseInvoice.objects.filter(draft_id=draft_id,reverses__isnull=True).first()
+    return page(request,'purchasing/detail.html',title='مسودة شراء محفوظة',active_page='purchases',
+        cancel_form=None,preview_form=None,post_form=form,editable=False,is_posted=bool(invoice),invoice=invoice,status=422,**data)
+
+
+@require_GET
+@secured()
+def invoice_detail(request,branch_id,purchase_id):
+    with transaction.atomic():
+        lock_access();_access(request.user.pk,branch_id)
+        require(request.user.pk,'purchase.read',[branch_id])
+        data=purchase_detail(request.user.pk,branch_id=branch_id,purchase_id=purchase_id)
+        for row in data['lines']:row['unit_label']=dict(UNITS).get(row['unit'],row['unit'])
+        reverse_form=None
+        if data['can_reverse'] and can_reverse(request.user.pk,branch_id):
+            reverse_form=ReverseForm(initial=dict(operation_key=uuid.uuid4(),reason='عكس فاتورة الشراء'))
+    return page(request,'purchasing/invoice_detail.html',title='فاتورة شراء مرحّلة',active_page='purchases',
+        reverse_form=reverse_form,**data)
+
+
+@require_POST
+@secured()
+def reverse_purchase(request,branch_id,purchase_id):
+    with transaction.atomic():
+        lock_access();_access(request.user.pk,branch_id,writing=True)
+        require(request.user.pk,'purchase.read',[branch_id])
+        require(request.user.pk,'stock.reverse',[branch_id])
+        require(request.user.pk,'ledger.post',[branch_id])
+        data=purchase_detail(request.user.pk,branch_id=branch_id,purchase_id=purchase_id)
+        form=ReverseForm(request.POST)
+        if form.is_valid():
+            reversal=attempt(form,lambda:reverse_combined_purchase(
+                request.user.pk,
+                branch_id=branch_id,
+                purchase_id=purchase_id,
+                operation_key=form.cleaned_data['operation_key'],
+                reason=form.cleaned_data['reason'],
+            ))
+            if reversal:
+                messages.success(request,'تم عكس فاتورة الشراء بنجاح.')
+                return redirect('purchase-invoice-detail',branch_id=branch_id,purchase_id=reversal.pk)
+        for row in data['lines']:row['unit_label']=dict(UNITS).get(row['unit'],row['unit'])
+    return page(request,'purchasing/invoice_detail.html',title='فاتورة شراء مرحّلة',active_page='purchases',
+        reverse_form=form,status=422,**data)
 
 
 @require_POST

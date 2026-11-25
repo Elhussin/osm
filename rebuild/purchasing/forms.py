@@ -59,3 +59,16 @@ class CancelForm(StyledForm):
 class PreviewForm(StyledForm):
     expected_version=forms.IntegerField(min_value=1,max_value=2147483647,widget=forms.HiddenInput(attrs={'id':'preview-version'}))
     stamp=forms.CharField(required=False,max_length=2000,widget=forms.HiddenInput)
+
+
+class PostForm(StyledForm):
+    expected_version=forms.IntegerField(min_value=1,max_value=2147483646,widget=forms.HiddenInput(attrs={'id':'post-version'}))
+    operation_key=forms.UUIDField(widget=forms.HiddenInput)
+    reason=forms.CharField(label='سبب ترحيل الشراء',max_length=300)
+    confirmed=forms.BooleanField(label='أؤكد استلام البضاعة واعتماد فاتورة المورد وترحيل القيود والمخزون')
+
+
+class ReverseForm(StyledForm):
+    operation_key=forms.UUIDField(widget=forms.HiddenInput)
+    reason=forms.CharField(label='سبب عكس الشراء',max_length=300)
+    confirmed=forms.BooleanField(label='أؤكد عكس فاتورة الشراء واسترداد المخزون والقيود المحاسبية')
