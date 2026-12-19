@@ -2,7 +2,7 @@
 
 This checkout is dedicated to the optics ERP rebuild. Do not push, change remotes, or use the legacy database without explicit authorization.
 
-Before every implementation task, read `docs/rebuild/README.md`, `docs/rebuild/PLAN.md`, `docs/rebuild/STATUS.json`, and the relevant architecture decision and acceptance criteria.
+Start at repo root with `python tools/agentkit/agent.py brief`. Read the active PLAN row, applicable README rules, acceptance criteria, ADRs and checklist. Review all blockers. For missing/stale/conflicting output, dependencies or cross-cutting changes read the full docs/rebuild/{README.md,PLAN.md,STATUS.json}. STATUS.json remains authoritative. See tools/agentkit/README.md. Never infer readiness from a brief or targeted checks.
 
 ## Required workflow
 1. Select a task ID from STATUS.json; confirm its dependencies are done; mark it in_progress.

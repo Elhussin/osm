@@ -1,0 +1,17 @@
+{
+  "state": "docs/rebuild/STATUS.json",
+  "required": ["git","pdm","pwsh"],
+  "optional": ["rg","ruff","ast-grep","pyright","pre-commit","gh"],
+  "read": ["docs/rebuild/PLAN.md (active row)", "docs/rebuild/ACCEPTANCE.md", "relevant ADR and checklist"],
+  "baseline": ["docs/rebuild/README.md","docs/rebuild/PLAN.md","docs/rebuild/STATUS.json"],
+  "full": ["test-policy","test","test-browser","check-rebuild","check-discovery"],
+  "map": {
+    "rebuild/sales/":["sales_tests","inventory_tests","finance_tests","access_tests","browser_tests"],
+    "rebuild/finance/":["finance_tests","sales_tests","access_tests"],
+    "rebuild/clinical/":["clinical_tests","sales_tests","access_tests","browser_tests"],
+    "rebuild/inventory/":["inventory_tests","catalog_tests","sales_tests","access_tests"],
+    "rebuild/catalog/":["catalog_tests","inventory_tests","sales_tests"],
+    "rebuild/workspace/":["workspace_tests","browser_tests","access_tests"],
+    "rebuild/tests/":["test-policy"]
+  }
+}
