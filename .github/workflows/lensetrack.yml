@@ -1,0 +1,71 @@
+name: Lensetrack isolated regressions
+on:
+  workflow_dispatch:
+  push:
+    branches: ['codex/r03-foundation']
+    paths: ['rebuild/sales_tests/test_lensetrack.py', 'rebuild/tests/test_lt_contracts.py', 'docs/rebuild/lensetrack-audit/**', '.github/workflows/lensetrack.yml']
+permissions:
+  contents: read
+jobs:
+  focused:
+    timeout-minutes: 35
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: optics_rebuild_ci
+          POSTGRES_USER: optics_rebuild_owner
+          POSTGRES_PASSWORD: synthetic-ci-password-not-for-production
+        ports: ['5432:5432']
+        options: >-
+          --shm-size=512m
+          --health-cmd "pg_isready -U optics_rebuild_owner -d optics_rebuild_ci"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    defaults:
+      run:
+        working-directory: rebuild
+    env:
+      OSM_REBUILD_ENVIRONMENT: test
+      OSM_REBUILD_SECRET_KEY: synthetic-ci-only-key-at-least-fifty-characters-do-not-use-in-production
+      OSM_REBUILD_ALLOWED_HOSTS: localhost,127.0.0.1,testserver,a.example.test,b.example.test,unknown.example.test
+      OSM_REBUILD_DB_NAME: optics_rebuild_ci
+      OSM_REBUILD_DB_USER: optics_rebuild_owner
+      OSM_REBUILD_DB_PASSWORD: synthetic-ci-password-not-for-production
+      OSM_REBUILD_DB_HOST: 127.0.0.1
+      OSM_REBUILD_DB_PORT: '5432'
+      OSM_REBUILD_RUNTIME_DB_PASSWORD: synthetic-runtime-password-not-for-production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Portable audit checks
+        run: python -m unittest discover -s tests -p test_lt_contracts.py -v
+      - name: Project documentation and inventory
+        shell: pwsh
+        working-directory: .
+        run: |
+          & ./scripts/check-rebuild.ps1
+          & ./scripts/check-discovery.ps1
+      - name: Prepare isolated PostgreSQL tests
+        run: |
+          python -m pip install pdm==2.29.7
+          pdm use -f python
+          pdm lock --check
+          pdm sync --clean
+          pdm run migrate-shared
+          pdm run configure-runtime
+          pdm run verify-runtime
+      - name: Retail and wholesale regression slice only
+        env:
+          OSM_REBUILD_DB_MODE: migration
+        run: |
+          pdm run python manage.py test --noinput --verbosity 2 \
+            sales_tests.test_lensetrack \
+            sales_tests.test_orders.CashOrderTests.test_concurrent_confirmations_for_last_stock_and_duplicate_key \
+            sales_tests.test_orders.CashOrderTests.test_service_has_no_stock_and_rx_requires_measurements_without_image \
+            sales_tests.test_returns.SaleReturnTests.test_audit_failure_rolls_back_document_stock_cash_entry_and_counter \
+            wholesale_tests.test_cycle.CommercialCycleTests.test_full_priced_draft_to_refund_and_ordered_saved_corrections

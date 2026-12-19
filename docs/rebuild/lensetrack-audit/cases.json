@@ -1,0 +1,14 @@
+{
+ "LT-01":{"valid":{"hand":1,"reserved":1,"winners":1},"fault":{"reserved":2,"winners":2}},
+ "LT-02":{"valid":{"price":14000,"approved":20000,"reviewer":"B","actor":"A","authorized":true},"fault":{"reviewer":"A"}},
+ "LT-03":{"valid":{"seller":"A","returner":"A","reviewer":"B","authorized":true},"fault":{"reviewer":"A"}},
+ "LT-04":{"valid":{"cash_delta":0,"receipt":0,"debt_before":20000,"offset":20000,"debt_after":0},"fault":{"receipt":20000}},
+ "LT-05":{"valid":{"ordered":2,"returned":2,"kept":0,"open":0,"queued":false},"fault":{"queued":true}},
+ "LT-06":{"valid":{"before":1253040,"credit":110400,"ledger":1142640,"receivable":1142640},"fault":{"receivable":1253040}},
+ "LT-07":{"valid":{"lines":10,"costs":[51000,51000,51000,51000,51000,51000,51000,51000,51000,51000],"expense":510000,"stock_delta":-510000},"fault":{"expense":0}},
+ "LT-08":{"valid":{"scope":["A","SAR","2026-12-01"],"ledger_scope":["A","SAR","2026-12-01"],"stock":80000,"ledger":80000},"fault":{"ledger":-116000}},
+ "LT-09":{"valid":{"trace":["received","measured","cut","assembled","qc","dispatched"]},"fault":{"trace":["received","qc","dispatched"]}},
+ "LT-10":{"valid":{"R":{"mono_pd":31,"height":18},"L":{"mono_pd":32,"height":19}},"fault":{"L":{"mono_pd":32,"height":0}}},
+ "LT-11":{"valid":{"before":[2,0,0],"after":[2,0,0],"posted":false},"fault":{"after":[1,0,0]}},
+ "LT-12":{"valid":{"store":1,"pos":0,"shipments":1,"duplicate_effects":0},"fault":{"duplicate_effects":1}}
+}
