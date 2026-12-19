@@ -4,6 +4,8 @@ This checkout is dedicated to the optics ERP rebuild. Do not push, change remote
 
 Before every implementation task, read `docs/rebuild/README.md`, `docs/rebuild/PLAN.md`, `docs/rebuild/STATUS.json`, and the relevant architecture decision and acceptance criteria.
 
+Start at the repository root with `python tools/agentkit/agent.py brief` and review all blockers. This is an index only; read the required current sections, applicable checklist and ADRs above. For stale, missing or conflicting summaries and cross-cutting changes, inspect full source documents. See tools/agentkit/README.md. Targeted tests do not replace required gates. If optional DevKit .hussam/ tools or hussam-* skills are also installed, use osm-* for domain specifics and do not duplicate task records or run overlapping instructions twice.
+
 ## Required workflow
 1. Select a task ID from STATUS.json; confirm its dependencies are done; mark it in_progress.
 2. Implement new application code in `rebuild/`. Treat `osmBack/` and `osmFront/` as reference code, not an implementation template. Do not copy secrets, media, generated assets, or legacy migrations.
