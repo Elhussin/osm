@@ -24,6 +24,20 @@ class ValuedCountPostingTests(TransactionTestCase):
         self.h.setUp()
         self.f = self.h.f
 
+    def request(self, **values):
+        from inventory.count_approval import request_count
+        for role, branch in [('accountant', None), ('catalog_reader', None), ('branch_manager', self.f.branch.pk)]:
+            assign_role(self.f.owner.pk, user_id=self.f.cashier.pk, role_code=role, branch_id=branch)
+        return request_count(self.f.cashier.pk, **values)
+
+    def post(self, actor, **values):
+        request = self.request(**values)
+        return post_count_cost(actor, request_id=request.pk, **values)
+
+    def reverse(self, actor, **values):
+        request = self.request(reverse=True, **values)
+        return reverse_count_cost(actor, request_id=request.pk, **values)
+
     def tearDown(self):
         connection.set_schema_to_public()
         super().tearDown()
@@ -59,7 +73,7 @@ class ValuedCountPostingTests(TransactionTestCase):
             self.assertEqual(pool_before.quantity, 2)
             self.assertEqual(str(pool_before.value), '17.03')
 
-            op = post_count_cost(self.f.owner.pk, variance_account_id=self.loss_account.pk, **self.values(epoch, counted_quantity=1))
+            op = self.post(self.f.owner.pk, variance_account_id=self.loss_account.pk, **self.values(epoch, counted_quantity=1))
             self.assertEqual(op.kind, 'count')
 
             count_obj = CostCount.objects.get(stock_operation=op)
@@ -110,7 +124,7 @@ class ValuedCountPostingTests(TransactionTestCase):
             _, epoch = self.h.book()
             pool_before = CostPool.objects.get(epoch=epoch, variant_id=self.f.variant.pk)
 
-            op = post_count_cost(self.f.owner.pk, variance_account_id=self.gain_account.pk,
+            op = self.post(self.f.owner.pk, variance_account_id=self.gain_account.pk,
                 gain_value='10.00', gain_reason='Found two untracked units in stockroom',
                 **self.values(epoch, counted_quantity=4))
 
@@ -138,7 +152,7 @@ class ValuedCountPostingTests(TransactionTestCase):
             self._setup_accounts()
             _, epoch = self.h.book()
 
-            op = post_count_cost(self.f.owner.pk, variance_account_id=self.gain_account.pk,
+            op = self.post(self.f.owner.pk, variance_account_id=self.gain_account.pk,
                 gain_value='0.00', gain_reason='Approved sample zero acquisition',
                 **self.values(epoch, counted_quantity=3))
 
@@ -156,7 +170,7 @@ class ValuedCountPostingTests(TransactionTestCase):
             _, epoch = self.h.book()
             pool_before = CostPool.objects.get(epoch=epoch, variant_id=self.f.variant.pk)
 
-            op = post_count_cost(self.f.owner.pk, **self.values(epoch, counted_quantity=2))
+            op = self.post(self.f.owner.pk, **self.values(epoch, counted_quantity=2))
             count_obj = CostCount.objects.get(stock_operation=op)
             self.assertEqual(count_obj.kind, 'unchanged')
             self.assertEqual(count_obj.quantity_delta, 0)
@@ -177,10 +191,9 @@ class ValuedCountPostingTests(TransactionTestCase):
             _, epoch = self.h.book()
             key = uuid.uuid4()
 
-            op1 = post_count_cost(self.f.owner.pk, variance_account_id=self.loss_account.pk,
-                **self.values(epoch, counted_quantity=1, operation_key=key))
-            op2 = post_count_cost(self.f.owner.pk, variance_account_id=self.loss_account.pk,
-                **self.values(epoch, counted_quantity=1, operation_key=key))
+            values = self.values(epoch, counted_quantity=1, operation_key=key)
+            op1 = self.post(self.f.owner.pk, variance_account_id=self.loss_account.pk, **values)
+            op2 = self.post(self.f.owner.pk, variance_account_id=self.loss_account.pk, **values)
             self.assertEqual(op1.pk, op2.pk)
             self.assertEqual(CostCount.objects.filter(operation_key=key).count(), 1)
             self.assertEqual(JournalEntry.objects.filter(cost_count__operation_key=key).count(), 1)
@@ -191,10 +204,10 @@ class ValuedCountPostingTests(TransactionTestCase):
             _, epoch = self.h.book()
             key = uuid.uuid4()
 
-            post_count_cost(self.f.owner.pk, variance_account_id=self.loss_account.pk,
+            self.post(self.f.owner.pk, variance_account_id=self.loss_account.pk,
                 **self.values(epoch, counted_quantity=1, operation_key=key))
             with self.assertRaises(ValidationError):
-                post_count_cost(self.f.owner.pk, variance_account_id=self.loss_account.pk,
+                self.post(self.f.owner.pk, variance_account_id=self.loss_account.pk,
                     **self.values(epoch, counted_quantity=0, operation_key=key))
 
     def test_stale_balance_or_pool_version_rejected_before_write(self):
@@ -203,10 +216,10 @@ class ValuedCountPostingTests(TransactionTestCase):
             _, epoch = self.h.book()
 
             with self.assertRaises(ValidationError):
-                post_count_cost(self.f.owner.pk, variance_account_id=self.loss_account.pk,
+                self.post(self.f.owner.pk, variance_account_id=self.loss_account.pk,
                     **self.values(epoch, counted_quantity=1, expected_balance_version=99))
             with self.assertRaises(ValidationError):
-                post_count_cost(self.f.owner.pk, variance_account_id=self.loss_account.pk,
+                self.post(self.f.owner.pk, variance_account_id=self.loss_account.pk,
                     **self.values(epoch, counted_quantity=1, expected_pool_version=99))
 
     def test_correction_reversal_restores_saved_cost_and_reverses_journal(self):
@@ -214,14 +227,18 @@ class ValuedCountPostingTests(TransactionTestCase):
             self._setup_accounts()
             _, epoch = self.h.book()
 
-            op = post_count_cost(self.f.owner.pk, variance_account_id=self.loss_account.pk,
+            op = self.post(self.f.owner.pk, variance_account_id=self.loss_account.pk,
                 **self.values(epoch, counted_quantity=1))
             bal_after = StockBalance.objects.get(branch_id=self.f.branch.pk, variant_id=self.f.variant.pk)
             pool_after = CostPool.objects.get(epoch=epoch, variant_id=self.f.variant.pk)
-            rev_op = reverse_count_cost(self.f.owner.pk, branch_id=self.f.branch.pk, operation_id=op.pk,
+            rev_op = self.reverse(self.f.owner.pk, branch_id=self.f.branch.pk, operation_id=op.pk,
                 expected_balance_version=bal_after.version, expected_pool_version=pool_after.version, operation_key=uuid.uuid4(),
                 reason='Synthetic count correction')
             self.assertEqual(rev_op.kind, 'reversal')
+            correction = CostCount.objects.get(stock_operation=rev_op)
+            self.assertEqual(correction.snapshot['quantity_before'], 1)
+            self.assertEqual(correction.snapshot['counted_quantity'], 2)
+            self.assertEqual(correction.day.isoformat(), correction.snapshot['day'])
 
             # Pool restored to original
             pool = CostPool.objects.get(epoch=epoch, variant_id=self.f.variant.pk)
@@ -234,7 +251,7 @@ class ValuedCountPostingTests(TransactionTestCase):
 
             # Cannot reverse twice
             with self.assertRaises(ValidationError):
-                reverse_count_cost(self.f.owner.pk, branch_id=self.f.branch.pk, operation_id=op.pk,
+                self.reverse(self.f.owner.pk, branch_id=self.f.branch.pk, operation_id=op.pk,
                     expected_balance_version=bal_after.version + 1, expected_pool_version=pool_after.version + 1, operation_key=uuid.uuid4(),
                     reason='Second reverse attempt')
 
@@ -243,13 +260,13 @@ class ValuedCountPostingTests(TransactionTestCase):
             self._setup_accounts()
             _, epoch = self.h.book()
 
-            op = post_count_cost(self.f.owner.pk, variance_account_id=self.loss_account.pk,
+            op = self.post(self.f.owner.pk, variance_account_id=self.loss_account.pk,
                 **self.values(epoch, counted_quantity=1))
             bal_after = StockBalance.objects.get(branch_id=self.f.branch.pk, variant_id=self.f.variant.pk)
             pool_after = CostPool.objects.get(epoch=epoch, variant_id=self.f.variant.pk)
 
             with self.assertRaises(ValidationError):
-                reverse_count_cost(self.f.owner.pk, branch_id=self.f.branch.pk, operation_id=op.pk,
+                self.reverse(self.f.owner.pk, branch_id=self.f.branch.pk, operation_id=op.pk,
                     expected_balance_version=bal_after.version - 1, expected_pool_version=pool_after.version, operation_key=uuid.uuid4(),
                     reason='Intervening movement should block reverse')
 
@@ -258,13 +275,17 @@ class ValuedCountPostingTests(TransactionTestCase):
         with tenant_context(self.f.a):
             # Create a raw unvalued StockOperation
             balance = StockBalance.objects.get(branch_id=self.f.branch.pk, variant_id=self.f.variant.pk)
-            raw_op = post_operation(self.f.owner.pk, source_balance_id=balance.pk, kind='count',
-                quantity=1, expected_version=balance.version, operation_key=uuid.uuid4(),
-                reason='Raw unvalued count without cost epoch')
+            from inventory.physical_count_approval import request_physical_count
+            for role, branch in [('catalog_reader', None), ('branch_manager', self.f.branch.pk)]:
+                assign_role(self.f.owner.pk, user_id=self.f.cashier.pk, role_code=role, branch_id=branch)
+            values = dict(source_balance_id=balance.pk, quantity=1, expected_version=balance.version,
+                          operation_key=uuid.uuid4(), reason='Raw unvalued count without cost epoch')
+            request = request_physical_count(self.f.cashier.pk, **values)
+            raw_op = post_operation(self.f.owner.pk, kind='count', request_id=request.pk, **values)
             with self.assertRaisesMessage(ValidationError, 'الجرد السابق بلا مصدر تكلفة جرد محفوظ'):
                 review_count_correction(self.f.owner.pk, branch_id=self.f.branch.pk, operation_id=raw_op.pk)
             with self.assertRaisesMessage(ValidationError, 'الجرد السابق بلا مصدر تكلفة جرد محفوظ'):
-                reverse_count_cost(self.f.owner.pk, branch_id=self.f.branch.pk, operation_id=raw_op.pk,
+                self.reverse(self.f.owner.pk, branch_id=self.f.branch.pk, operation_id=raw_op.pk,
                     expected_balance_version=balance.version + 1, expected_pool_version=1,
                     operation_key=uuid.uuid4(), reason='Reversing unvalued count fails')
 
@@ -275,19 +296,19 @@ class ValuedCountPostingTests(TransactionTestCase):
 
             # Loss requires expense account; using revenue account fails
             with self.assertRaises(ValidationError):
-                post_count_cost(self.f.owner.pk, variance_account_id=self.gain_account.pk,
+                self.post(self.f.owner.pk, variance_account_id=self.gain_account.pk,
                     **self.values(epoch, counted_quantity=1))
 
             # Gain requires revenue account; using expense account fails
             with self.assertRaises(ValidationError):
-                post_count_cost(self.f.owner.pk, variance_account_id=self.loss_account.pk,
+                self.post(self.f.owner.pk, variance_account_id=self.loss_account.pk,
                     gain_value='5.00', gain_reason='Gain', **self.values(epoch, counted_quantity=3))
 
     def test_sealed_count_is_immutable_against_direct_sql_update(self):
         with tenant_context(self.f.a):
             self._setup_accounts()
             _, epoch = self.h.book()
-            op = post_count_cost(self.f.owner.pk, variance_account_id=self.loss_account.pk,
+            op = self.post(self.f.owner.pk, variance_account_id=self.loss_account.pk,
                 **self.values(epoch, counted_quantity=1))
             count_obj = CostCount.objects.get(stock_operation=op)
 

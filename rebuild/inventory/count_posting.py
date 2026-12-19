@@ -11,7 +11,7 @@ from access.services import lock_access, audit
 from catalog.models import Variant
 from finance import journals
 from finance.models import Account, JournalOperation
-from finance.setup_services import _text, account_snapshot
+from finance.setup_services import _text, account_snapshot, period_snapshot
 from . import operations
 from .cost_book import _uuid
 from .empty_coverage import _canonical
@@ -25,8 +25,8 @@ def _intent(actor, key, reason, reference, values):
     if not isinstance(reference, str) or len(reference.strip()) > 100:
         raise ValidationError('مرجع الجرد نص اختياري حتى100 حرف.')
     reference = reference.strip()
-    digest = hashlib.sha256(_canonical(dict(company_id=str(current_company().pk), actor_id=str(actor),
-        reason=reason, reference=reference, **values)).encode()).hexdigest()
+    digest = hashlib.sha256(_canonical({**values, 'company_id': str(current_company().pk),
+        'actor_id': str(actor), 'reason': reason, 'reference': reference}).encode()).hexdigest()
     return key, digest, reason, reference
 
 
@@ -42,8 +42,8 @@ def _recover(actor, request, branch_id):
         if count_obj.created_by_id != actor or count_obj.payload_digest != request[1]:
             raise ValidationError('مفتاح العملية مستخدم بطلب مختلف.')
         return _history(count_obj)
-    if (CostCount.objects.filter(operation_key=request[0]).exists()
-        or operations.StockOperation.objects.filter(operation_key=request[0]).exists()):
+    if (CostCount.objects.filter(operation_key=request[0], branch_id=branch_id).exists()
+        or operations.operations_for(actor).filter(operation_key=request[0], source_id=branch_id).exists()):
         raise ValidationError('المفتاح السابق بلا مصدر جرد مطابق؛ لا تعاد صناعة التكلفة.')
     return None
 
@@ -116,14 +116,15 @@ def _journal(actor, count_obj, original=None):
     return entry
 
 
-def _persist(actor, request, plan, variance_account, original=None):
+def _persist(actor, request, plan, variance_account, original=None, count_request=None):
     key, digest, reason, reference = request
     branch_id = uuid.UUID(plan['branch_id'])
     variant_id = uuid.UUID(plan['variant_id'])
     epoch_id = uuid.UUID(plan['epoch_id'])
     position_id = uuid.UUID(plan['position']['id']) if plan['position'] else None
     kind = plan['kind']
-    value_delta = Decimal(f"{abs(plan['pool']['value_delta_cents']) / 100:.2f}")
+    absolute_cents = abs(plan['pool']['value_delta_cents'])
+    value_delta = Decimal(f'{absolute_cents // 100}.{absolute_cents % 100:02d}')
 
     # Lock state
     epoch = CostEpoch.objects.select_for_update().get(pk=epoch_id)
@@ -167,6 +168,7 @@ def _persist(actor, request, plan, variance_account, original=None):
         payload_digest=digest,
         reason=reason,
         created_by_id=actor,
+        request=count_request,
     )
 
     event = None
@@ -213,6 +215,7 @@ def _persist(actor, request, plan, variance_account, original=None):
         positions=positions,
         position_id=position_id,
         operation_id=op_id,
+        count_request=count_request,
     )
 
     # Post journal if applicable
@@ -232,69 +235,49 @@ def _persist(actor, request, plan, variance_account, original=None):
     return _history(count_obj)
 
 
-@transaction.atomic
-def post_count_cost(actor_id, *, branch_id, variant_id, counted_quantity, expected_balance_version,
-                    expected_pool_version, operation_key, reason, reference='', position_id=None,
-                    expected_position_version=None, gain_value=None, gain_reason='', variance_account_id=None):
-    lock_access()
+def prepare_count(actor_id, *, branch_id, variant_id, counted_quantity, expected_balance_version,
+                  expected_pool_version, operation_key, reason, reference='', position_id=None,
+                  expected_position_version=None, gain_value=None, gain_reason='', variance_account_id=None):
     branch = _scope(actor_id, branch_id, confidential=True)
     variant_id = _uuid(variant_id)
     epoch = CostEpoch.objects.filter(opening__branch_id=branch, opening__correction__isnull=True, sealed=True).first()
     if epoch is None:
         raise PermissionDenied('لا توجد حقبة تكلفة مختومة للفرع.')
-
-    values = dict(
-        epoch_id=epoch.pk,
-        variant_id=variant_id,
-        counted_quantity=counted_quantity,
-        expected_balance_version=expected_balance_version,
-        expected_pool_version=expected_pool_version,
-        position_id=position_id,
-        expected_position_version=expected_position_version,
-        gain_value=gain_value,
-        gain_reason=gain_reason,
-    )
-    request = _intent(actor_id, operation_key, reason, reference, dict(
-        kind='count_cost', branch_id=str(branch), variant_id=str(variant_id), counted_quantity=counted_quantity,
-        gain_value=str(gain_value) if gain_value is not None else None, variance_account_id=str(variance_account_id) if variance_account_id else None
-    ))
-    recovered = _recover(actor_id, request, branch)
-    if recovered:
-        return recovered
-
-    plan = _plan(actor_id, branch, **values)
-    variance_account = _resolve_variance_account(variance_account_id, plan['kind'])
-    return _persist(actor_id, request, plan, variance_account)
+    plan = _plan(actor_id, branch, epoch_id=epoch.pk, variant_id=variant_id,
+        counted_quantity=counted_quantity, expected_balance_version=expected_balance_version,
+        expected_pool_version=expected_pool_version, position_id=position_id,
+        expected_position_version=expected_position_version, gain_value=gain_value, gain_reason=gain_reason)
+    return plan, _resolve_variance_account(variance_account_id, plan['kind'])
 
 
-@transaction.atomic
-def reverse_count_cost(actor_id, *, branch_id, operation_id, expected_balance_version,
-                       expected_pool_version, operation_key, reason, reference='', expected_position_version=None):
-    lock_access()
-    branch = _scope(actor_id, branch_id, confidential=True, action='stock.reverse')
+def prepare_count_reversal(actor_id, *, branch_id, operation_id, expected_balance_version,
+                           expected_pool_version, operation_key, reason, reference='', expected_position_version=None):
+    branch = _scope(actor_id, branch_id, confidential=True, action='stock.count')
     operation_id = _uuid(operation_id)
-    request = _intent(actor_id, operation_key, reason, reference, dict(
-        kind='reverse_count_cost', branch_id=str(branch), operation_id=str(operation_id),
-        balance_version=expected_balance_version, pool_version=expected_pool_version, position_version=expected_position_version
-    ))
-    recovered = _recover(actor_id, request, branch)
-    if recovered:
-        return recovered
-
+    from .transfer_preparation import _version
+    _version(expected_balance_version); _version(expected_pool_version)
     original = CostCount.objects.filter(stock_operation_id=operation_id, branch_id=branch, reverses__isnull=True, sealed=True).first()
     if original is None:
         raise ValidationError('الجرد السابق بلا مصدر تكلفة جرد محفوظ؛ لا يعاد تسعيره أو استنتاج قيمة تصحيحه.')
     if CostCount.objects.filter(reverses=original).exists():
         raise ValidationError('عُكس هذا الجرد مسبقًا.')
-
-    # Ensure balance has not moved since count
+    _, _, _, period, day = _context(branch, original.epoch_id)
     balance = StockBalance.objects.get(branch_id=branch, variant_id=original.variant_id)
-    if balance.version != expected_balance_version:
-        raise ValidationError('حدثت عمليات بعد الجرد؛ لا يمكن عكس قراءة قديمة.')
     pool = CostPool.objects.get(epoch_id=original.epoch_id, variant_id=original.variant_id)
-    if pool.version != expected_pool_version:
+    # Even a round trip restoring the quantity invalidates a physical count.
+    saved = original.stock_operation.after_values[str(branch)]
+    saved_pool_version = original.snapshot['pool']['version'] + (original.kind != 'unchanged')
+    if balance.version != expected_balance_version or balance.version != saved['version']:
+        raise ValidationError('حدثت عمليات بعد الجرد؛ لا يمكن عكس قراءة قديمة.')
+    if pool.version != expected_pool_version or pool.version != saved_pool_version:
         raise ValidationError('تغير إصدار وعاء التكلفة للجرد.')
-
+    if original.position_id:
+        position = StockPosition.objects.get(pk=original.position_id)
+        if (position.version != expected_position_version or
+            position.version != saved['position']['version']):
+            raise ValidationError('تغير إصدار هوية التتبع بعد الجرد.')
+    elif expected_position_version is not None:
+        raise ValidationError('هذا الجرد بلا هوية تتبع.')
     # Reverse plan uses original saved values
     saved_snapshot = original.snapshot
     reverse_kind = 'gain' if original.kind == 'loss' else 'loss' if original.kind == 'gain' else 'unchanged'
@@ -302,6 +285,12 @@ def reverse_count_cost(actor_id, *, branch_id, operation_id, expected_balance_ve
     reverse_plan['kind'] = reverse_kind
     reverse_plan['quantity_delta'] = -original.quantity_delta
     reverse_plan['counted_quantity'] = original.snapshot['quantity_before']
+    reverse_plan['quantity_before'] = position.on_hand if original.position_id else balance.on_hand
+    reverse_plan['day'] = day.isoformat()
+    reverse_plan['period'] = period_snapshot(period) | {'id': str(period.pk)}
+    if original.position_id:
+        reverse_plan['position']['version'] = position.version
+        reverse_plan['position']['on_hand'] = position.on_hand
 
     # Invert pool after quantities
     reverse_plan['pool']['quantity_before'] = pool.quantity
@@ -319,4 +308,69 @@ def reverse_count_cost(actor_id, *, branch_id, operation_id, expected_balance_ve
         reverse_plan['pool']['value_after'] = str(pool.value)
         reverse_plan['pool']['value_delta_cents'] = 0
 
-    return _persist(actor_id, request, reverse_plan, original.variance_account, original=original)
+    return reverse_plan, original
+
+
+@transaction.atomic
+def post_count_cost(actor_id, *, branch_id, variant_id, counted_quantity, expected_balance_version,
+                    expected_pool_version, operation_key, reason, reference='', position_id=None,
+                    expected_position_version=None, gain_value=None, gain_reason='', variance_account_id=None,
+                    request_id=None):
+    values = dict(locals()); values.pop('actor_id'); values.pop('request_id')
+    return _approve_post(actor_id, request_id, False, values)
+
+
+@transaction.atomic
+def reverse_count_cost(actor_id, *, branch_id, operation_id, expected_balance_version,
+                       expected_pool_version, operation_key, reason, reference='', expected_position_version=None,
+                       request_id=None):
+    values = dict(locals()); values.pop('actor_id'); values.pop('request_id')
+    return _approve_post(actor_id, request_id, True, values)
+
+
+def _approve_post(actor, request_id, reverse, values):
+    lock_access()
+    branch = _scope(actor, values['branch_id'], confidential=True,
+                    action='stock.reverse' if reverse else 'stock.count')
+    from .count_approval import authorize_request, canonical_command, reviewed_snapshot
+    kind = 'reverse_count_cost' if reverse else 'count_cost'
+    # Additive migration preserves old sources as history, never fabricating
+    # approvals. Only an exact read-only replay may omit the new request.
+    if request_id is None:
+        old = CostCount.objects.filter(operation_key=_uuid(values['operation_key']), branch_id=branch,
+                                       request__isnull=True, sealed=True).first()
+        if old:
+            if reverse:
+                legacy = dict(kind=kind, branch_id=str(branch), operation_id=str(values['operation_id']),
+                    balance_version=values['expected_balance_version'], pool_version=values['expected_pool_version'],
+                    position_version=values['expected_position_version'])
+            else:
+                snap = old.snapshot
+                if (values['expected_balance_version'] != snap['pool']['balance_version'] or
+                    values['expected_pool_version'] != snap['pool']['version'] or
+                    str(values['position_id']) != str(old.position_id) or
+                    values['expected_position_version'] != (snap['position']['version'] if snap['position'] else None) or
+                    values['gain_reason'] != old.gain_reason):
+                    raise ValidationError('تغيرت نية استعادة الجرد السابق.')
+                legacy = dict(kind=kind, branch_id=str(branch), variant_id=str(values['variant_id']),
+                    counted_quantity=values['counted_quantity'], gain_value=str(values['gain_value']) if values['gain_value'] is not None else None,
+                    variance_account_id=str(values['variance_account_id']) if values['variance_account_id'] else None)
+            request = _intent(actor, values['operation_key'], values['reason'], values['reference'], legacy)
+            return _recover(actor, request, branch)
+    count_request = authorize_request(actor, branch, request_id, kind, values)
+    request = _intent(actor, values['operation_key'], values['reason'], values['reference'],
+        canonical_command(kind, values) | {'request_id': str(count_request.pk)})
+    recovered = _recover(actor, request, branch)
+    if recovered:
+        return recovered
+    if CostCount.objects.filter(request=count_request).exists():
+        raise ValidationError('اعتمد طلب الجرد مسبقًا.')
+    if reverse:
+        plan, original = prepare_count_reversal(actor, **values)
+        if reviewed_snapshot(plan, original.variance_account) != count_request.review_snapshot:
+            raise ValidationError('تغيرت مراجعة تصحيح الجرد؛ يلزم طلب جديد.')
+        return _persist(actor, request, plan, original.variance_account, original=original, count_request=count_request)
+    plan, account = prepare_count(actor, **values)
+    if reviewed_snapshot(plan, account) != count_request.review_snapshot:
+        raise ValidationError('تغيرت مراجعة الجرد؛ يلزم طلب جديد.')
+    return _persist(actor, request, plan, account, count_request=count_request)

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block content %}
+<header class="page-heading"><h1>مراجعة فاتورة الجملة الآجلة</h1><a href="{% url 'trade-order' branch_id customer_id order_id %}">العودة إلى الطلب</a></header>
+{% if error %}<p class="notice" role="alert">{{ error }}</p>{% else %}
+<section class="panel padded"><h2>{{ proposal.customer_name }}</h2><p>إصدار الطلب {{ proposal.order_version }} · شروط الحجز إصدار {{ proposal.terms_version }}</p>
+<dl class="details"><dt>تاريخ الفاتورة المقترح</dt><dd><bdi>{{ proposal.as_of }}</bdi></dd><dt>أيام الاستحقاق المحفوظة</dt><dd>{{ proposal.payment_days }}</dd><dt>الاستحقاق المقترح</dt><dd><bdi>{{ proposal.proposed_due_on }}</bdi></dd><dt>الصافي</dt><dd><bdi class="money">{{ proposal.totals.net }} SAR</bdi></dd><dt>الضريبة</dt><dd><bdi class="money">{{ proposal.totals.vat }} SAR</bdi></dd><dt>المبلغ النهائي</dt><dd><strong><bdi class="money">{{ proposal.totals.payable }} SAR</bdi></strong></dd></dl>
+<p class="notice">هذه مراجعة قبل الترحيل. عند التأكيد يُحفظ الاستحقاق والقيد وتُنقل قيمة الحجز إلى المديونية مرة واحدة. الإصدار الضريبي الرسمي والتسليم والتحصيل غير مفعلين.</p></section>
+<section class="panel padded separated"><h2>القيد المقترح</h2><p>{{ proposal.period_name }} · إصدار إعداد الترحيل {{ proposal.mapping_version }}</p>
+{% for line in proposal.lines %}<article class="panel padded separated"><h3><bdi>{{ line.account_code }}</bdi> · {{ line.account_name }}</h3><dl class="details"><dt>مدين</dt><dd><bdi class="money">{{ line.debit }} SAR</bdi></dd><dt>دائن</dt><dd><bdi class="money">{{ line.credit }} SAR</bdi></dd></dl></article>{% endfor %}
+<p>مجموع المدين <bdi class="money">{{ proposal.debit }} SAR</bdi> · مجموع الدائن <bdi class="money">{{ proposal.credit }} SAR</bdi></p></section>
+{% if can_post_accounting %}<section class="panel padded separated"><h2>تأكيد الترحيل المحاسبي</h2><form method="post" action="{% url 'trade-invoice-post' branch_id customer_id order_id %}" class="supplier-form">{% csrf_token %}{{ form.as_p }}<button class="button button-primary" type="submit">ترحيل الفاتورة والذمة محليًا</button></form></section>{% endif %}
+{% endif %}{% endblock %}

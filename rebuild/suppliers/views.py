@@ -4,6 +4,9 @@ from django.db import transaction
 from django.db.models import Q
 from django.core.paginator import Paginator
 from django.shortcuts import redirect
+from django.http import HttpResponseBadRequest
+from django.core.exceptions import ValidationError
+from urllib.parse import urlencode
 from django.views.decorators.http import require_GET,require_http_methods
 from access.authorization import require,allowed
 from access.services import lock_access
@@ -11,6 +14,7 @@ from workspace.forms import StyledForm
 from workspace.views import secured,page,apply
 from .services import save_supplier,lookup
 from .models import Supplier
+from purchasing.statements import invoice_branches,supplier_invoice_statement
 
 class SupplierForm(StyledForm):
     code=forms.CharField(label='رمز المورد الثابت',max_length=30)
@@ -50,7 +54,23 @@ def detail(request,supplier_id):
         history=Paginator(row.revisions.order_by('-version').values('version','created_at'),20).get_page(request.GET.get('page'))
         history.object_list=list(history)
         can_manage=allowed(request.user.pk,'supplier.manage')
-    return page(request,'suppliers/detail.html',title='ملف المورد',active_page='suppliers',supplier=row,history=history,can_manage=can_manage)
+        can_view_invoices=invoice_branches(request.user.pk).exists()
+    return page(request,'suppliers/detail.html',title='ملف المورد',active_page='suppliers',supplier=row,history=history,
+                can_manage=can_manage,can_view_invoices=can_view_invoices)
+
+
+@require_GET
+@secured()
+def invoices(request,supplier_id):
+    try:
+        context=supplier_invoice_statement(request.user.pk,supplier_id=supplier_id,
+            branch_id=request.GET.get('branch'),state=request.GET.get('state','active'),
+            due=request.GET.get('due',''),page=request.GET.get('page',1))
+    except ValidationError:
+        return HttpResponseBadRequest('اختيار حالة الفاتورة أو استحقاقها غير صالح.')
+    context['filter_query']=urlencode(dict(branch=context['branch'].pk,state=context['state'],due=context['due']))
+    context['can_view_payment_sources']=allowed(request.user.pk,'supplier_payment.read',[context['branch'].pk])
+    return page(request,'suppliers/invoices.html',title='فواتير المورد واستحقاقاتها',active_page='suppliers',**context)
 
 def form_page(request,supplier_id=None):
     with transaction.atomic():

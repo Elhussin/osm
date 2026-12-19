@@ -8,10 +8,11 @@ from django.db import connection, connections, transaction, IntegrityError, Prog
 from django.db.models import Sum
 from django.db.migrations.executor import MigrationExecutor
 from django.test import TransactionTestCase, Client, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from django_tenants.utils import tenant_context
 from access.models import RoleAssignment
-from access.services import revoke_role
+from access.services import revoke_role, assign_role, create_member
 from catalog.services import create_product, create_variant
 from directory.db_roles import grant_tenant_runtime
 from inventory.models import StockBalance, StockLot, StockPosition, StockReceipt, StockMovement, StockReservation, ReservationEvent, StockOperation
@@ -40,6 +41,10 @@ class TrackingTests(TransactionTestCase):
             ("service", "service", {"description": "Delivery"}),
             ("rx_lens", "piece", {k: v for k, v in fixtures.SPECS.items() if k not in {"sphere", "cylinder"}})]
         with tenant_context(self.a):
+            self.counter = create_member(self.owner.pk, username='tracked-count-recorder', password=fixtures.PASSWORD)
+            assign_role(self.owner.pk, user_id=self.counter.pk, role_code='catalog_reader')
+            for branch in (self.main, self.other):
+                assign_role(self.owner.pk, user_id=self.counter.pk, role_code='branch_manager', branch_id=branch.pk)
             for kind, unit, specs in cases:
                 product = create_product(self.owner.pk, code_value=kind.upper(), name="Synthetic " + kind, kind=kind)
                 self.variants[kind] = create_variant(self.owner.pk, product_id=product.pk, sku="TRACK-" + kind.upper(), unit=unit, base_price="20", specifications=specs)
@@ -83,7 +88,25 @@ class TrackingTests(TransactionTestCase):
             position.refresh_from_db()
             values.update(position_id=position.pk, expected_position_version=position.version)
         values.update(changes)
+        if kind == 'count':
+            from inventory.physical_count_approval import request_physical_count
+            command = dict(values); command.pop('kind'); command.pop('destination_id')
+            request = request_physical_count(self.counter.pk, **command)
+            values['request_id'] = request.pk
         return post_operation(self.owner.pk, **values)
+
+    def inverse(self, actor, **values):
+        original = StockOperation.objects.get(pk=values['operation_id'])
+        if original.kind == 'count':
+            from inventory.physical_count_approval import request_physical_count
+            after = original.after_values[str(original.source_id)]
+            values['expected_source_version'] = after['version']
+            values['expected_position_version'] = after['position']['version'] if original.position_id else None
+            request = request_physical_count(self.counter.pk, **values)
+            if original.position_id:
+                self.assertEqual(request.review_snapshot['counted_quantity'], original.before_values[str(original.source_id)]['position']['on_hand'])
+            values['request_id'] = request.pk
+        return reverse_operation(actor, **values)
 
     def totals(self):
         for balance in StockBalance.objects.all():
@@ -102,13 +125,33 @@ class TrackingTests(TransactionTestCase):
                 issued = self.change(held, "issue", quantity=1)
                 self.change(issued, "release", quantity=1)
                 transfer = self.operation(kind="transfer", variant_kind=kind)
-                reverse_operation(self.owner.pk, operation_id=transfer.pk, operation_key=uuid.uuid4(), reason="Synthetic transfer inverse")
+                self.inverse(self.owner.pk, operation_id=transfer.pk, operation_key=uuid.uuid4(), reason="Synthetic transfer inverse")
                 count = self.operation(kind="count", variant_kind=kind, quantity=3)
-                reverse_operation(self.owner.pk, operation_id=count.pk, operation_key=uuid.uuid4(), reason="Synthetic count inverse")
+                self.inverse(self.owner.pk, operation_id=count.pk, operation_key=uuid.uuid4(), reason="Synthetic count inverse")
                 self.change(issued, "reverse_issue", issue_id=issued.pk)
                 reverse_receipt(self.owner.pk, receipt_id=doc.pk, operation_key=uuid.uuid4(), reason="Synthetic receive inverse")
                 self.assertEqual(StockBalance.objects.get(branch=self.main, variant=self.variants[kind]).on_hand, 0)
             self.assertFalse(StockPosition.objects.exists())
+
+    def test_historical_transfer_detail_does_not_read_current_identity_in_hidden_branch(self):
+        from access.services import create_branch
+        with tenant_context(self.a):
+            receipt = self.receipt('device')
+            identity = self.position(receipt)
+            first = self.operation(identity, variant_kind='device')
+            third = create_branch(self.owner.pk, code='HIDDEN-CURRENT', name='Synthetic hidden current branch')
+            identity.refresh_from_db()
+            self.operation(identity, variant_kind='device', destination_id=third.pk)
+            assign_role(self.owner.pk, user_id=self.clerk.pk, role_code='inventory_clerk', branch_id=self.other.pk)
+            path = f'/inventory/operations/{first.pk}/'
+        self.login('clerk')
+        with CaptureQueriesContext(connection) as queries:
+            response = self.get(path)
+        self.assertEqual(response.status_code, 200)
+        identity_queries = [q['sql'] for q in queries if 'FROM "inventory_stockposition"' in q['sql']]
+        self.assertTrue(identity_queries)
+        self.assertTrue(all('branch_id' in query.split('WHERE', 1)[-1] for query in identity_queries))
+        self.assertTrue(all('"on_hand"' not in query.split('FROM', 1)[0] for query in identity_queries))
 
     def test_lot_allocations_partial_issue_release_and_inverse_preserve_other_lots(self):
         with tenant_context(self.a):
@@ -185,13 +228,13 @@ class TrackingTests(TransactionTestCase):
                 reverse_receipt(self.owner.pk, receipt_id=original_receipt.pk, operation_key=uuid.uuid4(), reason="Cannot use SN-3")
             held = self.hold(position)
             with self.assertRaises(ValidationError):
-                reverse_operation(self.owner.pk, operation_id=first.pk, operation_key=uuid.uuid4(), reason="Blocked held unit")
+                self.inverse(self.owner.pk, operation_id=first.pk, operation_key=uuid.uuid4(), reason="Blocked held unit")
             self.change(held, "cancel")
             second = self.operation(position, destination_id=self.main.pk)
             with self.assertRaises(ValidationError):
-                reverse_operation(self.owner.pk, operation_id=first.pk, operation_key=uuid.uuid4(), reason="Wrong unit location")
-            reverse_operation(self.owner.pk, operation_id=second.pk, operation_key=uuid.uuid4(), reason="Undo second")
-            reverse_operation(self.owner.pk, operation_id=first.pk, operation_key=uuid.uuid4(), reason="Undo first")
+                self.inverse(self.owner.pk, operation_id=first.pk, operation_key=uuid.uuid4(), reason="Wrong unit location")
+            self.inverse(self.owner.pk, operation_id=second.pk, operation_key=uuid.uuid4(), reason="Undo second")
+            self.inverse(self.owner.pk, operation_id=first.pk, operation_key=uuid.uuid4(), reason="Undo first")
             position.refresh_from_db()
             self.assertEqual(position.branch_id, self.main.pk)
             self.assertEqual(StockPosition.objects.filter(serial__isnull=False).count(), 3)
@@ -205,12 +248,12 @@ class TrackingTests(TransactionTestCase):
             self.assertEqual(destination.on_hand, 3)
             held = self.hold(destination)
             with self.assertRaises(ValidationError):
-                reverse_operation(self.owner.pk, operation_id=doc.pk, operation_key=uuid.uuid4(), reason="Blocked held lot")
+                self.inverse(self.owner.pk, operation_id=doc.pk, operation_key=uuid.uuid4(), reason="Blocked held lot")
             self.change(held, "cancel")
-            reverse_operation(self.owner.pk, operation_id=doc.pk, operation_key=uuid.uuid4(), reason="Undo transfer")
+            self.inverse(self.owner.pk, operation_id=doc.pk, operation_key=uuid.uuid4(), reason="Undo transfer")
             count = self.operation(position, kind="count", quantity=2)
             self.assertEqual(StockBalance.objects.get(branch=self.main, variant=position.variant).on_hand, 2)
-            reverse_operation(self.owner.pk, operation_id=count.pk, operation_key=uuid.uuid4(), reason="Undo count")
+            self.inverse(self.owner.pk, operation_id=count.pk, operation_key=uuid.uuid4(), reason="Undo count")
             position.refresh_from_db()
             self.assertEqual(position.on_hand, 5)
             self.totals()
@@ -221,12 +264,12 @@ class TrackingTests(TransactionTestCase):
             with self.assertRaises(ValidationError):
                 self.operation(position, kind="count", quantity=2)
             missing = self.operation(position, kind="count", quantity=0)
-            reverse_operation(self.owner.pk, operation_id=missing.pk, operation_key=uuid.uuid4(), reason="Restore counted unit")
+            self.inverse(self.owner.pk, operation_id=missing.pk, operation_key=uuid.uuid4(), reason="Restore counted unit")
             same = self.operation(position, kind="count", quantity=1)
             self.assertEqual(same.movements.count(), 0)
             self.operation(position, kind="count", quantity=1)
             with self.assertRaises(ValidationError):
-                reverse_operation(self.owner.pk, operation_id=same.pk, operation_key=uuid.uuid4(), reason="Stale count")
+                self.inverse(self.owner.pk, operation_id=same.pk, operation_key=uuid.uuid4(), reason="Stale count")
             self.totals()
 
     def test_missing_wrong_position_and_receipt_inverse_cannot_consume_other_lot(self):
@@ -382,10 +425,10 @@ class TrackingTests(TransactionTestCase):
                     issued = self.change(held, "issue", quantity=1)
                     self.change(issued, "reverse_issue", issue_id=issued.pk)
                     transfer = self.operation(lot)
-                    reverse_operation(self.owner.pk, operation_id=transfer.pk, operation_key=uuid.uuid4(), reason="Runtime lot inverse")
+                    self.inverse(self.owner.pk, operation_id=transfer.pk, operation_key=uuid.uuid4(), reason="Runtime lot inverse")
                     self.operation(lot, kind="count", quantity=4)
                     transfer = self.operation(position)
-                    reverse_operation(self.owner.pk, operation_id=transfer.pk, operation_key=uuid.uuid4(), reason="Runtime serial inverse")
+                    self.inverse(self.owner.pk, operation_id=transfer.pk, operation_key=uuid.uuid4(), reason="Runtime serial inverse")
                 self.totals()
             finally:
                 with connection.cursor() as cursor:

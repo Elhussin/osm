@@ -5,7 +5,7 @@ from django.db import connection, transaction
 from django.db.models import Sum
 from access.authorization import require
 from access.services import lock_access, audit
-from inventory.models import ReservationEvent
+from inventory.models import ReservationEvent, CostValueEvent
 from inventory.reservations import _change_reservation, _integer
 from .invoices import invoices_for
 from .models import Invoice, InvoiceReversal, SaleDelivery, SaleDeliveryLine
@@ -55,6 +55,11 @@ def _lines(lines):
 def deliver_sale(actor_id, *, invoice_id, lines, operation_key, reason):
     lock_access()
     invoice=_invoice(actor_id,invoice_id)
+    from inventory.valued_adapters import is_branch_valued, deliver_valued_sale
+    previous = SaleDelivery.objects.filter(operation_key=operation_key, invoice=invoice).first()
+    typed = previous and CostValueEvent.objects.filter(delivery=previous, sealed=True).exists()
+    if typed or (previous is None and is_branch_valued(invoice.order.branch_id)):
+        return deliver_valued_sale(actor_id, invoice_id=invoice_id, lines=lines, operation_key=operation_key, reason=reason)
     lines=_lines(lines)
     request=_request(actor_id,operation_key,reason,kind='sale_delivery',invoice_id=str(invoice.pk),lines=lines)
     if request[0].int==0: raise ValidationError('مفتاح العملية غير صالح.')
@@ -94,6 +99,11 @@ def reverse_delivery(actor_id, *, delivery_id, operation_key, reason):
     try: original=SaleDelivery.objects.filter(invoice__in=invoices_for(actor_id)).get(pk=delivery_id)
     except (SaleDelivery.DoesNotExist,ValueError,ValidationError): raise PermissionDenied from None
     _invoice(actor_id,original.invoice_id,True)
+    from inventory.valued_adapters import is_branch_valued, reverse_valued_delivery
+    previous = SaleDelivery.objects.filter(operation_key=operation_key, invoice_id=original.invoice_id).first()
+    typed_original = CostValueEvent.objects.filter(delivery=original, sealed=True).exists()
+    if typed_original or (previous is None and is_branch_valued(original.invoice.order.branch_id)):
+        return reverse_valued_delivery(actor_id, delivery_id=delivery_id, operation_key=operation_key, reason=reason)
     request=_request(actor_id,operation_key,reason,kind='reverse_delivery',delivery_id=str(original.pk))
     if request[0].int==0: raise ValidationError('مفتاح العملية غير صالح.')
     previous=_prior(request)

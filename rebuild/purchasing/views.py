@@ -235,6 +235,17 @@ def invoice_detail(request,branch_id,purchase_id):
         lock_access();_access(request.user.pk,branch_id)
         require(request.user.pk,'purchase.read',[branch_id])
         data=purchase_detail(request.user.pk,branch_id=branch_id,purchase_id=purchase_id)
+        data['payment_receipts']=[]
+        data['refund_receipts']=[]
+        if allowed(request.user.pk,'supplier_payment.read',[branch_id]) and allowed(request.user.pk,'ledger.read',[branch_id]):
+            from .returns import settlement
+            from .models import PurchaseInvoice, SupplierPayment
+            data['settlement']=settlement(PurchaseInvoice.objects.get(pk=purchase_id,branch_id=branch_id))
+            data['refund_receipts']=list(SupplierPayment.objects.filter(purpose='refund',invoice_id=purchase_id,branch_id=branch_id).order_by('created_at','pk').values('id','reference','amount','reverses_id'))
+            data['payment_receipts']=list(SupplierPayment.objects.filter(purpose='payment',invoice_id=purchase_id,branch_id=branch_id).order_by('created_at','pk').values('id','reference','amount','reverses_id','reversal__id'))
+        data['can_prepare_payment']=(not data['is_reversal'] and not data['reversal_id'] and data['total']!='0.00'
+            and allowed(request.user.pk,'supplier_payment.read',[branch_id]) and allowed(request.user.pk,'ledger.read',[branch_id]))
+        data['can_return']=(not data['is_reversal'] and not data['reversal_id'] and all(allowed(request.user.pk,a,[branch_id]) for a in ('supplier_return.record','stock.issue','stock.read','catalog.read','ledger.read','ledger.post')))
         for row in data['lines']:row['unit_label']=dict(UNITS).get(row['unit'],row['unit'])
         reverse_form=None
         if data['can_reverse'] and can_reverse(request.user.pk,branch_id):
@@ -264,6 +275,7 @@ def reverse_purchase(request,branch_id,purchase_id):
             if reversal:
                 messages.success(request,'تم عكس فاتورة الشراء بنجاح.')
                 return redirect('purchase-invoice-detail',branch_id=branch_id,purchase_id=reversal.pk)
+        data['can_return']=(not data['is_reversal'] and not data['reversal_id'] and all(allowed(request.user.pk,a,[branch_id]) for a in ('supplier_return.record','stock.issue','stock.read','catalog.read','ledger.read','ledger.post')))
         for row in data['lines']:row['unit_label']=dict(UNITS).get(row['unit'],row['unit'])
     return page(request,'purchasing/invoice_detail.html',title='فاتورة شراء مرحّلة',active_page='purchases',
         reverse_form=form,status=422,**data)

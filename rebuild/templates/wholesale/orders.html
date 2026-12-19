@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block content %}
+<header class="page-heading"><div><h1>طلبات الجملة الآجلة</h1><p>{{ profile.data.name }} · <bdi>{{ profile.code }}</bdi></p></div><a href="{% url 'trade-customer' branch_id customer_id %}">ملف العميل التجاري</a></header>
+<p class="notice">المتاح إعداد المسودة واعتماد حجز الائتمان وتحريره. المخزون والفوترة والتحصيل تتبع بقية مسار البيع الآجل.</p>
+{% if can_prepare %}<p><a class="button button-primary" href="{% url 'trade-order-new' branch_id customer_id %}">إنشاء مسودة جملة</a></p>{% endif %}
+{% for row in paging %}<article class="panel padded separated"><h2><a href="{% url 'trade-order' branch_id customer_id row.id %}">طلب <bdi>{{ row.id }}</bdi></a></h2><p>{% if row.state == 'draft' %}مسودة{% elif row.state == 'invoiced' %}فاتورة محاسبية{% elif row.state == 'credit_reserved' %}ائتمان محجوز{% else %}ملغى{% endif %} · الإصدار {{ row.version }} · <bdi class="money">{{ row.payable|floatformat:'2u' }} SAR</bdi></p><p>{{ row.created_at|date:'Y-m-d H:i' }}</p></article>{% empty %}<p>لا توجد طلبات لهذا العميل في الفرع.</p>{% endfor %}
+{% if paging.has_previous %}<a href="?page={{ paging.previous_page_number }}">السابق</a>{% endif %} {{ paging.number }} / {{ paging.paginator.num_pages }} {% if paging.has_next %}<a href="?page={{ paging.next_page_number }}">التالي</a>{% endif %}
+{% endblock %}

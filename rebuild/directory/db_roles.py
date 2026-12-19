@@ -7,6 +7,95 @@ def grant_tenant_runtime(cursor, schema, role):
     cursor.execute(sql.SQL("GRANT USAGE ON SCHEMA {} TO {}").format(schema_id, role_id))
     cursor.execute(sql.SQL("GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA {} TO {}").format(schema_id, role_id))
     cursor.execute(sql.SQL("GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA {} TO {}").format(schema_id, role_id))
+    cursor.execute('SELECT to_regclass(%s)', [schema + '.purchasing_purchasepostingclaim'])
+    if cursor.fetchone()[0]:
+        cursor.execute(sql.SQL('REVOKE UPDATE, DELETE, TRUNCATE ON {}.purchasing_purchasepostingclaim FROM {}').format(schema_id, role_id))
+    cursor.execute('SELECT to_regclass(%s)', [schema + '.purchasing_supplierpaymentsourcerevision'])
+    if cursor.fetchone()[0]:
+        cursor.execute(sql.SQL('REVOKE UPDATE, DELETE, TRUNCATE ON {}.purchasing_supplierpaymentsourcerevision FROM {}').format(schema_id, role_id))
+    cursor.execute('SELECT to_regclass(%s)', [schema + '.purchasing_supplierpayment'])
+    if cursor.fetchone()[0]:
+        cursor.execute(sql.SQL('REVOKE UPDATE, DELETE, TRUNCATE ON {}.purchasing_supplierpayment FROM {}').format(schema_id, role_id))
+    cursor.execute('SELECT to_regclass(%s)', [schema + '.purchasing_purchasereturn'])
+    if cursor.fetchone()[0]:
+        cursor.execute(sql.SQL('REVOKE UPDATE, DELETE, TRUNCATE ON {}.purchasing_purchasereturn FROM {}').format(schema_id, role_id))
+    for table in ('wholesale_tradecustomer','wholesale_customerrevision','wholesale_tradeorder','wholesale_tradeorderrevision','wholesale_creditcommitment','wholesale_creditrelease','wholesale_tradeinvoice','wholesale_tradecollection','wholesale_tradedelivery','wholesale_tradereturn','wholesale_traderefund'):
+        cursor.execute('SELECT to_regclass(%s)', [schema + '.' + table])
+        if cursor.fetchone()[0]:
+            cursor.execute(sql.SQL('REVOKE UPDATE, DELETE, TRUNCATE ON {}.{} FROM {}').format(schema_id,sql.Identifier(table),role_id))
+    for signature in ('trade_require_owner(uuid)','trade_guard_master()','trade_guard_revision()','trade_complete_customer()',
+        'trade_order_writer(uuid,uuid,uuid)','trade_order_guard_master()','trade_order_guard_revision()','trade_order_complete()',
+        'trade_credit_writer(uuid,uuid,uuid)','trade_credit_payable(uuid)','trade_credit_guard()','trade_credit_order_fence()','trade_credit_complete()',
+        'trade_credit_status(uuid,date)','trade_invoice_totals(uuid)','trade_invoice_guard()','trade_assert_invoice_journal(uuid)','trade_invoice_complete()','trade_invoice_release_fence()','trade_invoice_header_guard()',
+        'trade_collection_net(uuid)','trade_collection_funds(uuid,uuid,date)','trade_collection_guard()','trade_assert_collection_journal(uuid)','trade_collection_complete()','trade_collection_invoice_fence()','trade_collection_header_guard()', 'trade_delivery_current_xid(bigint)','trade_delivery_guard()','trade_assert_delivery(uuid)','trade_delivery_complete()','trade_delivery_invoice_fence()','trade_delivery_cost_inverse()'):
+        cursor.execute('SELECT to_regprocedure(%s)', [schema + '.' + signature])
+        if cursor.fetchone()[0]:
+            cursor.execute(sql.SQL('GRANT EXECUTE ON FUNCTION {}.' + signature + ' TO {}').format(schema_id, role_id))
+    from wholesale.migrations._refund_guards import FUNCTIONS as trade_refund_functions
+    for signature in trade_refund_functions:
+        cursor.execute('SELECT to_regprocedure(%s)',[schema+'.'+signature])
+        if cursor.fetchone()[0]:cursor.execute(sql.SQL('GRANT EXECUTE ON FUNCTION {}.'+signature+' TO {}').format(schema_id,role_id))
+    from wholesale.migrations._return_stock import FUNCTIONS as trade_return_functions
+    for signature in trade_return_functions:
+        cursor.execute('SELECT to_regprocedure(%s)',[schema+'.'+signature])
+        if cursor.fetchone()[0]:cursor.execute(sql.SQL('GRANT EXECUTE ON FUNCTION {}.'+signature+' TO {}').format(schema_id,role_id))
+    for signature in ('purchasing_refund_net(uuid)','purchasing_prepare_refund(jsonb)','purchasing_assert_refund_journal(uuid)','purchasing_complete_refund(uuid)'):
+        cursor.execute('SELECT to_regprocedure(%s)', [schema + '.' + signature])
+        if cursor.fetchone()[0]:
+            cursor.execute(sql.SQL('GRANT EXECUTE ON FUNCTION {}.' + signature + ' TO {}').format(schema_id, role_id))
+    for signature in ('purchasing_return_net(uuid)', 'purchasing_guard_return()', 'purchasing_return_stock(text,text,jsonb,jsonb)',
+        'purchasing_return_value(text,text,jsonb,jsonb)', 'purchasing_assert_return_journal(uuid)',
+        'purchasing_complete_return_value(uuid)', 'purchasing_assert_return_source(uuid,boolean)', 'purchasing_complete_return()'):
+        cursor.execute('SELECT to_regprocedure(%s)', [schema + '.' + signature])
+        if cursor.fetchone()[0]:
+            cursor.execute(sql.SQL('GRANT EXECUTE ON FUNCTION {}.' + signature + ' TO {}').format(schema_id, role_id))
+    for signature in ('purchasing_payment_net(uuid)','purchasing_payment_funds(uuid,uuid,date)','purchasing_payment_account(uuid)',
+        'purchasing_guard_supplier_payment()','purchasing_assert_supplier_payment_journal(uuid)',
+        'purchasing_complete_supplier_payment()','purchasing_require_unpaid_inverse()'):
+        cursor.execute('SELECT to_regprocedure(%s)', [schema+'.'+signature])
+        if cursor.fetchone()[0]:
+            cursor.execute(sql.SQL('GRANT EXECUTE ON FUNCTION {}.'+signature+' TO {}').format(schema_id,role_id))
+    for function in ('purchasing_guard_payment_source','purchasing_complete_payment_source','purchasing_fence_source_account'):
+        cursor.execute('SELECT to_regprocedure(%s)', [schema + '.' + function + '()'])
+        if cursor.fetchone()[0]:
+            cursor.execute(sql.SQL('GRANT EXECUTE ON FUNCTION {}.{}() TO {}').format(schema_id,sql.Identifier(function),role_id))
+    for function in ('purchasing_guard_claim()', 'purchasing_capture_claim()', 'purchasing_guard_pending_line()',
+                     'purchasing_assert_posted_source(uuid,boolean)', 'purchasing_complete_source()', 'purchasing_protect_source_truncate()'):
+        cursor.execute('SELECT to_regprocedure(%s)', [schema + '.' + function])
+        if cursor.fetchone()[0]:
+            cursor.execute(sql.SQL('GRANT EXECUTE ON FUNCTION {}.' + function + ' TO {}').format(schema_id, role_id))
+    # ADR0107: new storage carries no proof authority or runtime write path.
+    for table in ('inventory_costbooksegment', 'inventory_costbookeventorder', 'inventory_costbookprogress'):
+        cursor.execute('SELECT to_regclass(%s)', [schema + '.' + table])
+        if cursor.fetchone()[0]:
+            cursor.execute(sql.SQL('REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON TABLE {}.{} FROM {}').format(
+                schema_id, sql.Identifier(table), role_id))
+            cursor.execute('SELECT column_name FROM information_schema.columns WHERE table_schema=%s AND table_name=%s', [schema, table])
+            columns = sql.SQL(',').join(sql.Identifier(row[0]) for row in cursor.fetchall())
+            for privilege in ('INSERT', 'UPDATE', 'REFERENCES'):
+                cursor.execute(sql.SQL('REVOKE ' + privilege + ' ({}) ON TABLE {}.{} FROM {}').format(
+                    columns, schema_id, sql.Identifier(table), role_id))
+    cursor.execute('SELECT to_regprocedure(%s)', [schema + '.inventory_gate_book_segment_storage()'])
+    if cursor.fetchone()[0]:
+        cursor.execute(sql.SQL('GRANT EXECUTE ON FUNCTION {}.inventory_gate_book_segment_storage() TO {}').format(schema_id, role_id))
+    for function in ('inventory_purchase_stock_allowed(text,text,jsonb,jsonb)',
+                     'inventory_check_purchase_value(text,text,jsonb,jsonb)', 'inventory_complete_purchase_value(uuid)',
+                     'purchase_invoice_guard()', 'purchasing_assert_purchase(uuid)', 'purchasing_assert_purchase_journal(uuid)',
+                     'inventory_guard_count_request()', 'inventory_require_count_approval()', 'inventory_require_physical_count_approval()',
+                     'inventory_assert_count(uuid)', 'inventory_assert_count_journal(uuid)',
+                     'inventory_check_count_value(text,text,jsonb,jsonb)', 'inventory_count_complete()',
+                     'inventory_complete_count_value(uuid)', 'inventory_complete_count()',
+                     'inventory_count_stock_allowed(text,text,jsonb,jsonb)', 'inventory_protect_count_history()'):
+        cursor.execute('SELECT to_regprocedure(%s)', [schema + '.' + function])
+        if cursor.fetchone()[0]:
+            cursor.execute(sql.SQL('GRANT EXECUTE ON FUNCTION {}.' + function + ' TO {}').format(schema_id, role_id))
+    for table in ('inventory_countrequest', 'inventory_costcount'):
+        cursor.execute('SELECT to_regclass(%s)', [schema + '.' + table])
+        if cursor.fetchone()[0]:
+            cursor.execute(sql.SQL('REVOKE UPDATE, DELETE, TRUNCATE ON TABLE {}.{} FROM {}').format(schema_id, sql.Identifier(table), role_id))
+    cursor.execute('SELECT to_regclass(%s)', [schema + '.inventory_costcount'])
+    if cursor.fetchone()[0]:
+        cursor.execute(sql.SQL('GRANT UPDATE (sealed) ON {}.inventory_costcount TO {}').format(schema_id, role_id))
     for function in ('inventory_gate_transfer_storage', 'inventory_guard_transfer_setup', 'inventory_complete_transfer_setup', 'inventory_fence_transfer_account'):
         cursor.execute("SELECT to_regprocedure(%s)", [schema + "." + function + "()"])
         if cursor.fetchone()[0]:

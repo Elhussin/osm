@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block content %}
+<header class="page-heading"><h1>رد رصيد عميل الجملة</h1><a href="{% url 'trade-invoice' branch_id customer_id invoice_id %}">العودة إلى الفاتورة</a></header>
+{% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
+{% if proposal %}<section class="panel padded"><h2>{% if source_kind == 'bank' %}رد من البنك{% else %}رد من الخزينة المستقلة{% endif %}</h2>
+<p><bdi>{{ proposal.bank.code }}</bdi> · {{ proposal.bank.name }} · إصدار الإعداد {{ proposal.source.version }}</p><p>الرصيد المستحق للعميل على الفاتورة <strong><bdi class="money">{{ proposal.position.customer_credit|floatformat:'2u' }} SAR</bdi></strong></p>
+<p>القيد: مدين ذمم العميل الأصلية، ودائن حساب البنك أو الخزينة. سند مخصص لهذه الفاتورة، دون وردية بيع أو تحويل بنكي خارجي.</p>
+<p>الرصيد الدفتري للمصدر <bdi class="money">{{ proposal.funds|floatformat:'2u' }} SAR</bdi>. لا تحويل بنكي خارجي من هذه الشاشة.</p><form method="post" class="supplier-form">{% csrf_token %}{{ form.as_p }}<button class="button button-primary" type="submit">تسجيل رد الرصيد والقيد</button></form></section>{% endif %}
+{% endblock %}

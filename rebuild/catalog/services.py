@@ -84,7 +84,9 @@ def update_variant(actor_id, *, variant_id, expected_version, base_price, active
     return variant
 
 
-def _rule_scope(actor_id, branch_id, customer_id):
+def _rule_scope(actor_id, branch_id, customer_id, trade_customer_id=None, *, creating=False):
+    if customer_id and trade_customer_id:
+        raise ValidationError("لا تجمع العميل الطبي والتجاري في قاعدة سعر.")
     if branch_id:
         require(actor_id, "catalog.manage", [branch_id])
     if customer_id:
@@ -93,22 +95,31 @@ def _rule_scope(actor_id, branch_id, customer_id):
         require(actor_id, "customer.read", [branch_id])
         if not CustomerBranchAccess.objects.filter(customer_id=customer_id, branch_id=branch_id, customer__active=True).exists():
             raise PermissionDenied
+    if trade_customer_id:
+        if customer_id or not branch_id:
+            raise ValidationError("حدد عميلًا تجاريًا واحدًا وفرعًا لسعر الجملة.")
+        from wholesale.services import customer_detail
+        profile=customer_detail(actor_id,branch_id=branch_id,customer_id=trade_customer_id)
+        if creating and not profile['data']['active']:
+            raise ValidationError("العميل التجاري معطل.")
 
 
 @transaction.atomic
-def create_price_rule(actor_id, *, variant_id, branch_id=None, customer_id=None, channel="retail", min_quantity=1, valid_from=None, valid_until=None, unit_price):
+def create_price_rule(actor_id, *, variant_id, branch_id=None, customer_id=None, trade_customer_id=None, channel="retail", min_quantity=1, valid_from=None, valid_until=None, unit_price):
     lock_access()
     require(actor_id, "catalog.manage")
-    _rule_scope(actor_id, branch_id, customer_id)
+    _rule_scope(actor_id, branch_id, customer_id, trade_customer_id, creating=True)
+    if trade_customer_id and channel!='wholesale':
+        raise ValidationError("سعر العميل التجاري لقناة الجملة فقط.")
     variant = Variant.objects.get(pk=variant_id, active=True, product__active=True)
     start = models.DateField().to_python(valid_from)
     end = models.DateField().to_python(valid_until) if valid_until else None
-    rule = PriceRule(variant=variant, branch_id=branch_id, customer_id=customer_id, channel=channel, min_quantity=quantity(min_quantity),
+    rule = PriceRule(variant=variant, branch_id=branch_id, customer_id=customer_id, trade_customer_id=trade_customer_id, channel=channel, min_quantity=quantity(min_quantity),
         valid_from=start, valid_until=end, unit_price=money(unit_price), created_by_id=actor_id)
     rule.full_clean(validate_constraints=False)
     if end and end < start:
         raise ValidationError({"valid_until": "نهاية الفترة لا تسبق بدايتها."})
-    overlaps = PriceRule.objects.filter(variant=variant, branch_id=branch_id, customer_id=customer_id, channel=channel, min_quantity=rule.min_quantity, active=True)
+    overlaps = PriceRule.objects.filter(variant=variant, branch_id=branch_id, customer_id=customer_id, trade_customer_id=trade_customer_id, channel=channel, min_quantity=rule.min_quantity, active=True)
     if end:
         overlaps = overlaps.filter(valid_from__lte=end)
     overlaps = overlaps.filter(Q(valid_until__isnull=True) | Q(valid_until__gte=start))
@@ -125,7 +136,7 @@ def disable_price_rule(actor_id, *, rule_id):
     lock_access()
     require(actor_id, "catalog.manage")
     rule = PriceRule.objects.select_for_update().get(pk=rule_id)
-    _rule_scope(actor_id, rule.branch_id, rule.customer_id)
+    _rule_scope(actor_id, rule.branch_id, rule.customer_id, rule.trade_customer_id)
     if rule.active:
         rule.active = False
         rule.save(update_fields=["active"])
@@ -134,10 +145,18 @@ def disable_price_rule(actor_id, *, rule_id):
 
 def price_rules_for(actor_id, variant):
     require(actor_id, "catalog.manage")
-    rows = variant.price_rules.select_related("branch", "customer").order_by("-active", "-valid_from", "id")
+    rows = variant.price_rules.filter(trade_customer__isnull=True).select_related("branch", "customer").order_by("-active", "-valid_from", "id")
     visible = visible_branches(actor_id, "catalog.manage").values_list("pk", flat=True)
     customer_visible = visible_branches(actor_id, "customer.read").values_list("pk", flat=True)
     return rows.filter(Q(branch__isnull=True) | Q(branch_id__in=visible)).filter(Q(customer__isnull=True) | Q(branch_id__in=customer_visible))
+
+
+def _choose_rule(rules):
+    rank = lambda rule: (int(rule.customer_id is not None or rule.trade_customer_id is not None), int(rule.branch_id is not None), rule.min_quantity)
+    rules.sort(key=rank, reverse=True)
+    if len(rules)>1 and rank(rules[0])==rank(rules[1]):
+        raise ValidationError("توجد قواعد أسعار متعارضة. راجع مسؤول الدليل قبل متابعة البيع.")
+    return rules[0] if rules else None
 
 
 def quote_price(actor_id, *, variant_id, branch_id, customer_id=None, channel="retail", count=1, as_of=None):
@@ -153,20 +172,20 @@ def quote_price(actor_id, *, variant_id, branch_id, customer_id=None, channel="r
         if not CustomerBranchAccess.objects.filter(customer_id=customer_id, branch_id=branch_id, customer__active=True).exists():
             raise PermissionDenied
     variant = Variant.objects.select_related("product").get(pk=variant_id, active=True, product__active=True)
-    rules = list(PriceRule.objects.filter(variant=variant, active=True, channel=channel, min_quantity__lte=count, valid_from__lte=day)
+    rules = list(PriceRule.objects.filter(variant=variant, active=True, channel=channel, min_quantity__lte=count, valid_from__lte=day, trade_customer__isnull=True)
         .filter(Q(valid_until__isnull=True) | Q(valid_until__gte=day))
         .filter(Q(branch__isnull=True) | Q(branch_id=branch_id))
         .filter(Q(customer__isnull=True) | Q(customer_id=customer_id)))
-    rank = lambda rule: (int(rule.customer_id is not None), int(rule.branch_id is not None), rule.min_quantity)
-    rules.sort(key=rank, reverse=True)
-    if len(rules) > 1 and rank(rules[0]) == rank(rules[1]):
-        raise ValidationError("توجد قواعد أسعار متعارضة. راجع مسؤول الدليل قبل متابعة البيع.")
-    chosen = rules[0] if rules else None
+    chosen = _choose_rule(rules)
+    return _price_snapshot(variant, chosen, branch_id=branch_id, customer_id=customer_id,channel=channel,count=count,day=day)
+
+
+def _price_snapshot(variant, chosen, *, branch_id, customer_id=None, channel, count, day):
     price = chosen.unit_price if chosen is not None else variant.base_price
     return {"company_id": str(current_company().pk), "variant_id": str(variant.pk), "sku": variant.sku,
         "product": variant.product.name, "unit": variant.unit, "unit_label": variant.unit_label, "quantity": count,
         "currency": "SAR", "tax_basis": "exclusive", "channel": channel, "as_of": day.isoformat(),
         "branch_id": str(branch_id), "customer_id": str(customer_id) if customer_id else None,
         "unit_price": format(price, ".2f"), "total": format((price * count).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP), ".2f"),
-        "rule_id": str(chosen.pk) if chosen else None, "source": "customer" if chosen and chosen.customer_id else ("branch" if chosen and chosen.branch_id else ("general" if chosen else "base")),
+        "rule_id": str(chosen.pk) if chosen else None, "source": "customer" if chosen and (chosen.customer_id or chosen.trade_customer_id) else ("branch" if chosen and chosen.branch_id else ("general" if chosen else "base")),
         "variant_version": variant.version, "specifications": variant.specifications}

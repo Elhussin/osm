@@ -1,0 +1,38 @@
+{% extends 'base.html' %}{% block content %}
+<header class="page-heading">
+  <div><h1 id="page-title" tabindex="-1">فواتير المورد واستحقاقاتها</h1><p>{{ supplier.data.name }} · <bdi>{{ supplier.code }}</bdi> · {{ branch.name }}</p></div>
+  <a class="text-link" href="{% url 'supplier' supplier.id %}">ملف المورد</a>
+</header>
+<p class="notice">يعرض الكشف الفواتير والسداد ومرتجعات الشراء القائمة بعد تصحيحها. تخفض المرتجعات المتبقي أولًا، وتخفض سندات الاسترداد المسجلة الرصيد المستحق على المورد، وتبقى الزيادة رصيدًا مستحقًا على المورد حتى يردّها لاحقًا. القيود غير المخصصة لا تسدد الفاتورة تلقائيًا.</p>
+{% if can_view_payment_sources %}<p><a class="text-link" href="{% url 'supplier-payment-source' branch.id 'bank' %}">إعداد البنك والخزينة المستقلة</a></p>{% endif %}
+<section class="panel padded">
+  <form method="get" class="document-fields">
+    <div class="field"><label for="supplier-invoice-branch">الفرع</label><select class="control" id="supplier-invoice-branch" name="branch">{% for b in branches %}<option value="{{ b.id }}" {% if b.id == branch.id %}selected{% endif %}>{{ b.code }} · {{ b.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="supplier-invoice-state">حالة الفاتورة</label><select class="control" id="supplier-invoice-state" name="state"><option value="active" {% if state == 'active' %}selected{% endif %}>القائمة فقط</option><option value="reversed" {% if state == 'reversed' %}selected{% endif %}>المعكوسة بالكامل</option><option value="all" {% if state == 'all' %}selected{% endif %}>كل الفواتير</option></select></div>
+    <div class="field"><label for="supplier-invoice-due">تاريخ الاستحقاق</label><select class="control" id="supplier-invoice-due" name="due"><option value="">كل التواريخ</option><option value="overdue" {% if due == 'overdue' %}selected{% endif %}>قبل اليوم</option><option value="today" {% if due == 'today' %}selected{% endif %}>اليوم</option><option value="future" {% if due == 'future' %}selected{% endif %}>بعد اليوم</option></select></div>
+    <div class="field"><button class="button button-secondary" type="submit">عرض الفواتير</button></div>
+  </form>
+  <p class="muted">الاستحقاق بحسب تاريخ اليوم {{ today|date:'Y-m-d' }}. الإجماليات لكل النتائج المطابقة في الفرع المختار.</p>
+  <dl class="cash-reconciliation-summary">
+    <div><dt>عدد الفواتير المطابقة</dt><dd>{{ summary.count }}</dd></div>
+    <div><dt>إجمالي الفواتير المطابقة</dt><dd>{{ summary.invoice_total|floatformat:'2u' }} SAR</dd></div>
+    <div><dt>قيمة الفواتير القائمة ضمن النتائج</dt><dd>{{ summary.active_total|floatformat:'2u' }} SAR</dd></div>
+    <div><dt>المسدد على الفواتير المطابقة</dt><dd><bdi dir="ltr">{{ summary.paid_total|floatformat:'2u' }} SAR</bdi></dd></div>
+    <div><dt>المتبقي على الفواتير المطابقة</dt><dd><bdi dir="ltr">{{ summary.outstanding_total|floatformat:'2u' }} SAR</bdi></dd></div>
+    <div><dt>مرتجعات الفواتير المطابقة</dt><dd><bdi dir="ltr">{{ summary.returned_total|floatformat:'2u' }} SAR</bdi></dd></div>
+    <div><dt>الرصيد المستحق على المورد</dt><dd><bdi dir="ltr">{{ summary.supplier_receivable_total|floatformat:'2u' }} SAR</bdi></dd></div>
+    <div><dt>المبالغ المستردة من المورد</dt><dd><bdi dir="ltr">{{ summary.refunded_total|floatformat:'2u' }} SAR</bdi></dd></div>
+  </dl>
+</section>
+<section class="panel padded separated"><h2>فواتير الشراء المرحّلة</h2>
+  {% for row in history %}<article class="separated">
+    <h3><a class="text-link" href="{% url 'purchase-invoice-detail' branch.id row.id %}">{{ row.reference }}</a></h3>
+    <p class="supplier-invoice-dates"><span>تاريخ الفاتورة <time datetime="{{ row.invoice_date|date:'Y-m-d' }}">{{ row.invoice_date|date:'Y-m-d' }}</time></span><span>الاستحقاق <time datetime="{{ row.due_date|date:'Y-m-d' }}">{{ row.due_date|date:'Y-m-d' }}</time></span></p>
+    <p><strong>{{ row.total|floatformat:'2u' }} {{ row.currency }}</strong> · {% if row.reversal_id %}معكوسة بالكامل · <a class="text-link" href="{% url 'purchase-invoice-detail' branch.id row.reversal_id %}">عرض الفاتورة العكسية</a>{% else %}قائمة{% if row.overdue %} · تجاوزت تاريخ الاستحقاق{% endif %}{% endif %}</p>
+    <p>المسدد <bdi dir="ltr">{{ row.paid|floatformat:'2u' }} SAR</bdi> · المتبقي <bdi dir="ltr">{{ row.outstanding|floatformat:'2u' }} SAR</bdi></p>
+    <p>المرتجعات <bdi dir="ltr">{{ row.returned|floatformat:'2u' }} SAR</bdi> · الرصيد المستحق على المورد <bdi dir="ltr">{{ row.supplier_receivable|floatformat:'2u' }} SAR</bdi></p>
+    <p>المسترد من المورد <bdi dir="ltr">{{ row.refunded|floatformat:'2u' }} SAR</bdi></p>
+  </article>{% empty %}<p>لا توجد فواتير تطابق البحث لهذا المورد في الفرع المختار.</p>{% endfor %}
+  {% if history.has_other_pages %}<nav aria-label="صفحات فواتير المورد">{% if history.has_previous %}<a class="text-link" href="?{{ filter_query }}&amp;page={{ history.previous_page_number }}">السابق</a>{% endif %} {{ history.number }} / {{ history.paginator.num_pages }} {% if history.has_next %}<a class="text-link" href="?{{ filter_query }}&amp;page={{ history.next_page_number }}">التالي</a>{% endif %}</nav>{% endif %}
+</section>
+{% endblock %}

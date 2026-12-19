@@ -153,9 +153,9 @@ def _check_balance():
         cursor.execute("SET CONSTRAINTS finance_journal_header_balance, finance_journal_line_balance DEFERRED")
 
 
-def _publish(actor_id, *, branch_id, period, entry_date, reference, description, debit, credit, rows, revision=None, reverses=None, invoice=None, payment=None, sale_return=None, cost_opening=None, cost_delivery=None, cost_return=None, cost_issue=None, cost_transfer=None, transfer_side=None, cost_count=None, purchase=None):
+def _publish(actor_id, *, branch_id, period, entry_date, reference, description, debit, credit, rows, revision=None, reverses=None, invoice=None, payment=None, sale_return=None, cost_opening=None, cost_delivery=None, cost_return=None, cost_issue=None, cost_transfer=None, transfer_side=None, cost_count=None, purchase=None, supplier_payment=None, purchase_return=None, trade_invoice=None, trade_collection=None, trade_return=None, trade_refund=None):
     entry = JournalEntry.objects.create(number=_number(), branch_id=branch_id, period=period, entry_date=entry_date, revision=revision,
-        draft_id=revision.draft_id if revision else None, reverses=reverses, invoice=invoice, payment=payment, sale_return=sale_return, cost_opening=cost_opening, cost_delivery=cost_delivery, cost_return=cost_return, cost_issue=cost_issue, cost_transfer=cost_transfer, transfer_side=transfer_side, cost_count=cost_count, purchase=purchase, reference=reference, description=description,
+        draft_id=revision.draft_id if revision else None, reverses=reverses, invoice=invoice, payment=payment, sale_return=sale_return, cost_opening=cost_opening, cost_delivery=cost_delivery, cost_return=cost_return, cost_issue=cost_issue, cost_transfer=cost_transfer, transfer_side=transfer_side, cost_count=cost_count, purchase=purchase, supplier_payment=supplier_payment, purchase_return=purchase_return, trade_invoice=trade_invoice, trade_collection=trade_collection, trade_return=trade_return, trade_refund=trade_refund, reference=reference, description=description,
         total_debit=debit, total_credit=credit, created_by_id=actor_id)
     JournalLine.objects.bulk_create([JournalLine(entry=entry, position=index + 1, **row) for index, row in enumerate(rows)])
     return entry
@@ -207,7 +207,7 @@ def reverse_journal(actor_id, *, entry_id, entry_date, operation_key, reason):
     except (JournalEntry.DoesNotExist, ValueError, ValidationError):
         raise ValidationError("القيد غير متاح.") from None
     _branch(actor_id, original.branch_id)
-    if original.invoice_id or original.payment_id or original.sale_return_id or original.cost_opening_id or original.cost_delivery_id or original.cost_return_id or original.cost_issue_id or original.cost_transfer_id or original.cost_count_id or original.purchase_id:
+    if original.invoice_id or original.payment_id or original.sale_return_id or original.cost_opening_id or original.cost_delivery_id or original.cost_return_id or original.cost_issue_id or original.cost_transfer_id or original.cost_count_id or original.purchase_id or original.supplier_payment_id or original.purchase_return_id or original.trade_invoice_id or original.trade_collection_id or original.trade_return_id or original.trade_refund_id:
         raise ValidationError("قيد المصدر يصحح من مسار المستند المرتبط؛ لا عكس يدوي مستقل.")
     day = _date(entry_date)
     if day < original.entry_date:

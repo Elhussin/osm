@@ -133,6 +133,10 @@ def change_account(actor_id, *, account_id, action, expected_version, operation_
         if not active and account.children.filter(active=True).exists():
             raise ValidationError("عطّل الحسابات الفرعية النشطة أولًا؛ لا تعطيل ضمني للشجرة.")
         if not active:
+            from purchasing.models import SupplierPaymentSourceRevision
+            sources=SupplierPaymentSourceRevision.objects.order_by('branch_id','source_kind','-version').distinct('branch_id','source_kind')
+            if any(row.account_id==account.pk for row in sources):
+                raise ValidationError('احظر مصدر سداد الموردين أو استبدل حسابه قبل تعطيل الحساب.')
             from inventory.models import TransferAccountingRevision
             current = TransferAccountingRevision.objects.order_by('-version').first()
             if current and current.clearing_id == account.pk:

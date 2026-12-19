@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-27",
+  "source": "User workload estimates and explicit confirmation that invoices are per branch",
+  "company_branches": 8,
+  "company_catalog_products": {"min": 4000, "max": 10000},
+  "variants_per_product": {"min": 3, "max": 5},
+  "derived_company_catalog_variants": {"min": 12000, "max": 50000},
+  "daily_sales_invoices_per_branch": {"min": 40, "max": 70},
+  "derived_daily_sales_invoices_per_company": {"min": 320, "max": 560},
+  "catalog_shared_within_company": true,
+  "all_variants_stocked_in_every_branch": "not specified; do not infer",
+  "peak_concurrent_cashiers": "not specified",
+  "active_stock_variants_per_branch": "not specified",
+  "tracked_positions_per_branch": "not specified",
+  "invoice_lines_and_delivery_return_distribution": "not specified",
+  "operating_hours_retention_and_latency_slo": "not specified",
+  "production_capacity_verified": false,
+  "decision": "ADR0106",
+  "acceptance": "C01-C13; actual catalogue and branch workload profile plus native boundary, source/correction, concurrency, runtime, migration and recovery proof required"
+}

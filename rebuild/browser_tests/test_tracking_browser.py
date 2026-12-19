@@ -9,6 +9,7 @@ from django.test import override_settings
 from django.utils import timezone
 from django_tenants.utils import tenant_context
 from playwright.async_api import async_playwright, expect
+from .count_workflows import record_count, correct_count, verify_count_actors
 from access.models import Branch
 from access.services import create_branch, create_member, assign_role
 from catalog.services import create_product, create_variant
@@ -26,6 +27,7 @@ class TrackingBrowserTests(StaticLiveServerTestCase):
         connection.set_schema_to_public()
         company = provision_company(name="بصريات تتبع تجريبية", domain="localhost", username="owner", password=PASSWORD,
             operation_key=uuid.uuid4(), grant_runtime=False)
+        self.company = company
         self.today = timezone.localdate()
         self.expiry = (self.today + timedelta(days=30)).isoformat()
         self.serial = "SN-" + "A" * 50
@@ -35,6 +37,10 @@ class TrackingBrowserTests(StaticLiveServerTestCase):
             self.main_id, self.main_name = str(main.pk), main.name
             other = create_branch(owner.pk, code="WAREHOUSE", name="المستودع التجريبي", kind="warehouse")
             self.other_id, self.other_name = str(other.pk), other.name
+            counter = create_member(owner.pk, username='counter', password=PASSWORD)
+            assign_role(owner.pk, user_id=counter.pk, role_code='catalog_reader')
+            for branch in (main.pk, other.pk):
+                assign_role(owner.pk, user_id=counter.pk, role_code='branch_manager', branch_id=branch)
             clerk = create_member(owner.pk, username="clerk", password=PASSWORD)
             assign_role(owner.pk, user_id=clerk.pk, role_code="inventory_clerk", branch_id=main.pk)
             assign_role(owner.pk, user_id=clerk.pk, role_code="catalog_reader")
@@ -93,6 +99,9 @@ class TrackingBrowserTests(StaticLiveServerTestCase):
             browser = await p.chromium.launch()
             page = await browser.new_page(viewport={"width": 1440, "height": 1000})
             await self.login(page)
+            counter_context = await browser.new_context(viewport={'width':1440, 'height':1000})
+            counter = await counter_context.new_page()
+            await self.login(counter, 'counter')
             await page.locator('a[href="/inventory/"]').first.click()
             await expect(page.get_by_role("heading", name="المخزون", exact=True)).to_be_visible()
             await page.get_by_role("link", name="استلام مخزون", exact=True).click()
@@ -117,16 +126,15 @@ class TrackingBrowserTests(StaticLiveServerTestCase):
             await page.get_by_label("الكمية المحولة", exact=True).fill("2")
             await page.get_by_label("الفرع الوجهة", exact=True).select_option(self.other_id)
             await page.get_by_label("سبب العملية", exact=True).fill("نقل الدفعة للمستودع")
-            await page.get_by_role("button", name="اعتماد العملية", exact=True).click()
+            await page.get_by_role("button", name="مراجعة واعتماد العملية", exact=True).click()
             await expect(page.get_by_role("heading", name="تحويل مخزون", exact=True)).to_be_visible()
             transfer_url = page.url
             rows = await self.positions(page, "LOT-UI")
             await rows.filter(has_text=self.other_name).get_by_role("link", name="جرد", exact=True).click()
-            await page.get_by_label("الكمية الفعلية المعدودة", exact=True).fill("1")
-            await page.get_by_label("سبب العملية", exact=True).fill("جرد الدفعة")
-            await page.get_by_role("button", name="اعتماد العملية", exact=True).click()
+            await record_count(counter, page, page.url, 1, 'جرد الدفعة')
             await expect(page.get_by_role("heading", name="جرد مخزون", exact=True)).to_be_visible()
-            await self.reverse(page)
+            await correct_count(counter, page, page.url, 'تصحيح جرد الدفعة')
+            await verify_count_actors(self, self.company)
             await page.goto(transfer_url)
             await self.reverse(page)
             await self.positions(page, "LOT-UI")
@@ -172,7 +180,7 @@ class TrackingBrowserTests(StaticLiveServerTestCase):
             await page.get_by_label("الكمية المحولة", exact=True).fill("1")
             await page.get_by_label("الفرع الوجهة", exact=True).select_option(self.other_id)
             await page.get_by_label("سبب العملية", exact=True).fill("نقل الجهاز")
-            await page.get_by_role("button", name="اعتماد العملية", exact=True).click()
+            await page.get_by_role("button", name="مراجعة واعتماد العملية", exact=True).click()
             await expect(page.get_by_text(self.serial, exact=True)).to_be_visible()
             self.assertTrue(await page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
             await page.screenshot(path=str(ARTIFACTS / "tracking-serial-mobile-nojs.png"), full_page=True)

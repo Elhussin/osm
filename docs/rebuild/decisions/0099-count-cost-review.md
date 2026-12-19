@@ -1,6 +1,6 @@
 # ADR0099 — Readonly physical-count valuation review
 
-2026-11-20; count_cost_review in_progress after accepted transfer_cost_source. This implements the next existing ADR0075 obligation, not posting or a new source family.
+2026-11-20; historical readonly count_cost_review, accepted through T253/T254 after transfer_cost_source. This implements the next existing ADR0075 obligation, not posting or a new source family.
 
 Authorize current tenant/active branch/catalog.read/stock.read/stock.count before catalog, cost, epoch or source lookup. Confidential review additionally requires cost.read/ledger.read; manager readiness returns physical quantities/versions only, without value, maps, epoch IDs or confidential errors. It accepts no acquisition amounts and performs no value transition: user-chosen amounts must not become a capacity-error oracle for hidden pool values. Gains report valuation_required without inventing an acquisition total. Use AccessLock and current known reconciled book, current open period/active asset mapping and strict expected balance/pool/tracking versions. No unknown-to-zero fallback or selling-price valuation.
 

@@ -58,6 +58,7 @@ class PriceRule(models.Model):
     variant = models.ForeignKey(Variant, on_delete=models.PROTECT, related_name="price_rules")
     branch = models.ForeignKey("access.Branch", on_delete=models.PROTECT, null=True, blank=True)
     customer = models.ForeignKey("clinical.Customer", on_delete=models.PROTECT, null=True, blank=True)
+    trade_customer = models.ForeignKey("wholesale.TradeCustomer", on_delete=models.PROTECT, null=True, blank=True)
     channel = models.CharField(max_length=12, choices=CHANNELS, default="retail")
     min_quantity = models.PositiveIntegerField(default=1)
     valid_from = models.DateField()
@@ -73,8 +74,10 @@ class PriceRule(models.Model):
             models.CheckConstraint(condition=Q(min_quantity__gte=1) & Q(min_quantity__lte=1000000), name="catalog_rule_quantity_range"),
             models.CheckConstraint(condition=Q(valid_until__isnull=True) | Q(valid_until__gte=F("valid_from")), name="catalog_rule_dates_order"),
             models.CheckConstraint(condition=Q(customer__isnull=True) | Q(branch__isnull=False), name="catalog_customer_rule_branch"),
-            models.UniqueConstraint(fields=["variant", "channel", "min_quantity", "valid_from"], condition=Q(active=True, branch__isnull=True, customer__isnull=True), name="catalog_global_rule_unique"),
-            models.UniqueConstraint(fields=["variant", "branch", "channel", "min_quantity", "valid_from"], condition=Q(active=True, branch__isnull=False, customer__isnull=True), name="catalog_branch_rule_unique"),
+            models.UniqueConstraint(fields=["variant", "channel", "min_quantity", "valid_from"], condition=Q(active=True, branch__isnull=True, customer__isnull=True, trade_customer__isnull=True), name="catalog_global_rule_unique"),
+            models.UniqueConstraint(fields=["variant", "branch", "channel", "min_quantity", "valid_from"], condition=Q(active=True, branch__isnull=False, customer__isnull=True, trade_customer__isnull=True), name="catalog_branch_rule_unique"),
             models.UniqueConstraint(fields=["variant", "branch", "customer", "channel", "min_quantity", "valid_from"], condition=Q(active=True, customer__isnull=False), name="catalog_customer_rule_unique"),
             models.CheckConstraint(condition=Q(channel__in=[key for key, _ in CHANNELS]), name="catalog_channel_valid"),
+            models.CheckConstraint(condition=Q(trade_customer__isnull=True) | Q(customer__isnull=True, branch__isnull=False, channel="wholesale"), name="catalog_trade_scope_valid"),
+            models.UniqueConstraint(fields=["variant", "branch", "trade_customer", "channel", "min_quantity", "valid_from"], condition=Q(active=True, trade_customer__isnull=False), name="catalog_trade_rule_unique"),
         ]

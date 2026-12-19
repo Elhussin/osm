@@ -2,15 +2,12 @@
 
 This module exposes the unified adapter facade connecting business workflows
 to the underlying valued cost kernels under active sealed CostEpochs.
-Generic unvalued public routes continue to stay fenced by PostgreSQL triggers
-on valued branches until full cutover acceptance (milestone 6).
+Public services resolve source lineage before calling a typed kernel. Direct
+unvalued mutations stay fenced. Deployment acceptance is tracked in ADR0104.
 """
 import uuid
-from decimal import Decimal
-from django.core.exceptions import ValidationError, PermissionDenied
-from django.db import transaction
 
-from .models import CostEpoch, CostTransfer, CostCount, CostPool, StockBalance
+from .models import CostEpoch
 from .delivery_posting import _deliver_valued_sale, _reverse_valued_delivery
 from .return_posting import _post_valued_return, _reverse_valued_return
 from .reservation_coverage import (
@@ -165,22 +162,10 @@ def transfer_valued_stock(actor_id, *, source_branch_id, destination_branch_id, 
 
 
 def reverse_valued_transfer(actor_id, *, operation_id, operation_key, reason,
-                            source_branch_id=None, destination_branch_id=None,
-                            expected_source_version=None, expected_destination_version=None,
+                            source_branch_id, destination_branch_id,
+                            expected_source_version, expected_destination_version,
                             reference='', expected_position_version=None, expected_destination_position_version=None):
     """Execute exact saved-cost reversal of a paired branch transfer."""
-    if source_branch_id is None or destination_branch_id is None:
-        original = CostTransfer.objects.filter(stock_operation_id=operation_id, reverses__isnull=True, sealed=True).first()
-        if original:
-            if source_branch_id is None:
-                source_branch_id = original.destination_id
-            if destination_branch_id is None:
-                destination_branch_id = original.source_id
-            if expected_source_version is None:
-                expected_source_version = StockBalance.objects.get(branch_id=source_branch_id, variant_id=original.variant_id).version
-            if expected_destination_version is None:
-                expected_destination_version = StockBalance.objects.get(branch_id=destination_branch_id, variant_id=original.variant_id).version
-
     return _reverse_valued_transfer(
         actor_id,
         source_branch_id=source_branch_id,
@@ -199,21 +184,8 @@ def reverse_valued_transfer(actor_id, *, operation_id, operation_key, reason,
 def count_valued_stock(actor_id, *, branch_id, variant_id, counted_quantity, expected_balance_version,
                        operation_key, reason, reference="", variance_account_id=None, gain_value=None,
                        gain_reason='', position_id=None, expected_position_version=None,
-                       expected_pool_version=None):
+                       expected_pool_version, request_id=None):
     """Execute physical count variance posting (loss, gain with explicit cost, unchanged)."""
-    if isinstance(gain_value, Decimal):
-        gain_value = format(gain_value, '.2f')
-
-    if expected_pool_version is None:
-        pool = CostPool.objects.filter(
-            epoch__opening__branch_id=branch_id,
-            epoch__opening__correction__isnull=True,
-            epoch__sealed=True,
-            variant_id=variant_id,
-        ).first()
-        if pool:
-            expected_pool_version = pool.version
-
     return post_count_cost(
         actor_id,
         branch_id=branch_id,
@@ -221,6 +193,7 @@ def count_valued_stock(actor_id, *, branch_id, variant_id, counted_quantity, exp
         counted_quantity=counted_quantity,
         expected_balance_version=expected_balance_version,
         expected_pool_version=expected_pool_version,
+        request_id=request_id,
         operation_key=operation_key,
         reason=reason,
         reference=reference,
@@ -233,22 +206,16 @@ def count_valued_stock(actor_id, *, branch_id, variant_id, counted_quantity, exp
 
 
 def reverse_valued_count(actor_id, *, branch_id, operation_id, expected_balance_version,
-                         operation_key, reason, expected_pool_version=None, reference='',
+                         operation_key, reason, expected_pool_version, request_id=None, reference='',
                          expected_position_version=None):
     """Execute exact saved-cost reversal of a physical count variance."""
-    if expected_pool_version is None:
-        original = CostCount.objects.filter(stock_operation_id=operation_id, branch_id=branch_id, reverses__isnull=True, sealed=True).first()
-        if original:
-            pool = CostPool.objects.filter(epoch_id=original.epoch_id, variant_id=original.variant_id).first()
-            if pool:
-                expected_pool_version = pool.version
-
     return reverse_count_cost(
         actor_id,
         branch_id=branch_id,
         operation_id=operation_id,
         expected_balance_version=expected_balance_version,
         expected_pool_version=expected_pool_version,
+        request_id=request_id,
         operation_key=operation_key,
         reason=reason,
         reference=reference,

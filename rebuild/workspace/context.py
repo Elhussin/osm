@@ -17,6 +17,7 @@ def ui_context(request):
         "can_members": "members.manage", "can_roles": "roles.manage", "can_branches": "branches.manage", "can_audit": "audit.read", "can_ownership": "ownership.transfer", "can_suppliers": "supplier.read", "can_catalog": "catalog.read", "can_catalog_manage": "catalog.manage", "can_fiscal": "company.manage", "can_ledger": "ledger.read",
     }.items()}
     branch_ids = [pk for pk in context.active_branches if any(permits(principal, context, action, ResourceScope(context.company_id, frozenset([pk])), grants) for action in BRANCH_ACTIONS | {"provider.configure"})]
+    result["can_trade_customers"] = any(permits(principal, context, "trade_customer.read", ResourceScope(context.company_id, frozenset([pk])), grants) for pk in branch_ids)
     result["can_customers"] = any(permits(principal, context, "customer.read", ResourceScope(context.company_id, frozenset([pk])), grants) for pk in branch_ids)
     result["can_inventory"] = flags["can_catalog"] and any(permits(principal, context, "stock.read", ResourceScope(context.company_id, frozenset([pk])), grants) for pk in branch_ids)
     result["can_registers"] = flags["can_fiscal"] and flags["can_ledger"] and permits(principal, context, "ledger.post", ResourceScope(context.company_id), grants) and any(permits(principal, context, "payment.read", ResourceScope(context.company_id, frozenset([pk])), grants) for pk in branch_ids)

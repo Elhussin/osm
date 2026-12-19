@@ -46,13 +46,28 @@ def _access(actor_id, branch_id, *, writing=False):
 
 
 def _seal_purchase():
-    pass
+    # Complete the value side before validating the whole commercial source.
+    with connection.cursor() as cursor:
+        cursor.execute('SET CONSTRAINTS inventory_value_event_complete IMMEDIATE')
+        cursor.execute('SET CONSTRAINTS inventory_value_event_complete DEFERRED')
+
+
+def _begin_purchase_source():
+    with connection.cursor() as cursor:
+        cursor.execute('SET CONSTRAINTS purchasing_source_complete DEFERRED')
+
+
+def _complete_purchase_source():
+    with connection.cursor() as cursor:
+        cursor.execute('SET CONSTRAINTS purchasing_source_complete IMMEDIATE')
+        cursor.execute('SET CONSTRAINTS purchasing_source_complete DEFERRED')
 
 
 @transaction.atomic
 def post_combined_purchase(actor_id, *, branch_id, draft_id, expected_version, operation_key, reason):
     lock_access()
     branch = _access(actor_id, branch_id, writing=True)
+    _begin_purchase_source()
     try:
         key = uuid.UUID(str(operation_key))
     except (ValueError, TypeError, AttributeError):
@@ -128,6 +143,8 @@ def post_combined_purchase(actor_id, *, branch_id, draft_id, expected_version, o
     ).order_by('-created_at').first()
     if epoch is None:
         raise ValidationError('لا توجد حقبة تكلفة نشطة ومختومة لهذا الفرع.')
+    if str(setup['configuration']['id']) != str(epoch.opening.setup_id):
+        raise ValidationError('إعداد حسابات الشراء لا يطابق حقبة التكلفة؛ يلزم حسم الإعداد قبل الترحيل.')
 
     accounts = setup['configuration']['accounts']
     asset_acc_data = accounts['inventory_asset']
@@ -391,6 +408,7 @@ def post_combined_purchase(actor_id, *, branch_id, draft_id, expected_version, o
 
     _seal_purchase()
     audit(actor_id, 'purchase.posted', invoice.pk)
+    _complete_purchase_source()
     return invoice
 
 
@@ -398,6 +416,7 @@ def post_combined_purchase(actor_id, *, branch_id, draft_id, expected_version, o
 def reverse_combined_purchase(actor_id, *, branch_id, purchase_id, operation_key, reason):
     lock_access()
     branch = _access(actor_id, branch_id, writing=True)
+    _begin_purchase_source()
     try:
         key = uuid.UUID(str(operation_key))
     except (ValueError, TypeError, AttributeError):
@@ -413,9 +432,6 @@ def reverse_combined_purchase(actor_id, *, branch_id, purchase_id, operation_key
 
     if original.reverses_id is not None:
         raise ValidationError('لا يمكن عكس فاتورة عكسية.')
-    if PurchaseInvoice.objects.filter(reverses=original).exists():
-        raise ValidationError('فاتورة الشراء معكوسة بالفعل؛ لا عكس مكرر.')
-
     intent = dict(
         company=str(current_company().pk),
         actor=str(actor_id),
@@ -430,6 +446,15 @@ def reverse_combined_purchase(actor_id, *, branch_id, purchase_id, operation_key
         if previous.payload_digest != digest:
             raise ValidationError('مفتاح عكس الشراء مستخدم بمحتوى مختلف.')
         return previous
+
+    from .payments import effective_payments
+    from .returns import effective_returns
+    if effective_returns(original.pk).exists():
+        raise ValidationError('صحح المرتجعات القائمة قبل عكس فاتورة المورد.')
+    if effective_payments(original.pk).exists():
+        raise ValidationError('صحح سندات السداد القائمة قبل عكس فاتورة المورد.')
+    if PurchaseInvoice.objects.filter(reverses=original).exists():
+        raise ValidationError('فاتورة الشراء معكوسة بالفعل؛ لا عكس مكرر.')
 
     # Check physical stock availability for each original line
     orig_lines = list(original.lines.select_related('variant', 'position', 'lot').order_by('line_number'))
@@ -606,6 +631,7 @@ def reverse_combined_purchase(actor_id, *, branch_id, purchase_id, operation_key
 
     _seal_purchase()
     audit(actor_id, 'purchase.reversed', reversal.pk)
+    _complete_purchase_source()
     return reversal
 
 
@@ -621,6 +647,10 @@ def purchase_detail(actor_id, *, branch_id, purchase_id):
     lines = list(invoice.lines.select_related('variant__product', 'lot', 'position').order_by('line_number'))
     reversal = PurchaseInvoice.objects.filter(reverses=invoice).first()
     has_reversal = reversal is not None
+    from .payments import effective_payments
+    has_payments=effective_payments(invoice.pk).exists()
+    from .returns import effective_returns
+    has_returns=effective_returns(invoice.pk).exists()
 
     entry = getattr(invoice, 'posted_entry', None)
     journal_data = None
@@ -661,7 +691,8 @@ def purchase_detail(actor_id, *, branch_id, purchase_id):
         is_reversal=invoice.reverses_id is not None,
         reverses_id=invoice.reverses_id,
         reversal_id=reversal.pk if reversal else None,
-        can_reverse=not invoice.reverses_id and not has_reversal,
+        can_reverse=not invoice.reverses_id and not has_reversal and not has_payments and not has_returns,
+        has_effective_payments=has_payments,
         lines=[
             dict(
                 id=l.pk,

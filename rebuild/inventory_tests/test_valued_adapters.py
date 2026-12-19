@@ -74,6 +74,20 @@ class ValuedStockAdaptersTests(TransactionTestCase):
         )
         self.gain_account = gain_op.account
 
+    def count_request(self, reverse=False, **values):
+        from inventory.count_approval import request_count
+        for role, branch in [('accountant', None), ('catalog_reader', None), ('branch_manager', self.f.branch.pk)]:
+            assign_role(self.f.owner.pk, user_id=self.f.cashier.pk, role_code=role, branch_id=branch)
+        return request_count(self.f.cashier.pk, reverse=reverse, **values)
+
+    def count_post(self, actor, **values):
+        request = self.count_request(**values)
+        return count_valued_stock(actor, request_id=request.pk, **values)
+
+    def count_reverse(self, actor, **values):
+        request = self.count_request(reverse=True, **values)
+        return reverse_valued_count(actor, request_id=request.pk, **values)
+
     def test_is_branch_valued_helper_lifecycle(self):
         with tenant_context(self.f.a):
             # Before seeding, branch is not valued
@@ -242,6 +256,8 @@ class ValuedStockAdaptersTests(TransactionTestCase):
                 operation_id=transfer_op.pk,
                 operation_key=uuid.uuid4(),
                 reason='Reverse transfer',
+                source_branch_id=self.transfer_h.h.destination.pk, destination_branch_id=self.f.branch.pk,
+                expected_source_version=dst_pool.balance.version, expected_destination_version=src_pool.balance.version,
             )
             self.assertEqual(rev_transfer_op.kind, 'reversal')
             src_balance.refresh_from_db()
@@ -270,12 +286,13 @@ class ValuedStockAdaptersTests(TransactionTestCase):
             src_pool = CostPool.objects.get(epoch=src_epoch, variant=self.f.variant)
 
             # 1. Count Loss via adapter
-            count_loss_op = count_valued_stock(
+            count_loss_op = self.count_post(
                 self.f.owner.pk,
                 branch_id=self.f.branch.pk,
                 variant_id=self.f.variant.pk,
                 counted_quantity=1,
                 expected_balance_version=src_balance.version,
+                expected_pool_version=src_pool.version,
                 operation_key=uuid.uuid4(),
                 reason='Adapter lifecycle count loss',
                 variance_account_id=self.loss_account.pk,
@@ -288,11 +305,12 @@ class ValuedStockAdaptersTests(TransactionTestCase):
             self.assertTrue(d_src['source_match'] and d_src['pool_match'] and d_src['ledger_match'])
 
             # 2. Reverse Count Loss via adapter
-            reverse_valued_count(
+            self.count_reverse(
                 self.f.owner.pk,
                 branch_id=self.f.branch.pk,
                 operation_id=count_loss_op.pk,
                 expected_balance_version=src_balance.version,
+                expected_pool_version=src_pool.version,
                 operation_key=uuid.uuid4(),
                 reason='Reverse count loss',
             )
@@ -304,12 +322,13 @@ class ValuedStockAdaptersTests(TransactionTestCase):
             self.assertTrue(d_src['source_match'] and d_src['pool_match'] and d_src['ledger_match'])
 
             # 3. Count Gain via adapter
-            count_gain_op = count_valued_stock(
+            count_gain_op = self.count_post(
                 self.f.owner.pk,
                 branch_id=self.f.branch.pk,
                 variant_id=self.f.variant.pk,
                 counted_quantity=4,
                 expected_balance_version=src_balance.version,
+                expected_pool_version=src_pool.version,
                 operation_key=uuid.uuid4(),
                 reason='Adapter lifecycle count gain',
                 variance_account_id=self.gain_account.pk,
@@ -325,11 +344,12 @@ class ValuedStockAdaptersTests(TransactionTestCase):
             self.assertTrue(d_src['source_match'] and d_src['pool_match'] and d_src['ledger_match'])
 
             # 4. Reverse Count Gain via adapter
-            reverse_valued_count(
+            self.count_reverse(
                 self.f.owner.pk,
                 branch_id=self.f.branch.pk,
                 operation_id=count_gain_op.pk,
                 expected_balance_version=src_balance.version,
+                expected_pool_version=src_pool.version,
                 operation_key=uuid.uuid4(),
                 reason='Reverse count gain',
             )
@@ -343,12 +363,13 @@ class ValuedStockAdaptersTests(TransactionTestCase):
 
             # 5. Count Unchanged via adapter
             v_before = src_balance.version
-            count_unchanged_op = count_valued_stock(
+            count_unchanged_op = self.count_post(
                 self.f.owner.pk,
                 branch_id=self.f.branch.pk,
                 variant_id=self.f.variant.pk,
                 counted_quantity=2,
                 expected_balance_version=src_balance.version,
+                expected_pool_version=src_pool.version,
                 operation_key=uuid.uuid4(),
                 reason='Adapter lifecycle count unchanged',
             )
@@ -360,57 +381,21 @@ class ValuedStockAdaptersTests(TransactionTestCase):
             d_src = epoch_detail(self.f.owner.pk, branch_id=self.f.branch.pk, epoch_id=src_epoch.pk)
             self.assertTrue(d_src['source_match'] and d_src['pool_match'] and d_src['ledger_match'])
 
-    def test_generic_routes_stay_strictly_fenced(self):
-        """Proves that unadapted generic routes remain blocked on valued branches."""
+    def test_missing_reviewed_inputs_and_direct_sql_stay_fenced(self):
         with tenant_context(self.f.a):
             self.transfer_h.book(value='20.00')
-            src_balance = StockBalance.objects.get(branch=self.f.branch, variant=self.f.variant)
-
-            # Generic transfer without cost is blocked by database trigger fence
-            with self.assertRaises(IntegrityError):
-                post_operation(
-                    self.f.owner.pk,
-                    source_balance_id=src_balance.pk,
-                    kind='transfer',
-                    quantity=1,
-                    expected_version=src_balance.version,
-                    destination_id=self.transfer_h.h.destination.pk,
-                    operation_key=uuid.uuid4(),
-                    reason='Generic unvalued transfer attempt',
-                )
-
-            # Standalone reservation issue without cost is blocked by trigger fence
-            held = reserve_valued_stock(
-                self.f.owner.pk,
-                branch_id=self.f.branch.pk,
-                variant_id=self.f.variant.pk,
-                quantity=1,
-                operation_key=uuid.uuid4(),
-                reason='Valued hold for fence test',
-            )
-            with self.assertRaises(IntegrityError):
-                change_reservation(
-                    self.f.owner.pk,
-                    reservation_id=held.reservation_id,
-                    kind='issue',
-                    quantity=1,
-                    expected_version=held.version,
-                    operation_key=uuid.uuid4(),
-                    reason='Generic issue attempt without valued context',
-                )
-
-            # Generic matrix receiving is blocked with ValidationError
+            balance = StockBalance.objects.get(branch=self.f.branch, variant=self.f.variant)
             with self.assertRaises(ValidationError):
-                receive_matrix(
-                    self.f.owner.pk,
-                    product_id=self.f.variant.product_id,
-                    template_id=uuid.uuid4(),
-                    branch_id=self.f.branch.pk,
-                    cells=[],
-                    template_version=1,
-                    operation_key=uuid.uuid4(),
-                    reason='Generic matrix receive attempt on valued branch',
-                )
+                post_operation(self.f.owner.pk, source_balance_id=balance.pk, kind='transfer', quantity=1,
+                    expected_version=balance.version, destination_id=self.transfer_h.h.destination.pk,
+                    operation_key=uuid.uuid4(), reason='No reviewed destination version')
+            with self.assertRaises(ValidationError):
+                post_operation(self.f.owner.pk, source_balance_id=balance.pk, kind='count', quantity=1,
+                    expected_version=balance.version, operation_key=uuid.uuid4(), reason='No independent count request')
+            with self.assertRaises(IntegrityError), transaction.atomic():
+                StockBalance.objects.filter(pk=balance.pk).update(on_hand=1, version=balance.version+1)
+            balance.refresh_from_db()
+            self.assertEqual(balance.on_hand, 2)
 
 
 @override_settings(

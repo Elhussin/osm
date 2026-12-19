@@ -22,3 +22,6 @@
 - Concurrency, idempotency, atomicity, and rollback proofs.
 - Restricted SQL runtime role cannot directly insert or modify count source tables.
 - Migration safe round-trip preserving history.
+
+
+2026-11-25 correction: T256/T257 retain their private writer scope and do not establish the user's independent approval requirement. ADR0105 supersedes the incomplete approval contract: immutable CountRequest, a different authorized actor for each quantity/value variance (also zero-value quantity changes and correction), strict saved post-count versions and current-period correction, atomic source/stock/pool/JE/audit completion and native request binding. The restricted runtime can INSERT only a fully backed source completed through these guards; this is not permission for an unbacked SQL insert or broad source UPDATE. Old records retain null approval links without manufactured backfill. Public cutover remains subject to ADR0104 and exact corrective verification evidence.

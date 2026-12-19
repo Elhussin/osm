@@ -31,7 +31,39 @@ try {
     if ($RefreshInventory) { $csv | Set-Content -LiteralPath $target -Encoding utf8 }
     if (-not (Test-Path -LiteralPath $target)) { throw 'Inventory missing; run with -RefreshInventory.' }
     $actual = @(Get-Content -LiteralPath $target)
-    if (Compare-Object $csv $actual -SyncWindow 0) { throw 'Inventory is stale; review changes and refresh.' }
+    # CSV row ordering depends on the host culture. Compare the complete
+    # classified records by an ordinal path key, without rewriting the inventory.
+    function Test-SameInventory($ExpectedRows, $ActualRows) {
+        $indexed = [System.Collections.Generic.Dictionary[string,object]]::new([StringComparer]::Ordinal)
+        foreach ($entry in $ActualRows) {
+            if (-not $entry.path -or $indexed.ContainsKey($entry.path)) { return $false }
+            $indexed.Add($entry.path, $entry)
+        }
+        if ($indexed.Count -ne @($ExpectedRows).Count) { return $false }
+        foreach ($entry in $ExpectedRows) {
+            if (-not $indexed.ContainsKey($entry.path)) { return $false }
+            $saved = $indexed[$entry.path]
+            foreach ($field in @('category','disposition','review_by')) {
+                if ($entry.$field -cne $saved.$field) { return $false }
+            }
+        }
+        return $true
+    }
+    $parsed = @($actual | ConvertFrom-Csv)
+    if ($parsed.Count -eq 0 -or ((@($parsed[0].PSObject.Properties.Name) -join '|') -cne 'path|category|disposition|review_by')) {
+        throw 'Unexpected inventory columns.'
+    }
+    if (-not (Test-SameInventory $rows $parsed)) { throw 'Inventory is stale; review changed paths or classifications before refresh.' }
+    $sample = @(
+        [pscustomobject]@{path='a';category='one';disposition='keep';review_by='R03'},
+        [pscustomobject]@{path='b';category='two';disposition='review';review_by='R04'}
+    )
+    if (-not (Test-SameInventory $sample @($sample[1],$sample[0]))) { throw 'Inventory ordering boundary failed.' }
+    if ((Test-SameInventory $sample @($sample[0],$sample[0])) -or
+        (Test-SameInventory $sample @($sample[0])) -or
+        (Test-SameInventory $sample @($sample[0],[pscustomobject]@{path='b';category='changed';disposition='review';review_by='R04'}))) {
+        throw 'Inventory duplicate, deletion or classification boundary failed.'
+    }
     foreach ($row in $rows) {
         if ($row.review_by -notmatch '^R\d{2}$' -or -not $row.disposition) { throw "Unclassified file: $($row.path)" }
     }
@@ -64,6 +96,6 @@ try {
     foreach ($fixture in $fixtures) {
         if ((Get-Disposition $fixture.path)[1] -ne $fixture.expected) { throw "Classification failed: $($fixture.path)" }
     }
-    Write-Output "PASS: $($rows.Count) tracked legacy files classified; 10 source-linked acceptance specifications; 6 classification boundary checks."
+    Write-Output "PASS: $($rows.Count) tracked legacy files classified; 10 source-linked acceptance specifications; 6 classification and 4 inventory comparison boundary checks."
     Write-Output 'LIMIT: static discovery checks only; no ERP business scenario was executed.'
 } finally { Pop-Location }

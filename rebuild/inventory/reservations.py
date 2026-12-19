@@ -1,11 +1,11 @@
 """Explicit stock workflow; all writers share AccessLock with receipts and grants."""
 import uuid
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from access.authorization import require, visible_branches
 from access.services import lock_access, audit
 from .matrix import digest
-from .models import StockBalance, StockMovement, StockReservation, ReservationEvent
+from .models import StockBalance, StockMovement, StockReservation, ReservationEvent, CostValueEvent
 from .tracking import check_stockable, position_for, snapshot, change_position
 
 
@@ -67,6 +67,12 @@ def _event(actor_id, reservation, balance, *, kind, quantity, key, fingerprint, 
 def reserve_stock(actor_id, *, branch_id, variant_id, quantity, operation_key, reason, reference="", position_id=None):
     lock_access()
     _authorize(actor_id, branch_id, "stock.reserve")
+    from .valued_adapters import is_branch_valued, reserve_valued_stock
+    prior = ReservationEvent.objects.filter(operation_key=operation_key, reservation__branch_id=branch_id).first()
+    typed = prior and CostValueEvent.objects.filter(reservation_event=prior, sealed=True).exists()
+    if typed or (prior is None and is_branch_valued(branch_id)):
+        return reserve_valued_stock(actor_id, branch_id=branch_id, variant_id=variant_id, quantity=quantity,
+            operation_key=operation_key, reason=reason, reference=reference, position_id=position_id)
     return _reserve_stock(actor_id, branch_id=branch_id, variant_id=variant_id, quantity=quantity, operation_key=operation_key, reason=reason, reference=reference, position_id=position_id)
 
 
@@ -100,7 +106,10 @@ def _reserve_stock(actor_id, *, branch_id, variant_id, quantity, operation_key, 
 @transaction.atomic
 def change_reservation(actor_id, *, reservation_id, kind, expected_version, operation_key, reason, quantity=None, issue_id=None):
     lock_access()
-    reservation = StockReservation.objects.get(pk=reservation_id)
+    require(actor_id, 'catalog.read')
+    reservation = reservations_for(actor_id).filter(pk=reservation_id).first()
+    if reservation is None:
+        raise PermissionDenied
     _authorize(actor_id, reservation.branch_id, "stock.reverse" if kind == "reverse_issue" else "stock.issue" if kind == "issue" else "stock.reserve")
     from sales.models import OrderHold
     from django.db import connection
@@ -110,6 +119,24 @@ def change_reservation(actor_id, *, reservation_id, kind, expected_version, oper
         has_orders = cursor.fetchone()[0] is not None
     if has_orders and OrderHold.objects.filter(reservation_id=reservation_id).exists():
         raise ValidationError("الحجز مرتبط بطلب بيع؛ استخدم مسار المبيعات.")
+    from .valued_adapters import is_branch_valued, release_valued_stock, cancel_valued_stock, issue_valued_stock, reverse_valued_issue
+    prior = ReservationEvent.objects.filter(operation_key=operation_key, reservation=reservation).first()
+    typed = prior and CostValueEvent.objects.filter(reservation_event=prior, sealed=True).exists()
+    typed_issue = kind == 'reverse_issue' and CostValueEvent.objects.filter(reservation_event_id=issue_id,
+        reservation_event__reservation=reservation, sealed=True).exists()
+    if typed or typed_issue or (prior is None and is_branch_valued(reservation.branch_id)):
+        if kind == "release":
+            return release_valued_stock(actor_id, reservation_id=reservation_id, quantity=quantity,
+                expected_version=expected_version, operation_key=operation_key, reason=reason)
+        elif kind == "cancel":
+            return cancel_valued_stock(actor_id, reservation_id=reservation_id,
+                expected_version=expected_version, operation_key=operation_key, reason=reason)
+        elif kind == "issue":
+            return issue_valued_stock(actor_id, branch_id=reservation.branch_id, reservation_id=reservation_id,
+                quantity=quantity, expected_version=expected_version, operation_key=operation_key, reason=reason)
+        elif kind == "reverse_issue":
+            return reverse_valued_issue(actor_id, branch_id=reservation.branch_id, reservation_id=reservation_id,
+                issue_id=issue_id, expected_version=expected_version, operation_key=operation_key, reason=reason)
     return _change_reservation(actor_id, reservation_id=reservation_id, kind=kind, expected_version=expected_version, operation_key=operation_key, reason=reason, quantity=quantity, issue_id=issue_id)
 
 

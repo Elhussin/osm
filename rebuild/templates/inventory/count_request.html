@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% block content %}
+<header class="page-heading"><div><h1 id="page-title" tabindex="-1">{{ title }}</h1><p>{{ count_request.branch.name }} · <bdi>{{ review.sku }}</bdi></p></div></header>
+<section class="panel padded">
+<p>{% include 'inventory/tracking_identity.html' %}</p>
+<p class="notice">طلب محفوظ. كل فرق يغيّر الكمية أو القيمة يحتاج اعتماد موظف مخوّل آخر، ويُرفض الترحيل إذا تغيرت الأرصدة أو بيانات المراجعة. لا يغيّر حفظ الطلب المخزون أو الحسابات.</p>
+<dl><dt>العدد السابق</dt><dd>{{ review.quantity_before }}</dd><dt>العدد المعدود</dt><dd>{{ review.counted_quantity }}</dd><dt>فرق الكمية</dt><dd><bdi>{{ review.quantity_delta }}</bdi></dd>
+{% if review.pool %}<dt>قيمة المخزون قبل / بعد</dt><dd><bdi>{{ review.pool.value_before }} / {{ review.pool.value_after }}</bdi> ريال</dd>
+<dt>إصدار الرصيد / التكلفة</dt><dd><bdi>{{ review.pool.balance_version }} / {{ review.pool.version }}</bdi></dd>
+<dt>حساب الفروقات</dt><dd>{{ review.variance_account.code|default:'—' }} {{ review.variance_account.name }}</dd>
+{% if review.gain_reason %}<dt>قيمة الاقتناء المحفوظة</dt><dd>{{ review.gain_value }} ريال</dd><dt>شرح قيمة الاقتناء</dt><dd>{{ review.gain_reason }}</dd>{% endif %}
+{% else %}<dt>إصدار الرصيد</dt><dd>{{ review.balance_version }}</dd>{% endif %}
+<dt>السبب</dt><dd>{{ count_request.intent.reason }}</dd></dl>
+{% if posted %}<p class="notice">تم الاعتماد. <a href="{% url 'stock-operation' posted.pk %}">فتح العملية المحفوظة</a></p>
+{% elif can_approve %}<form method="post">{% csrf_token %}{% include 'workspace/fields.html' %}<button class="button button-primary">اعتماد الطلب وترحيله</button></form>
+{% else %}<p>أنت مسجل الطلب؛ أرسل رابط هذه الصفحة إلى موظف آخر مخوّل لمراجعته واعتماده.</p>{% endif %}
+</section><p><a class="text-link" href="{% url 'stock-operations' %}">العودة إلى التحويل والجرد</a></p>
+{% endblock %}

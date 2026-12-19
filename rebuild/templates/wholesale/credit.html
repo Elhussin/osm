@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block content %}
+<header class="page-heading"><h1>{% if releasing %}تحرير حجز الائتمان{% else %}مراجعة حجز الائتمان{% endif %}</h1><a href="{% url 'trade-order' branch_id customer_id order_id %}">العودة إلى الطلب</a></header>
+<section class="panel padded"><h2>{{ order.snapshot.customer.data.name }}</h2><p>مبلغ الطلب النهائي <strong><bdi class="money">{{ order.payable|floatformat:'2u' }} SAR</bdi></strong></p>
+{% if releasing %}<p>سيُحرر الحجز ويُلغى الطلب مع حفظ السجل والمبالغ الأصلية.</p>{% else %}<p>يُحجز المبلغ من حد العميل الموحد عبر الفروع. هذه موافقة ائتمانية للطلب؛ لا تصدر فاتورة ولا تحجز أو تسلّم مخزونًا.</p>{% endif %}
+{% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
+{% if eligible %}<form method="post" class="supplier-form">{% csrf_token %}{{ form.as_p }}<button class="button button-primary" type="submit">{% if releasing %}تحرير الحجز وإلغاء الطلب{% else %}اعتماد وحجز الائتمان{% endif %}</button></form>{% else %}<p>أعد مراجعة المسودة أو الشروط قبل المتابعة.</p>{% endif %}</section>
+{% endblock %}

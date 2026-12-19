@@ -89,6 +89,8 @@ class StockReceipt(models.Model):
 
 
 class StockMovement(models.Model):
+    trade_return = models.OneToOneField("wholesale.TradeReturn", null=True, on_delete=models.PROTECT, related_name="movement")
+    purchase_return = models.OneToOneField("purchasing.PurchaseReturn", null=True, on_delete=models.PROTECT, related_name="movement")
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     receipt = models.ForeignKey(StockReceipt, null=True, on_delete=models.PROTECT, related_name="movements")
     reservation_event = models.OneToOneField("ReservationEvent", null=True, on_delete=models.PROTECT, related_name="movement")
@@ -105,11 +107,12 @@ class StockMovement(models.Model):
     variant_snapshot = models.JSONField()
 
     class Meta:
-        constraints = [models.CheckConstraint(condition=Q(receipt__isnull=False, reservation_event__isnull=True, operation__isnull=True, sale_return_line__isnull=True, purchase_line__isnull=True) | Q(receipt__isnull=True, reservation_event__isnull=False, operation__isnull=True, sale_return_line__isnull=True, purchase_line__isnull=True) | Q(receipt__isnull=True, reservation_event__isnull=True, operation__isnull=False, sale_return_line__isnull=True, purchase_line__isnull=True) | Q(receipt__isnull=True, reservation_event__isnull=True, operation__isnull=True, sale_return_line__isnull=False, purchase_line__isnull=True) | Q(receipt__isnull=True, reservation_event__isnull=True, operation__isnull=True, sale_return_line__isnull=True, purchase_line__isnull=False), name="inventory_movement_one_source"), models.UniqueConstraint(fields=["operation", "branch", "variant"], name="inventory_operation_branch_variant"), models.UniqueConstraint(fields=["receipt", "variant"], name="inventory_document_variant_unique"), models.CheckConstraint(condition=~Q(delta=0) & Q(before__gte=0, after__gte=0, reserved_after__gte=0) & Q(after=F("before") + F("delta")) & Q(reserved_after__lte=F("after")), name="inventory_movement_consistent")]
+        constraints = [models.CheckConstraint(condition=((((Q(receipt__isnull=False, reservation_event__isnull=True, operation__isnull=True, sale_return_line__isnull=True, purchase_line__isnull=True) | Q(receipt__isnull=True, reservation_event__isnull=False, operation__isnull=True, sale_return_line__isnull=True, purchase_line__isnull=True) | Q(receipt__isnull=True, reservation_event__isnull=True, operation__isnull=False, sale_return_line__isnull=True, purchase_line__isnull=True) | Q(receipt__isnull=True, reservation_event__isnull=True, operation__isnull=True, sale_return_line__isnull=False, purchase_line__isnull=True) | Q(receipt__isnull=True, reservation_event__isnull=True, operation__isnull=True, sale_return_line__isnull=True, purchase_line__isnull=False)) & Q(purchase_return__isnull=True)) | (Q(purchase_return__isnull=False,receipt__isnull=True,reservation_event__isnull=True,operation__isnull=True,sale_return_line__isnull=True,purchase_line__isnull=True))) & Q(trade_return__isnull=True)) | Q(trade_return__isnull=False,receipt__isnull=True,reservation_event__isnull=True,sale_return_line__isnull=True,operation__isnull=True,purchase_line__isnull=True,purchase_return__isnull=True), name="inventory_movement_one_source"), models.UniqueConstraint(fields=["operation", "branch", "variant"], name="inventory_operation_branch_variant"), models.UniqueConstraint(fields=["receipt", "variant"], name="inventory_document_variant_unique"), models.CheckConstraint(condition=~Q(delta=0) & Q(before__gte=0, after__gte=0, reserved_after__gte=0) & Q(after=F("before") + F("delta")) & Q(reserved_after__lte=F("after")), name="inventory_movement_consistent")]
 
 
 class StockOperation(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    count_request = models.OneToOneField('CountRequest', null=True, on_delete=models.PROTECT, related_name='stock_posting')
     kind = models.CharField(max_length=16, choices=[("transfer", "تحويل مخزون"), ("count", "جرد مخزون"), ("reversal", "عكس عملية مخزون")])
     source = models.ForeignKey("access.Branch", on_delete=models.PROTECT, related_name="stock_operations_from")
     destination = models.ForeignKey("access.Branch", null=True, on_delete=models.PROTECT, related_name="stock_operations_to")
@@ -254,6 +257,63 @@ class CostEpoch(models.Model):
     sealed = models.BooleanField(default=False)
 
 
+class CostBookSegment(models.Model):
+    """Future linked history container; all database writes remain fenced."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    epoch = models.ForeignKey(CostEpoch, on_delete=models.PROTECT, related_name='book_segments')
+    ordinal = models.PositiveBigIntegerField()
+    predecessor = models.OneToOneField('self', null=True, blank=True, on_delete=models.PROTECT, related_name='successor')
+    first_sequence = models.PositiveBigIntegerField()
+    last_sequence = models.PositiveBigIntegerField(null=True, blank=True)
+    closed = models.BooleanField(default=False)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['epoch', 'ordinal'], name='inventory_segment_epoch_ordinal'),
+            models.CheckConstraint(condition=Q(ordinal__gt=0, first_sequence__gt=0), name='inventory_segment_positive'),
+            models.CheckConstraint(condition=~Q(predecessor=F('id')), name='inventory_segment_no_self'),
+            models.CheckConstraint(condition=Q(closed=False, last_sequence__isnull=True) |
+                Q(closed=True, last_sequence__isnull=False, last_sequence__gte=F('first_sequence')),
+                name='inventory_segment_range'),
+        ]
+
+
+class CostBookEventOrder(models.Model):
+    """No historic order is inferred or assigned by this storage migration."""
+    event = models.OneToOneField('CostValueEvent', primary_key=True, serialize=False, on_delete=models.PROTECT)
+    epoch = models.ForeignKey(CostEpoch, on_delete=models.PROTECT, related_name='book_event_order')
+    segment = models.ForeignKey(CostBookSegment, on_delete=models.PROTECT, related_name='ordered_events')
+    sequence = models.PositiveBigIntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['epoch', 'sequence'], name='inventory_event_order_epoch_seq'),
+            models.CheckConstraint(condition=Q(sequence__gt=0), name='inventory_event_order_positive'),
+        ]
+
+
+class CostBookProgress(models.Model):
+    """Closed storage only; populated metadata never establishes authority."""
+    epoch = models.OneToOneField(CostEpoch, primary_key=True, serialize=False, on_delete=models.PROTECT, related_name='book_progress')
+    last_order = models.OneToOneField(CostBookEventOrder, null=True, blank=True, on_delete=models.PROTECT, related_name='progress_head')
+    last_closed_segment = models.OneToOneField(CostBookSegment, null=True, blank=True, on_delete=models.PROTECT, related_name='progress_head')
+    verified_sequence = models.PositiveBigIntegerField(default=0)
+    verified_events = models.PositiveBigIntegerField(default=0)
+    verified_lines = models.PositiveBigIntegerField(default=0)
+    revision = models.PositiveBigIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=Q(revision__gt=0), name='inventory_book_progress_revision'),
+            models.CheckConstraint(condition=Q(verified_sequence=F('verified_events')), name='inventory_book_progress_count'),
+            models.CheckConstraint(condition=Q(verified_sequence=0, verified_lines=0, last_order__isnull=True,
+                last_closed_segment__isnull=True) | Q(verified_sequence__gt=0, last_order__isnull=False),
+                name='inventory_book_progress_shape'),
+        ]
+
+
 class CostPool(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     epoch = models.ForeignKey(CostEpoch, on_delete=models.PROTECT, related_name="pools")
@@ -276,6 +336,8 @@ class CostPool(models.Model):
 
 
 class CostValueEvent(models.Model):
+    trade_return = models.OneToOneField("wholesale.TradeReturn", null=True, on_delete=models.PROTECT, related_name="cost_event")
+    purchase_return = models.OneToOneField("purchasing.PurchaseReturn", null=True, on_delete=models.PROTECT, related_name="cost_event")
     transfer = models.ForeignKey('CostTransfer', null=True, on_delete=models.PROTECT, related_name='events')
     transfer_side = models.CharField(max_length=11, null=True, choices=[('source','المصدر'),('destination','الوجهة')])
     cost_count = models.ForeignKey('CostCount', null=True, on_delete=models.PROTECT, related_name='events')
@@ -300,10 +362,12 @@ class CostValueEvent(models.Model):
 
     class Meta:
         indexes = [models.Index(fields=["delivery"],condition=Q(delivery__isnull=False,sealed=False),name="inventory_pending_delivery"), models.Index(fields=["reservation_event"],condition=Q(reservation_event__isnull=False,sealed=False),name="inventory_pending_reservation")]
-        constraints = [models.CheckConstraint(condition=((Q(source__isnull=False,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True,purchase__isnull=True) | Q(source__isnull=True,empty_source__isnull=False,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True,purchase__isnull=True) | Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=False,reservation_event__isnull=True,sale_return__isnull=True,purchase__isnull=True) | Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=False,sale_return__isnull=True,purchase__isnull=True) | Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=False,purchase__isnull=True) | Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True,purchase__isnull=False)) & Q(transfer__isnull=True, transfer_side__isnull=True, cost_count__isnull=True)) | (Q(source__isnull=True, empty_source__isnull=True, delivery__isnull=True, reservation_event__isnull=True, sale_return__isnull=True, purchase__isnull=True, transfer__isnull=False, cost_count__isnull=True) & Q(transfer_side__in=['source','destination'])) | (Q(source__isnull=True, empty_source__isnull=True, delivery__isnull=True, reservation_event__isnull=True, sale_return__isnull=True, purchase__isnull=True, transfer__isnull=True, transfer_side__isnull=True, cost_count__isnull=False)), name="inventory_value_event_one_source"), models.CheckConstraint(condition=Q(reservation_event__isnull=True,reservation_snapshot__isnull=True)|Q(reservation_event__isnull=False,reservation_snapshot__isnull=False),name="inventory_reservation_snapshot"), models.UniqueConstraint(fields=['transfer','transfer_side'],name='inventory_transfer_event_side'), models.CheckConstraint(condition=Q(order_event__isnull=True,order_hold__isnull=True)|Q(order_event__isnull=False,order_hold__isnull=False,reservation_event__isnull=False),name="inventory_reservation_owner"), models.UniqueConstraint(fields=["order_event","order_hold"],name="inventory_order_hold_source"), models.CheckConstraint(condition=Q(sale_return__isnull=True,return_snapshot__isnull=True)|Q(sale_return__isnull=False,return_snapshot__isnull=False),name="inventory_return_snapshot")]
+        constraints = [models.CheckConstraint(condition=((((((Q(source__isnull=False,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True,purchase__isnull=True) | Q(source__isnull=True,empty_source__isnull=False,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True,purchase__isnull=True) | Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=False,reservation_event__isnull=True,sale_return__isnull=True,purchase__isnull=True) | Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=False,sale_return__isnull=True,purchase__isnull=True) | Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=False,purchase__isnull=True) | Q(source__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True,purchase__isnull=False)) & Q(transfer__isnull=True, transfer_side__isnull=True, cost_count__isnull=True)) | (Q(source__isnull=True, empty_source__isnull=True, delivery__isnull=True, reservation_event__isnull=True, sale_return__isnull=True, purchase__isnull=True, transfer__isnull=False, cost_count__isnull=True) & Q(transfer_side__in=['source','destination'])) | (Q(source__isnull=True, empty_source__isnull=True, delivery__isnull=True, reservation_event__isnull=True, sale_return__isnull=True, purchase__isnull=True, transfer__isnull=True, transfer_side__isnull=True, cost_count__isnull=False))) & Q(purchase_return__isnull=True)) | (Q(purchase_return__isnull=False,purchase__isnull=True,source__isnull=True,empty_source__isnull=True,delivery__isnull=True,sale_return__isnull=True,reservation_event__isnull=True,transfer__isnull=True,transfer_side__isnull=True,cost_count__isnull=True))) & Q(trade_return__isnull=True)) | Q(trade_return__isnull=False,source__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True,purchase__isnull=True,transfer__isnull=True,transfer_side__isnull=True,cost_count__isnull=True,purchase_return__isnull=True,order_event__isnull=True,order_hold__isnull=True,reservation_snapshot__isnull=True,delivery_snapshot__isnull=True,return_snapshot__isnull=True), name="inventory_value_event_one_source"), models.CheckConstraint(condition=Q(reservation_event__isnull=True,reservation_snapshot__isnull=True)|Q(reservation_event__isnull=False,reservation_snapshot__isnull=False),name="inventory_reservation_snapshot"), models.UniqueConstraint(fields=['transfer','transfer_side'],name='inventory_transfer_event_side'), models.CheckConstraint(condition=Q(order_event__isnull=True,order_hold__isnull=True)|Q(order_event__isnull=False,order_hold__isnull=False,reservation_event__isnull=False),name="inventory_reservation_owner"), models.UniqueConstraint(fields=["order_event","order_hold"],name="inventory_order_hold_source"), models.CheckConstraint(condition=Q(sale_return__isnull=True,return_snapshot__isnull=True)|Q(sale_return__isnull=False,return_snapshot__isnull=False),name="inventory_return_snapshot")]
 
 
 class CostValueLine(models.Model):
+    trade_return = models.OneToOneField("wholesale.TradeReturn", null=True, on_delete=models.PROTECT, related_name="value_line")
+    purchase_return = models.OneToOneField("purchasing.PurchaseReturn", null=True, on_delete=models.PROTECT, related_name="value_line")
     transfer = models.ForeignKey('CostTransfer', null=True, on_delete=models.PROTECT, related_name='value_lines')
     cost_count = models.ForeignKey('CostCount', null=True, on_delete=models.PROTECT, related_name='value_lines')
     purchase = models.ForeignKey('purchasing.PurchaseInvoice', null=True, on_delete=models.PROTECT, related_name='cost_value_lines')
@@ -325,7 +389,7 @@ class CostValueLine(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["event", "pool"], name="inventory_value_event_pool"),
-            models.CheckConstraint(condition=((Q(source_line__isnull=False,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True,purchase__isnull=True) | Q(source_line__isnull=True,empty_source__isnull=False,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True,purchase__isnull=True) | Q(source_line__isnull=True,empty_source__isnull=True,delivery__isnull=False,reservation_event__isnull=True,sale_return__isnull=True,purchase__isnull=True) | Q(source_line__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=False,sale_return__isnull=True,purchase__isnull=True) | Q(source_line__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=False,purchase__isnull=True) | Q(source_line__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True,purchase__isnull=False)) & Q(transfer__isnull=True, cost_count__isnull=True)) | (Q(source_line__isnull=True, empty_source__isnull=True, delivery__isnull=True, reservation_event__isnull=True, sale_return__isnull=True, purchase__isnull=True, transfer__isnull=False, cost_count__isnull=True)) | (Q(source_line__isnull=True, empty_source__isnull=True, delivery__isnull=True, reservation_event__isnull=True, sale_return__isnull=True, purchase__isnull=True, transfer__isnull=True, cost_count__isnull=False)), name="inventory_value_line_one_source"),
+            models.CheckConstraint(condition=((((((Q(source_line__isnull=False,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True,purchase__isnull=True) | Q(source_line__isnull=True,empty_source__isnull=False,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True,purchase__isnull=True) | Q(source_line__isnull=True,empty_source__isnull=True,delivery__isnull=False,reservation_event__isnull=True,sale_return__isnull=True,purchase__isnull=True) | Q(source_line__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=False,sale_return__isnull=True,purchase__isnull=True) | Q(source_line__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=False,purchase__isnull=True) | Q(source_line__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True,purchase__isnull=False)) & Q(transfer__isnull=True, cost_count__isnull=True)) | (Q(source_line__isnull=True, empty_source__isnull=True, delivery__isnull=True, reservation_event__isnull=True, sale_return__isnull=True, purchase__isnull=True, transfer__isnull=False, cost_count__isnull=True)) | (Q(source_line__isnull=True, empty_source__isnull=True, delivery__isnull=True, reservation_event__isnull=True, sale_return__isnull=True, purchase__isnull=True, transfer__isnull=True, cost_count__isnull=False))) & Q(purchase_return__isnull=True)) | (Q(purchase_return__isnull=False,purchase__isnull=True,source_line__isnull=True,empty_source__isnull=True,delivery__isnull=True,sale_return__isnull=True,reservation_event__isnull=True,transfer__isnull=True,cost_count__isnull=True))) & Q(trade_return__isnull=True)) | Q(trade_return__isnull=False,source_line__isnull=True,empty_source__isnull=True,delivery__isnull=True,reservation_event__isnull=True,sale_return__isnull=True,purchase__isnull=True,transfer__isnull=True,cost_count__isnull=True,purchase_return__isnull=True), name="inventory_value_line_one_source"),
             models.CheckConstraint(condition=Q(before_quantity__gte=0, after_quantity__gte=0,
                 before_value__gte=0, after_value__gte=0, after_version=F("before_version")+1), name="inventory_value_line_valid")]
 
@@ -448,6 +512,7 @@ class CostCount(models.Model):
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     created_at = models.DateTimeField(auto_now_add=True)
     sealed = models.BooleanField(default=False)
+    request = models.OneToOneField('CountRequest', null=True, on_delete=models.PROTECT, related_name='posting')
 
     class Meta:
         constraints = [
@@ -460,3 +525,18 @@ class CostCount(models.Model):
                 name='inventory_count_identity'
             )
         ]
+
+
+class CountRequest(models.Model):
+    """Immutable reviewed count intent; its posting records the independent approver.
+
+    Old CostCount rows keep a null request. New rows require one in PostgreSQL.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    branch = models.ForeignKey('access.Branch', on_delete=models.PROTECT)
+    intent = models.JSONField()
+    review_snapshot = models.JSONField()
+    operation_key = models.UUIDField(unique=True)
+    payload_digest = models.CharField(max_length=64)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)

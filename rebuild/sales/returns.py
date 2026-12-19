@@ -161,10 +161,31 @@ def _reverse_sale_return(actor_id,*,return_id,shift_id,operation_key,reason,cove
     return document
 
 
+@transaction.atomic
 def post_sale_return(actor_id,*,delivery_id,shift_id,lines,operation_key,reason,expected_version=None):
+    lock_access()
+    delivery=_source(actor_id,delivery_id)
+    from inventory.valued_adapters import is_branch_valued, post_valued_return
+    from inventory.models import CostValueEvent
+    previous = SaleReturn.objects.filter(operation_key=operation_key, delivery=delivery).first()
+    typed = previous and CostValueEvent.objects.filter(sale_return=previous, sealed=True).exists()
+    if typed or (previous is None and is_branch_valued(delivery.invoice.order.branch_id)):
+        return post_valued_return(actor_id, delivery_id=delivery_id, shift_id=shift_id, lines=lines,
+            operation_key=operation_key, reason=reason, expected_version=expected_version)
     return _post_sale_return(actor_id,delivery_id=delivery_id,shift_id=shift_id,lines=lines,
         operation_key=operation_key,reason=reason,expected_version=expected_version)
 
 
+@transaction.atomic
 def reverse_sale_return(actor_id,*,return_id,shift_id,operation_key,reason):
+    lock_access()
+    try: original=SaleReturn.objects.filter(invoice__in=invoices_for(actor_id)).select_related('delivery','invoice').get(pk=return_id)
+    except (SaleReturn.DoesNotExist,ValueError,ValidationError): raise PermissionDenied from None
+    from inventory.valued_adapters import is_branch_valued, reverse_valued_return
+    from inventory.models import CostValueEvent
+    previous = SaleReturn.objects.filter(operation_key=operation_key, invoice_id=original.invoice_id).first()
+    typed_original = CostValueEvent.objects.filter(sale_return=original, sealed=True).exists()
+    if typed_original or (previous is None and is_branch_valued(original.invoice.branch_id)):
+        return reverse_valued_return(actor_id, return_id=return_id, shift_id=shift_id,
+            operation_key=operation_key, reason=reason)
     return _reverse_sale_return(actor_id,return_id=return_id,shift_id=shift_id,operation_key=operation_key,reason=reason)

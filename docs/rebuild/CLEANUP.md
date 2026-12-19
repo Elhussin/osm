@@ -83,3 +83,12 @@
 2026-11-11 — R10-M01: لا حذف ملفات أو تغيير legacy. تطبيق sales وترحيله الأول جديدان في rebuild، دون نسخ بيانات/أسرار/وسائط/ترحيلات قديمة. إرجاع ترحيل sales في اختبار تاريخ معزول فقط ليس عملية تنظيف أو تعديل قاعدة legacy.
 
 2026-11-11 — R10-M02: لا حذف ملفات أو تغيير legacy. أضيف sales.0002/0003 مع حفظ0001 وتاريخه؛ الرجوع إلى0001 في اختبار مخطط صناعي خال من الورديات ثم إعادة التطبيق يثبت حفظ الصناديق وأحداثها، وليس تنظيفًا أو تغييرًا لقاعدة فعلية.
+
+
+2026-11-25 — ADR0104/ADR0105: consolidated duplicate PositionOperationForm logic into shared explicit OperationForm with server-selected tracked identity, after checking its references. No files, migrations, legacy/domain code, media or environment data deleted. All781 legacy inventory records/classifications match; no RefreshInventory used. Discovery boundary and affected PostgreSQL/HTTP checks recorded in TEST_LOG. Disposable QA test databases only were managed by Django test runner on verified synthetic engines; no legacy reset script or operational DB touched.
+
+
+2026-11-29 ADR0116: no files, existing migrations or legacy/domain data deleted. New dependency coordinators keep existing source constraints until atomic field replacement; no migration cleanup/removal. Test runner manages only its named disposable synthetic PostgreSQL database; source logs/screenshots retained in ignored rebuild/.tools. No inventory refresh or operational reset.
+
+
+2026-11-29 ADR0117: no files, existing migrations, legacy/environment/media/domain data deleted. Additive settlement fields preserve old rows; no migrations removed. Only known synthetic PostgreSQL test schemas/database were managed by Django test runner/MigrationExecutor; native guards stayed active and no production fallback was added. New role/action/event label placement corrected without removing any audit records. No inventory refresh or operational reset.
