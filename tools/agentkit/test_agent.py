@@ -2,10 +2,28 @@ import unittest
 import sys
 import io
 from contextlib import redirect_stdout
-from agent import affected, context, compact
+from agent import ROOT, affected, context, compact
 
 
 class AgentTests(unittest.TestCase):
+    def test_osm_skill_inventory(self):
+        expected = {"osm-" + suffix for suffix in (
+            "accounting database django finish insurance inventory lab optics "
+            "pos review task testing ui zatca"
+        ).split()}
+        skills = ROOT / ".agents" / "skills"
+        self.assertEqual({p.parent.name for p in skills.glob("osm-*/SKILL.md")}, expected)
+        for name in sorted(expected):
+            with self.subTest(skill=name):
+                lines = (skills / name / "SKILL.md").read_text(encoding="utf8").splitlines()
+                self.assertEqual(lines[0], "---")
+                end = lines.index("---", 1)
+                header = lines[1:end]
+                self.assertIn("name: " + name, header)
+                self.assertTrue(any(line.startswith("description: ") and
+                                    line.split(":", 1)[1].strip(" \"'") for line in header))
+                self.assertTrue("".join(lines[end + 1:]).strip())
+
     def setUp(self):
         self.s = dict(next_task="A",next_step="B", tasks=[
             dict(id="A",status="in_progress",steps=[

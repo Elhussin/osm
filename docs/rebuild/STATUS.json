@@ -1,8 +1,10 @@
 {
-  "updated": "2026-11-11",
+  "updated": "2026-12-19",
+  "ai_phase0": {"status": "in_progress", "next": "Verify native skill selection in a fresh session and restore isolated local test infrastructure, then request approval."},
   "current_task": "R10",
   "next_task": "R10",
   "blockers": [
+    "Hold R10-M05 until explicit AI Phase 0 approval. Native skill selection unverified; Docker pipe access denied to this session and PostgreSQL timed out on localhost:55432 before 282 Django and 38 browser tests.",
     "R13: supplied Waseel v2 docs reviewed locally; resolve W01-W07 in docs/rebuild/waseel/REVIEW.md, including claims/customer endpoints, auth response and sandbox activation. Sample credentials have not been used or validated.",
     "R10: device choices Q03-Q04 deferred by user. Q05 register shifts, custody, handover and count review verified in M02; payment-derived cash and reconciliation remain M06. First release is online-only.",
     "R10/R13 ZATCA: Z01-Z06 in docs/rebuild/zatca/REVIEW.md require official XML/data dictionary/API/SDK review, tax classification and provider-environment evidence before invoicing/integration activation; local fiscal profile does not prove compliance.",

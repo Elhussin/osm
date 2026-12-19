@@ -1,0 +1,12 @@
+{
+  "files": {
+    ".agents/skills/hussam-django/SKILL.md": "45becb5174945a85e3c07cb5b6f0941d28d9f8e03936ae35da6216c2415aae3e",
+    ".agents/skills/hussam-docker/SKILL.md": "47c0ffb952d315dcadb98cecf7380f3dd885e048f1401806f15e734be93bea9a",
+    ".agents/skills/hussam-osm/SKILL.md": "40ec5b2ded6129f81bba36940076c55d4a739b59c7fa22547f853681ec9539a8",
+    ".agents/skills/hussam-python/SKILL.md": "ae2ba207aa3e3121e98f7bb404d4ded6f4ef147242023a74a5bee1ff27980f3e",
+    ".agents/skills/hussam-review/SKILL.md": "08e6518beae042ce66b37280d8245850bb8af00333fdb40135aaea870d8e507f",
+    ".hussam/agent.py": "a204a89cee70f0cc9832b0eacbe3648d64a8b062e5353b948d974ce688d1ec80",
+    ".hussam/project.json": "115a3e18c96e18f6cc3655e40e96f658d9f5d6f0136e1586d12b500129465053"
+  },
+  "version": "2.3.0"
+}

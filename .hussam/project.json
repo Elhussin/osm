@@ -1,0 +1,25 @@
+{
+  "checks": [
+    "rebuild pdm run test",
+    "rebuild pdm run test-browser",
+    "rebuild pdm run test-policy"
+  ],
+  "evidence": [
+    "docker-compose.yml",
+    "rebuild/compose.yaml",
+    "rebuild/manage.py",
+    "rebuild/pdm.lock",
+    "rebuild/pyproject.toml"
+  ],
+  "profiles": [
+    "django",
+    "docker",
+    "osm",
+    "python",
+    "review"
+  ],
+  "tools": [
+    "git",
+    "pdm"
+  ]
+}

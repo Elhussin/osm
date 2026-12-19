@@ -1,5 +1,49 @@
 # سجل الاختبارات
 
+## تقرير المرحلة صفر — 2026-12-19 — تحقق جزئي
+
+الفرع codex/ai-phase0. لا يوجد معرّف مستقل لهذه المراجعة ضمن مهام ERP. بقي R10-M05 في الانتظار. لم تُستخدم بيانات إنتاج أو خدمات خارجية.
+
+### إعادة فحص Docker في 2026-12-19
+
+بعد تشغيل Docker أُعيد أمرا version أدناه. تغير الخطأ إلى permission denied على القناتين، وكذلك عند docker --context desktop-linux ps --format '{{.Names}}'. من الجذر أعاد python -c "import socket; print(socket.socket().connect_ex(('127.0.0.1',55432)))" الرمز 10061. لم يتوفر اتصال بقاعدة التطوير، وبقيت اختبارات Django والمتصفح معلقة.
+
+### بعد تشغيل قاعدة التطوير — 2026-12-19
+
+تأكد تطابق إعدادات التطوير المحلية. docker --context desktop-linux version --format '{{.Server.Version}}' رفض الوصول. أعاد فحص المقبس السابق 10060. نجحت إعادة اختبارات AgentKit التسعة وفحص القفل و48 سياسة. نجح فتح صفحة ثابتة داخل Chromium بواسطة Playwright. من rebuild مع PGCONNECT_TIMEOUT=5 وPLAYWRIGHT_BROWSERS_PATH يشير إلى .tools/browsers اكتشف pdm run test عدد 282 واكتشف pdm run test-browser عدد 38. خرج كلاهما برمز 1 بسبب ConnectionTimeout قبل تشغيل الحالات. من الجذر توقف pwsh -NoProfile -File tools/agentkit/check-local-db.ps1 برمز 1 عند فحص الاتصال. يتحقق المشغل من الهدف ويرفض وجود قاعدة اختبار مسبقة قبل كل أمر. لم يتحقق مسار النجاح بعد. لم يتغير حظر M05.
+
+### البيئة وإعادة التشغيل
+
+تعذر تشغيل python العام عبر WindowsApps وفشل PDM العام في ensurepip. نجح استخدام النسخ المحلية الموجودة وفق ADR 0002. من جذر المشروع في PowerShell، للجلسة فقط
+
+    $env:PATH="$pwd\rebuild\.tools\pdm\Scripts;$pwd\rebuild\.venv\Scripts;$env:PATH"
+    $env:PDM_CHECK_UPDATE='false'
+    python -V
+    pdm --version
+    python tools/agentkit/agent.py doctor
+    python tools/agentkit/agent.py brief
+    python tools/agentkit/agent.py plan
+    python tools/agentkit/agent.py measure
+    python -B -m unittest discover -s tools/agentkit
+    python tools/agentkit/agent.py short python -B -m unittest discover -s tools/agentkit
+    git diff --check
+    pwsh -NoProfile -File scripts/check-rebuild.ps1
+    pwsh -NoProfile -File scripts/check-discovery.ps1
+    Set-Location rebuild
+    pdm lock --check
+    pdm run test-policy
+
+Python 3.12.14 يطابق قيد المشروع 3.12، وPDM 2.29.7 مطابق لدليل التشغيل. Git 2.55.0 وPowerShell 7.7.0 متاحان. doctor يفحص المسار فقط. لم يلزم تثبيت حزم جديدة. الأدوات الاختيارية rg وruff وast-grep وpyright وpre-commit وgh غائبة عن PATH. يكفي git grep للبحث الحالي. لا يُنصح بإضافة أدوات تغير الملفات أو تتصل بحسابات خارجية تلقائيًا.
+
+### الأدلة والحدود
+
+- نجحت 8 اختبارات أصلية ثم 9 بعد إضافة فحص الأسماء والترويسات والمحتوى للمهارات الـ14 المتتبعة. لم تظهر مهارات OSM في قائمة هذه الجلسة. يلزم فتح جلسة جديدة من الجذر والتحقق من ظهور الأسماء وتجربة اختيار osm-testing بطلب تخطيط فحوص محلية. لا يثبت فحص الملفات اختيار المهارة.
+- نجح فحص القفل و48 اختبار سياسة وفحص خطة البناء والحصر الثابت لـ781 ملفًا و10 مواصفات و6 فحوص حدود. تحذير NoTypeInformation غير مانع.
+- Docker CLI 29.7.2 مثبت. فشل كل من docker -H npipe:////./pipe/docker_engine version --format '{{.Server.Version}}' وdocker -H npipe:////./pipe/dockerDesktopLinuxEngine version --format '{{.Server.Version}}' لغياب القناتين. لم يُشغّل pdm run test أو pdm run test-browser لعدم توفر PostgreSQL معزول ومتحقق منه. إعادة تشغيلهما بعد تجهيز بيئة RUNBOOK المعزولة مطلوبة. لا تُحتسب نتائج CI القديمة هنا.
+- قبل تحديث الوثائق قارن measure عدد 27021 حرفًا في المراجع مع 1320 في الملخص، بانخفاض 95.1% في طول النص فقط. أظهر plan الحزمة الكاملة عند تغييرات غير مصنفة. نجح short واختبار حفظ رمز الفشل 7 واختصار المخرجات. لا تستخدمه مع الأسرار. لتقدير الوفر الحقيقي قارن التوكنات والزمن والإعادات ونجاح الفحوص لخمس مهام متقاربة قبل وبعد.
+- لا حاجة حالية إلى Serena MCP. يقيّم محليًا على مشروع تجريبي إذا أصبح تتبع الرموز عبر الوحدات مكلفًا. يؤجل Context7 MCP لأن التحقق الحالي لا يحتاج استعلامات توثيق خارجية. لم يُفعّل أي منهما.
+- صُححت إشارة الدليل إلى install.py portable لغياب المثبت. لم يُختبر النقل إلى مستودع آخر.
+
 ## T061 | passed
 Task: R10
 Step: R10-M04
