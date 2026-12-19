@@ -3,11 +3,41 @@ on:
   workflow_dispatch:
   push:
     branches: ['codex/r03-foundation']
-    paths: ['rebuild/sales_tests/test_lensetrack.py', 'rebuild/tests/test_lt_contracts.py', 'docs/rebuild/lensetrack-audit/**', '.github/workflows/lensetrack.yml']
+    paths: ['rebuild/**', 'scripts/lt_handoff.py', 'scripts/check_lt_audit.py', 'docs/rebuild/lensetrack-audit/**', '.github/workflows/lensetrack.yml']
 permissions:
   contents: read
 jobs:
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      business: ${{ steps.decide.outputs.business }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check handoff and evidence links
+        run: |
+          python -m py_compile scripts/lt_handoff.py
+          python scripts/check_lt_audit.py
+          python -m unittest discover -s rebuild/tests -p test_lt_contracts.py -v
+      - name: Check plan and inventory
+        shell: pwsh
+        run: |
+          & ./scripts/check-rebuild.ps1
+          & ./scripts/check-discovery.ps1
+      - id: decide
+        env:
+          PREVIOUS: ${{ github.event.before }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == push ]] && git diff --quiet "$PREVIOUS" HEAD -- rebuild docs/rebuild/lensetrack-audit/cases.json; then
+            echo "business=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "business=true" >> "$GITHUB_OUTPUT"
+          fi
   focused:
+    needs: scope
+    if: needs.scope.outputs.business == 'true'
     timeout-minutes: 35
     runs-on: ubuntu-latest
     services:
@@ -42,14 +72,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Portable audit checks
-        run: python -m unittest discover -s tests -p test_lt_contracts.py -v
-      - name: Project documentation and inventory
-        shell: pwsh
-        working-directory: .
-        run: |
-          & ./scripts/check-rebuild.ps1
-          & ./scripts/check-discovery.ps1
       - name: Prepare isolated PostgreSQL tests
         run: |
           python -m pip install pdm==2.29.7
