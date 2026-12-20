@@ -64,3 +64,14 @@ class AgentTests(unittest.TestCase):
     def test_success(self):
         with redirect_stdout(io.StringIO()):
             self.assertEqual(compact([sys.executable,"-c","pass"]),0)
+
+    def test_handoff_preserves_current_subtask(self):
+        self.s["next_work"] = "Retained source evidence"
+        self.assertEqual(context(self.s)["work"], self.s["next_work"])
+
+    def test_commercial_coverage(self):
+        from agent import CONFIG, read
+        cfg = read(CONFIG)
+        for path in ("rebuild/wholesale/orders.py", "rebuild/purchasing/example.py",
+                     "rebuild/inventory/example.py", "unknown/module.py"):
+            self.assertIn("wholesale_tests", affected([path], cfg["map"], cfg["full"]))

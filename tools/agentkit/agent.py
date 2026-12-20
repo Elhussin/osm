@@ -25,7 +25,7 @@ def context(state):
     missing += [k for k in item.get("depends_on_steps", []) if steps[k]["status"] != "done"]
     return dict(updated=state.get("updated"), current=state.get("current_task"),
                 next=item["id"], title=item.get("title"), status=item["status"],
-                unmet=missing, blockers=state.get("blockers", []))
+                work=state.get("next_work"), unmet=missing, blockers=state.get("blockers", []))
 
 
 def git(*args):

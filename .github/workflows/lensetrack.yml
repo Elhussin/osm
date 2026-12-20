@@ -2,8 +2,8 @@ name: Lensetrack isolated regressions
 on:
   workflow_dispatch:
   push:
-    branches: ['codex/r03-foundation']
-    paths: ['rebuild/**', 'scripts/lt_handoff.py', 'scripts/check_lt_audit.py', 'docs/rebuild/lensetrack-audit/**', '.github/workflows/lensetrack.yml']
+    branches: ['codex/r03-foundation', 'codex/osm-integration']
+    paths: ['rebuild/**', 'tools/agentkit/**', 'AGENTS.md', '.agents/skills/**', 'scripts/lt_handoff.py', 'scripts/check_lt_audit.py', 'docs/rebuild/lensetrack-audit/**', '.github/workflows/lensetrack.yml']
 permissions:
   contents: read
 jobs:
@@ -19,6 +19,10 @@ jobs:
       - name: Check handoff and evidence links
         run: |
           python -m py_compile scripts/lt_handoff.py
+          if [ -f tools/agentkit/test_agent.py ]; then
+            python -B -m unittest discover -s tools/agentkit -v
+            python tools/agentkit/agent.py brief > /dev/null
+          fi
           python scripts/check_lt_audit.py
           python -m unittest discover -s rebuild/tests -p test_lt_contracts.py -v
       - name: Check plan and inventory
@@ -30,7 +34,7 @@ jobs:
         env:
           PREVIOUS: ${{ github.event.before }}
         run: |
-          if [[ "$GITHUB_EVENT_NAME" == push ]] && git diff --quiet "$PREVIOUS" HEAD -- rebuild docs/rebuild/lensetrack-audit/cases.json; then
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_NAME" != codex/osm-integration ]] && git diff --quiet "$PREVIOUS" HEAD -- rebuild docs/rebuild/lensetrack-audit/cases.json; then
             echo "business=false" >> "$GITHUB_OUTPUT"
           else
             echo "business=true" >> "$GITHUB_OUTPUT"
