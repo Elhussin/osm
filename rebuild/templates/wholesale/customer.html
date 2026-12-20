@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block content %}
+<header class="page-heading"><div><h1 id="page-title" tabindex="-1">ملف العميل التجاري</h1><p>{{ data.name }} · <bdi>{{ code }}</bdi></p></div><a class="text-link" href="{% url 'trade-customers' %}?branch={{ branch_id }}">عملاء الجملة</a></header>
+<section class="panel padded"><h2>بيانات التعامل</h2><dl class="details"><dt>الحالة</dt><dd>{% if data.active %}نشط{% else %}معطل{% endif %}</dd><dt>الهاتف</dt><dd><bdi>{{ data.phone|default:'—' }}</bdi></dd><dt>البريد</dt><dd><bdi>{{ data.email|default:'—' }}</bdi></dd><dt>العنوان التجاري</dt><dd>{{ data.address|default:'—' }}</dd><dt>المرجع الضريبي</dt><dd><bdi>{{ data.tax_reference|default:'—' }}</bdi></dd></dl></section>
+<section class="panel padded separated"><h2>شروط التعامل</h2><p>{% if credit_enabled %}شروط الآجل نشطة{% else %}الآجل موقوف{% endif %}</p><p>أيام الاستحقاق {{ payment_days }}</p>{% if can_view_credit %}<p>الحد الموحد للعميل <strong><bdi class="money" dir="ltr">{{ credit_limit|floatformat:'2u' }} SAR</bdi></strong></p>{% endif %}<p>الحد موحد عبر الفروع المصرح بها، والتجاوز والمتأخرات يمنعان اعتماد آجل جديد.</p><p>إصدار الملف {{ version }}</p>
+{% if can_manage %}<a class="button button-primary" href="{% url 'trade-customer-edit' id %}">تعديل العميل وشروطه</a>{% endif %}</section>
+{% if can_price %}<p><a class="button button-primary" href="{% url 'trade-prices' branch_id id %}">أسعار عميل الجملة</a></p>{% endif %}
+{% if can_orders %}<p><a class="button button-primary" href="{% url 'trade-orders' branch_id id %}">طلبات الجملة الآجلة</a></p>{% endif %}
+{% if can_statement %}<p><a class="button" href="{% url 'trade-statement' branch_id id %}">مستحقات عميل الجملة</a></p>{% endif %}
+{% if history %}<section class="panel padded separated"><h2>الإصدارات المتاحة ضمن صلاحياتك</h2>{% for row in history %}<p>الإصدار {{ row.version }} · {{ row.created_at|date:'Y-m-d H:i' }} · {{ row.reason }}</p>{% endfor %}</section>{% endif %}
+{% endblock %}

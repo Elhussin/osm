@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block content %}
+<header class="page-heading"><h1>سند تحصيل جملة</h1><a href="{% url 'trade-invoice' branch_id customer_id receipt.invoice_id %}">العودة إلى الفاتورة</a></header>
+<section class="panel padded"><h2><bdi>TC-{{ receipt.posted_entry.number }}</bdi> · {{ receipt.reference }}</h2><dl class="details">
+<dt>مبلغ التحصيل</dt><dd><strong><bdi class="money">{{ receipt.amount|floatformat:'2u' }} SAR</bdi></strong></dd><dt>التاريخ</dt><dd><bdi>{{ receipt.collected_on|date:'Y-m-d' }}</bdi></dd>
+<dt>المصدر</dt><dd>{% if receipt.source_kind == 'bank' %}بنك{% else %}خزينة مستقلة{% endif %} · <bdi>{{ receipt.snapshot.bank.code }}</bdi> · {{ receipt.snapshot.bank.name }}</dd>
+<dt>حساب الذمة المحفوظ</dt><dd><bdi>{{ receipt.snapshot.receivable.code }}</bdi> · {{ receipt.snapshot.receivable.name }}</dd>
+<dt>المتبقي على الفاتورة الآن</dt><dd><bdi class="money">{{ remaining|floatformat:'2u' }} SAR</bdi></dd></dl>
+<p><a href="{% url 'journal-entry' receipt.posted_entry.id %}">قيد سند التحصيل</a></p>
+{% if correction %}<p class="notice">صحح سند التحصيل بقيد عكسي محفوظ <bdi>TC-{{ correction.posted_entry.number }}</bdi>.</p>{% elif can_reverse %}<p>تصحيح السند يعكس القيد بالحسابات المحفوظة ويعيد المبلغ إلى المتبقي. يلزم توفر الرصيد الدفتري في المصدر.</p><form method="post" action="{% url 'trade-collection-reverse' branch_id customer_id receipt.id %}" class="supplier-form">{% csrf_token %}{{ form.as_p }}<button class="button" type="submit">تصحيح سند التحصيل</button></form>{% endif %}</section>
+{% endblock %}

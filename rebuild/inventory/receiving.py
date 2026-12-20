@@ -10,6 +10,7 @@ from .models import StockBalance, StockLot, StockPosition, StockReceipt, StockMo
 from .operations import _number
 from .matrix import digest
 from .tracking import check_stockable, change_position, snapshot, MAX_BALANCE
+from .receipt_boundary import require_unvalued_receipt_branch
 
 
 @transaction.atomic
@@ -37,6 +38,7 @@ def receive_stock(actor_id, *, branch_id, variant_id, quantity, operation_key, r
         if previous.payload_digest != fingerprint:
             raise ValidationError("مفتاح العملية مستخدم بطلب مختلف.")
         return previous
+    require_unvalued_receipt_branch(branch_id)
     variant = Variant.objects.select_related("product").get(pk=variant_id)
     check_stockable(variant)
     position = None

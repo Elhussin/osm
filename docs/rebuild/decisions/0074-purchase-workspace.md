@@ -1,0 +1,17 @@
+# ADR0074 — Purchase draft workspace and current preview comparison
+
+2026-11-17; R11-M04 UI after ADR0073/T163. Dependencies M03 and purchase_draft_core are done. This adapter uses existing services; no model, migration, permission template, dependency or financial writer changes.
+
+## Contract and acceptance
+
+Dedicated branch list, create/edit, archived revision/detail, cancel and live preview screens. Live company/branch purchase.read plus supplier.read precede lookup/count; prepare additionally requires purchase.prepare/catalog.read/stock.read; preview also cost.read/ledger.read. Actor and branch come from authenticated context/path, supplier is immutable on edit. Accountant reads saved commercial snapshots without current stock/catalog queries or input choices. Superuser implies no ERP access. Reauthorize historical request recovery and terminal cancellation.
+
+Supplier/catalog hints are bounded to100, exact codes can be entered beyond the hints. No selling-price cost default. Explicit VAT-exclusive six-decimal unit cost, integer exact-unit quantity, line discount, declared supplier VAT and unverified proposed treatment/evidence reuse ADR0073. Unknown acquisition value remains unknown. Server add-row works without JavaScript, preserving raw values, request UUID and expected version; management bounds1–40 and all-deleted rows reject. Every POST including add and preview requires CSRF. Cancellation needs explicit confirmation/reason; exact historical save/cancel recovery never re-applies old state. Saved versions and current state are displayed separately.
+
+List/history paginate20 records; count/filter only authorized branch. Paging reflects only bounded q/state, never arbitrary parameters/tokens. Archived versions cannot launch current preview/cancel. Current version is required for preview. Signed comparison receipt expires after900 seconds and binds actor/company/branch/draft/version plus materialized result digest. It exists only in POST hidden fields, never query strings/history/logs. MAC/shape/binding/expiry failures reject. Changed current stock/setup/readiness yields a visible warning and fresh read-only results, never silent approval. This receipt grants no posting authority or reservation. All previews retain can_post=false, stock/journal effects=false and tax_verified=false; opening freeze remains intact.
+
+Acceptance requires real PostgreSQL HTTP save/edit/history/cancel/replay/failure/permission/tenant/live withdrawal and CSRF cases, exact no-side-effect comparisons, readonly accountant query checks, tampered/expired/other-source/stale preview receipt and changed stock comparison, paging/redaction. Real desktop1440 and phone390 with JavaScript disabled exercise server add, save, preview/recheck, revise, history, independent accountant and cancel; inspect rendered screenshots. Retain core/runtime/opening/setup regressions. Tests and outcomes are recorded in T164 after execution; files alone do not establish acceptance.
+
+## Next boundary
+
+M05 must introduce a source-aware operating value book, atomic supplier invoice+receipt+payable and company/supplier/normalized invoice-reference uniqueness, tax review, all R08/R10 valued receipt/issue/transfer/count/reversal/delivery/return/COGS adapters, old-unvalued handling, runtime SQL/concurrency/reconciliation and readiness evidence before releasing frozen branches. No flag bypass, invented zero or historical COGS rewrite. Q17 supplier funding/Q18 credit remain later decisions. No official ZATCA/Waseel or full-suite/hosted acceptance inferred.

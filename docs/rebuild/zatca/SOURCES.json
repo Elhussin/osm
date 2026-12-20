@@ -1,8 +1,8 @@
 {
-  "checked_on": "2026-11-11",
+  "checked_on": "2026-11-14",
   "source_page": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/Pages/E-Invoice-specifications.aspx",
   "page_update_displayed": "2026-01-12",
-  "scope": "Selected retail amount and category rules mapped in CALCULATION_RULES.md for M03. No product classification approval, complete XML validation, SDK execution, sandbox or compliance evidence.",
+  "scope": "Selected XML1.2 type, buyer, amount, unit and temporal rules reviewed for M05. Deterministic candidates and explicit document definitions implemented. Real local SDK3.0.8 controls include successful standard cases and a signed noncanonical legacy-time QA specimen; canonical simplified UTC signing and negative rounding remain unverified/rejected. No provider or compliance evidence. Selected official EGS/security lifecycle reviewed2026-11-12; identity registry and test-only generation claims implemented under ADR0030–0032; canonical hashing independently verified in T084/ADR0033. No actual counter allocation or credential/signing implementation.",
   "files": [
     {
       "id": "ZS06",
@@ -32,6 +32,175 @@
         "Introduction!B9:C14",
         "Data dictionary!A1:AB153"
       ]
+    },
+    {
+      "id": "ZS03",
+      "name": "Electronic Invoice Security Features Implementation Standards",
+      "url": "https://zatca.gov.sa/ar/E-Invoicing/SystemsDevelopers/Documents/20230519_ZATCA_Electronic_Invoice_Security_Features_Implementation_Standards_vF.pdf",
+      "document_version": "1.2",
+      "document_date": "2023-05-19",
+      "pages": 27,
+      "bytes": 737722,
+      "sha256": "9049935ee34f9d491c592151506984944d036b5f946f77b443321bf580e704d4",
+      "local_cache": "rebuild/.tools/zatca-reference/security-standard-20230519.pdf",
+      "review_scope": "Text review sections2.1 pp6-8,2.2.1 pp9-13,CSR fields pp15-17,2.3.3 pp20-21 and3 p25. No complete CSR/signature/QR validation. See EGS_CONTRACT.md."
+    },
+    {
+      "id": "ZS02",
+      "name": "Detailed Guidelines for E-Invoicing",
+      "url": "https://www.zatca.gov.sa/en/e-invoicing/introduction/guidelines/documents/e-invoicing_detailed__guideline.pdf",
+      "document_version": "2",
+      "document_date": "2023-05",
+      "pages": 66,
+      "bytes": 1095156,
+      "sha256": "55b7dfb481b8732078ee8fa6264a42a7293ac555b0682a8458a75f634e4ff2e4",
+      "local_cache": "rebuild/.tools/zatca-reference/detailed-guideline-202305.pdf",
+      "review_scope": "Text review section6.5 pp34-35 and FAQ pp61-63 for single chain, nonresettable counter and rejected generation preservation. Not full legal/API review."
+    },
+    {
+      "id": "ZS08",
+      "name": "E-invoicing Detailed Technical Guidelines",
+      "url": "https://zatca.gov.sa/en/E-Invoicing/Introduction/Guidelines/Documents/E-invoicing-Detailed-Technical-Guideline.pdf",
+      "document_version": "2",
+      "document_date": "2022-11",
+      "checked_on": "2026-11-14",
+      "pages": 81,
+      "bytes": 3986582,
+      "sha256": "313393cc506191449fab44e2db1a930801676d172f214533e1995ca91e2487ab",
+      "local_cache": "rebuild/.tools/zatca-reference/detailed-technical-checked-20261114.pdf",
+      "review_scope": "Selected text pp48-50,70-72,77-78 for generation vs delivery, rejected sequence and correction identity/date, unknown outcomes/duplicates and303 exception. Visual review pp48/78. Fresh official download after web-reader timeouts; cover Nov2022 is not an upgrade of ZS02 May2023. No current API/sandbox/issuer approval. See COMPLETION_CHECKPOINTS.md."
     }
-  ]
+  ],
+  "local_sdk": {
+    "version": "3.0.8",
+    "provenance": "User-supplied local archive directory; authenticity/currentness not established",
+    "cli_sha256": "e0a250bf8871d085ef616ad9865dae70a19c2d3a83d40517a8808561bf403bf2",
+    "report": "SDK_LOCAL_REVIEW.md",
+    "raw_files_committed": false,
+    "sample_keys_used": false,
+    "validation_scope": "See SDK_COMPATIBILITY.md, SDK_308_CONTROLS.json and SDK_308_STRICT.json. Strict command blocked; compatibility controls12/13 expectations met, negative rounding rejected; canonical_simplified_signature_verified=false. User confirmed no newer SDK available and asked to proceed documenting gap.",
+    "controls_report": "SDK_308_CONTROLS.json",
+    "strict_report": "SDK_308_STRICT.json"
+  },
+  "integration_sandbox": {
+    "url": "https://sandbox.zatca.gov.sa/IntegrationSandbox",
+    "checked_on": "2026-11-11",
+    "web_fetch": "HTTP403",
+    "current_openapi_contract_verified": false,
+    "connection_tested": false,
+    "report": "SANDBOX_PLAN.md"
+  },
+  "security_page": {
+    "url": "https://zatca.gov.sa/en/E-Invoicing/SystemsDevelopers/Pages/Security-Requirements.aspx",
+    "page_update_displayed": "2026-08-10",
+    "review": "Still links 19 May2023 Security Features v1.2; selected sections only, not current API or certificate verification."
+  },
+  "canonical_hash_review": {
+    "date": "2026-11-12",
+    "decision": "ADR0033",
+    "evidence": "T084 / HASH_CONTROLS.json",
+    "scope": "ZS03 sections2.3.3 and3: exclusions and C14N1.1 URI. Hash only, not signing/provider compliance.",
+    "primary_references": [
+      "https://www.w3.org/TR/xml-c14n11/",
+      "https://gnome.pages.gitlab.gnome.org/libxml2/xmllint.html",
+      "https://github.com/tiran/defusedxml/blob/main/defusedxml/minidom.py"
+    ]
+  },
+  "stamp_primitive_review": {
+    "date": "2026-11-12",
+    "decision": "ADR0038",
+    "evidence": "T089",
+    "scope": "ZS03 p13 ECDSA256/SHA256 and p14 P-256 certificate table. Explicit curve subset and preflight are application restrictions, not full provider certificate profile. No XAdES/PKIX/revocation evidence.",
+    "references": [
+      "https://cryptography.io/en/48.0.1/hazmat/primitives/asymmetric/ec/",
+      "https://cryptography.io/en/48.0.1/x509/reference/",
+      "https://docs.openssl.org/3.0/man1/openssl-pkeyutl/"
+    ]
+  },
+  "signed_info_review": {
+    "date": "2026-11-12",
+    "decision": "ADR0039",
+    "evidence": "T090 / SDK_308_SIGNED_INFO.json",
+    "scope": "ZS03 pp19-21 SignedInfo/reference type; W3C XMLDSig1.1 sections3.2.2 and6.4.3 signature coverage and fixed-width ECDSA representation. Restricted mathematical verification only, not full references/XAdES/schema/trust.",
+    "primary_references": [
+      "https://www.w3.org/TR/xmldsig-core1/",
+      "https://www.w3.org/TR/xml-c14n11/"
+    ]
+  },
+  "reference_verification_review": {
+    "date": "2026-11-12",
+    "decision": "ADR0040",
+    "evidence": "T091",
+    "scope": "Restricted reference digest and leaf/time binding only. ZS03 pp20-22 and W3C3.2.1/6.6.3; leading-// recipe versus relative filtering not silently equated. Not full provider profile or chain trust.",
+    "etsi_schema": {
+      "url": "https://uri.etsi.org/01903/v1.3.2/XAdES01903v132-201601.xsd",
+      "bytes": 24094,
+      "sha256": "5d491d4031fc98cdc2b515810c70578e9c52dfdc132f1ffa4a267a51084fcb68",
+      "review_scope": "SigningCertificateV2/CertDigest namespace/type definition only, not full schema validation"
+    },
+    "primary_references": [
+      "https://www.w3.org/TR/xmldsig-core1/",
+      "https://uri.etsi.org/01903/v1.3.2/"
+    ],
+    "independent_tool": "xmlsec1 1.2.37-2 (OpenSSL); local --help-verify primary CLI documentation"
+  },
+  "signature_policy_review": {
+    "date": "2026-11-12",
+    "decision": "ADR0041",
+    "evidence": "T093",
+    "scope": "ZS03 p22 explicit policy/DataObjectFormat and ETSI201601 schema types. Expected policy identifier/hash binding only, not provider approval. Independent SignedProperties fragment schema controls, not full invoice/UBL XSD.",
+    "policy_example": {
+      "identifier": "https://zatca.gov.sa/ar/E-Invoicing/SystemsDevelopers/Documents/20230519_ZATCA_Electronic_Invoice_Security_Features_Implementation_Standards_vF.pdf",
+      "sha256": "9049935ee34f9d491c592151506984944d036b5f946f77b443321bf580e704d4",
+      "policy_approval_verified": false
+    },
+    "xmlsig_schema": {
+      "url": "https://www.w3.org/TR/2008/REC-xmldsig-core-20080610/xmldsig-core-schema.xsd",
+      "bytes": 10293,
+      "sha256": "35cf8197da812c85e40d57891b35c94187569ed474a2dac813ce5090dafcd35c",
+      "resolution": "ETSI import resolved by explicit local XML catalog under --nonet; original schema bytes unchanged"
+    },
+    "primary_references": [
+      "https://uri.etsi.org/01903/v1.3.2/",
+      "https://uri.etsi.org/01903/v1.3.2/XAdES01903v132-201601.xsd",
+      "https://www.w3.org/TR/xmldsig-core1/"
+    ]
+  },
+  "ubl_envelope_schema_review": {
+    "date": "2026-11-13",
+    "decision": "ADR0042",
+    "evidence": "T094 / UBL_SCHEMA_PROFILES.json",
+    "scope": "OASIS UBL2.1 sections5.2/5.3/6.2 scaffold/context; actual full-document XSD diagnostics only. Does not claim full ETSI semantics, provider approval, KSA/EN, QR or PKIX.",
+    "primary_references": [
+      "https://docs.oasis-open.org/ubl/os-UBL-2.1/UBL-2.1.html",
+      "https://gnome.pages.gitlab.gnome.org/libxml2/xmllint.html"
+    ],
+    "original_schema_tree_sha256": "105440b9be6e3d817dfe8ba1bfba3fc968064c1c6cbb8841209b13dc1244db02",
+    "qa_derived_schema_tree_sha256": "b066b615332444c26e3e08912f99561a16c3c3afc48e57eccae464965be6a8b1",
+    "provider_profile_approved": false
+  },
+  "qr_transport_review": {
+    "date": "2026-11-13",
+    "source": "ZS03",
+    "pages": [
+      25,
+      26
+    ],
+    "section": "4.1",
+    "live_fetch": "502; pinned existing PDF and extracted text reviewed; SHA256 unchanged",
+    "scope": "Strict TLV transport and trusted byte matching only; cryptographic representation and source derivation remain unverified",
+    "report": "QR_TRANSPORT.md",
+    "provider_profile_approved": false
+  },
+  "qr_source_review": {
+    "date": "2026-11-13",
+    "source": "ZS03",
+    "pages": [
+      25,
+      26
+    ],
+    "scope": "Existing pinned source reviewed; raw hash32bytes and tag meanings. Explicit QA profile only; signature-over-SignedInfo association does not prove separate signature over tag6, nor provider wire representation.",
+    "report": "QR_SOURCE.md",
+    "provider_profile_approved": false
+  }
 }

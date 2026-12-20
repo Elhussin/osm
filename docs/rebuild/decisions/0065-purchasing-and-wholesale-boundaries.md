@@ -1,0 +1,39 @@
+# ADR0065 — R11 staged procurement and wholesale boundaries
+
+2026-11-16. Discovery/planning task R11-M01 follows locally completed R10/T145; it implements no supplier, purchasing or credit-sale feature. User chose: goods receipt and supplier invoice together only. A posted purchase is one atomic source for quantities/tracking, supplier payable and balanced journal; no standalone goods receipt awaiting an invoice, GRNI workflow or asynchronous stock/accounting posting is introduced. Partial fulfillment, if later supported against an order, must use separate combined invoice+receipt documents for each quantity; do not treat stock-only R08 receipts as purchase invoices.
+
+## Evidence reviewed
+
+| Source and anchor | Finding and disposition |
+|---|---|
+| osmBack/apps/crm/models.py — class Customer, supplier choice | Supplier is a customer subtype with mandatory personal identifier; preserve commercial intent, do not reuse medical customer or require personal identity for a supplier. |
+| osmBack/apps/sales/models.py — class Invoice, INVOICE_TYPES | Purchase/return_purchase and due_date exist as labels, not proof of a complete payable/receipt workflow. Build explicit sources and transitions. |
+| osmBack/apps/sales/models.py — class Payment, apply_payment | save side effects can duplicate payment. Never copy; immutable settlement/allocation services and inverse records instead. |
+| osmBack/apps/products/models/inventory.py — average_cost, update_average_cost | Reference code attempts average cost. Not an approved valuation method or reliable opening ledger; retain as knowledge only. |
+| rebuild/inventory/receiving.py — receive_stock | Real quantity/tracking receipt, permissions/idempotency/audit; no acquisition cost/payable/JE source. Reuse private validated primitives after source-aware design, never call standalone receipt and append an unprotected JE. |
+| rebuild/catalog/services.py — quote_price | Existing wholesale channel and customer/branch/general/quantity priority with conflict rejection. Reuse resolver; quotes remain SAR/tax-exclusive and are not authority to post a sale. |
+| rebuild/finance/models.py — class JournalEntry | Explicit sale/payment/return sources already protected by SQL. Add new purchase/settlement sources with forward guards; never overload manual drafts or sale invoice sources. |
+| rebuild/access/policy.py — ROLES, ALL_ACTIONS | No supplier/purchase/credit actions yet. Add reviewed immutable templates and policy/DB/HTTP proofs in functional slices; ledger.post or superuser never becomes implicit purchasing permission. |
+
+## Domain contracts
+
+- Supplier identity belongs to one tenant, separate from clinical customers and auth identity. Stable normalized code, legal/display name, active/versioned commercial contact/tax/address data; history in document snapshots. Supplier can serve several explicitly authorized branches. Company-wide commercial identity must not expose other-branch balances, purchases, banking or medical details. Deactivate, do not delete posted references. No automatic merging by tax/contact values.
+- Each purchase draft selects one supplier, one branch, SAR and explicit stockable variants/units, quantities, unit costs, discounts and tax evidence. Receiving lot/expiry/serial follows existing identities. Confirmation rechecks live authorization, supplier/branch/item state, period/mappings and exact totals under locks; immutable combined document, movement(s), JE, payable source, numbering and audit commit together. Retry fingerprint/counters/concurrency and restricted runtime guards are acceptance, not implementation options.
+- Price and cost are separate: never reuse catalog selling price as acquisition cost. Existing quantity-only stock and R10 sales have no accepted inventory valuation/COGS source; M03 must define opening valuation and forward accounting reconciliation. Do not default old quantities to zero cost, rewrite posted sale JEs or infer historic COGS. Valuation method, opening date/approved costs, returned cost identity and rounding residuals remain decisions before cost posting.
+- Input-tax recoverability/account mappings and supplier tax facts need their own reviewed contract before posting. Supplier document VAT does not automatically imply recoverability or ZATCA issuance authority. No official tax conclusions made by this plan.
+- Settlement references exact payable source and immutable allocations; partial payments cannot exceed open balance, same-key replay cannot duplicate cash/bank effects, and auditable inverse cannot orphan allocations. First funding method is decided before M06; retail cash custody is not automatically a company supplier-payment account.
+- Wholesale customer terms are commercial, separately scoped from clinical access. Reuse existing wholesale price rules without changing retail tax-inclusive input or R10 cash delivery policy. Credit limits/overdue policy, shared exposure scope, order reservation of exposure, approval and collection allocation require a prior decision and concurrency proof; do not add a boolean bypass to cash delivery.
+- Returns preserve original quantity, tracking, paid/remaining amounts and original cost basis; stock must be available and supplier credit/refund separately identified. Posted source reversal cannot duplicate a return. External fiscal gates remain R13 for all sale documents.
+
+## Scope and staging
+
+R11_CHECKLIST.md and STATUS.json define M01–M09. First functional slice M02 is supplier directory and its dedicated permission/UI contract only; it must not create payable, stock or opening balances. M03 resolves valuation and mappings before M04–M06 buying. M07 may design commercial credit terms after supplier/access foundations; M08 depends on both purchase reconciliation and credit-policy acceptance. M09 closes R11 only with real PostgreSQL and browser composed cycles. No raw legacy migrations, media, secrets or data copied; no cleanup deletions justified by this review.
+
+SAR and existing unit/tracking limits are the starting inherited boundaries. Foreign currency, exchange differences, landed-cost distribution, import tax, drop shipping, independent pre-invoice receiving and multi-step AP approvals need explicit future scope; do not silently implement them. Open decisions are recorded, not guessed into financial code. This ADR is architecture planning, not evidence of compliance or working procurement.
+
+
+2026-11-28 amendment: [ADR0110](0110-purchase-source-fence-and-functional-progression.md) separates M06 functional prerequisites (accepted supplier directory plus combined purchase core/workspace/source fence) from unfinished M05 full scale/prefix/cutover acceptance. Q17 remains required before payment writing; no production or capacity gate is removed.
+
+2026-11-29 amendment: [ADR0118](0118-commercial-customers-and-shared-credit-policy.md) resolves Q18 to one tenant-wide commercial-customer limit and hard blocking for exceeded credit or any unpaid overdue invoice, without employee overrides. M07 uses an independent commercial directory, explicit branch scope and versioned owner terms. Clinical PriceRule.customer cannot represent a trade customer; next increment adds a typed commercial scope sharing the existing priority/conflict algorithm. M08 must prove actual exposure reservation/transfer/collection and cross-branch concurrency before credit approval; the retail fully-paid delivery rule stays intact.
+
+2026-11-29 progression: typed commercial pricing adapter and dedicated screen accepted T326 under ADR0118. M07 complete locally for terms/prices/exposure policy; M08 is next for actual credit-sale source/due balances/allocated collection. Customer-specific medical PriceRule.customer remains untouched; trade_customer is an explicitly separate FK. Existing retail paid-first delivery and official publication gates remain intact.

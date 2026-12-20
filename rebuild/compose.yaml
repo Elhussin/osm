@@ -1,7 +1,53 @@
 name: optics-rebuild
+x-app-environment: &app-environment
+  OSM_REBUILD_ENVIRONMENT: development
+  OSM_REBUILD_SECRET_KEY: ${OSM_REBUILD_SECRET_KEY:?Initialize rebuild/.env first}
+  OSM_REBUILD_ALLOWED_HOSTS: ${OSM_REBUILD_ALLOWED_HOSTS:-localhost,127.0.0.1,tenant-a.localhost,tenant-b.localhost}
+  OSM_REBUILD_DB_NAME: optics_rebuild_dev
+  OSM_REBUILD_DB_HOST: db
+  OSM_REBUILD_DB_PORT: "5432"
+  OSM_REBUILD_RUNTIME_DB_PASSWORD: ${OSM_REBUILD_RUNTIME_DB_PASSWORD:?Initialize runtime password}
+  OSM_REBUILD_INVITE_DELIVERY: ${OSM_REBUILD_INVITE_DELIVERY:-manual}
+  OSM_REBUILD_SMTP_HOST: ${OSM_REBUILD_SMTP_HOST:-}
+  OSM_REBUILD_SMTP_PORT: ${OSM_REBUILD_SMTP_PORT:-587}
+  OSM_REBUILD_SMTP_USER: ${OSM_REBUILD_SMTP_USER:-}
+  OSM_REBUILD_SMTP_PASSWORD: ${OSM_REBUILD_SMTP_PASSWORD:-}
+  OSM_REBUILD_SMTP_FROM: ${OSM_REBUILD_SMTP_FROM:-}
+  OSM_REBUILD_SMTP_TLS: ${OSM_REBUILD_SMTP_TLS:-true}
 services:
+  web:
+    build: .
+    image: optics-rebuild-app:local
+    environment:
+      <<: *app-environment
+      OSM_REBUILD_DB_MODE: runtime
+    ports:
+      - "127.0.0.1:${OSM_REBUILD_WEB_PORT:-8100}:8100"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/app/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/health/ready/', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  admin:
+    image: optics-rebuild-app:local
+    build: .
+    profiles: ["tools"]
+    environment:
+      <<: *app-environment
+      OSM_REBUILD_DB_MODE: migration
+      OSM_REBUILD_DB_USER: optics_rebuild_owner
+      OSM_REBUILD_DB_PASSWORD: ${OSM_REBUILD_DB_PASSWORD:?Set rebuild-only password}
+    command: ["pdm", "run", "check"]
+    depends_on:
+      db:
+        condition: service_healthy
   db:
     image: postgres:16
+    # PostgreSQL parallel query workers share this tmpfs (Docker defaults to 64MB).
+    shm_size: 512mb
     environment:
       POSTGRES_DB: optics_rebuild_dev
       POSTGRES_USER: optics_rebuild_owner
@@ -15,5 +61,23 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+  audit-db:
+    image: postgres:16
+    profiles: ["test"]
+    shm_size: 512mb
+    environment:
+      POSTGRES_DB: optics_rebuild_audit
+      POSTGRES_USER: optics_rebuild_owner
+      POSTGRES_PASSWORD: ${OSM_REBUILD_DB_PASSWORD:?Set a new rebuild-only password}
+    ports:
+      - "127.0.0.1:${OSM_REBUILD_TEST_DB_PORT:-55433}:5432"
+    volumes:
+      - rebuild_audit_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U optics_rebuild_owner -d optics_rebuild_audit"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
 volumes:
   rebuild_postgres:
+  rebuild_audit_postgres:

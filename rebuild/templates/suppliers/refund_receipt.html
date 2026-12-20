@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block content %}
+<header class="page-heading"><div><h1 id="page-title" tabindex="-1">{% if receipt.reverses_id %}سند تصحيح استرداد المورد{% else %}سند استرداد من المورد{% endif %}</h1><p><bdi>{{ receipt.reference }}</bdi> · {{ receipt.branch.name }} · {{ receipt.entry_date }}</p></div><a class="text-link" href="{% url 'supplier-refund-prepare' branch_id invoice.id %}">رصيد الفاتورة وسنداته</a></header>
+<section class="panel padded"><h2>{{ receipt.snapshot.supplier_name }} · {{ receipt.snapshot.invoice_reference }}</h2><p>الوجهة المحفوظة {{ receipt.snapshot.source.account.name }} · <bdi>{{ receipt.snapshot.source.account.code }}</bdi></p>
+<p>المبلغ <strong><bdi class="money" dir="ltr">{{ receipt.amount|floatformat:'2u' }} SAR</bdi></strong></p><p>{{ receipt.reason }}</p>
+<p>الرصيد المستحق قبل السند <bdi class="money" dir="ltr">{{ receipt.credit_before|floatformat:'2u' }} SAR</bdi> · رصيد الوجهة قبله <bdi class="money" dir="ltr">{{ receipt.funds_before|floatformat:'2u' }} SAR</bdi></p>
+<p>رقم القيد <bdi>{{ receipt.posted_entry.display_number }}</bdi></p>
+{% if receipt.reverses_id %}<p>تصحيح محفوظ للسند <a class="text-link" href="{% url 'supplier-refund-receipt' branch_id receipt.reverses_id %}">الأصلي</a></p>{% endif %}
+{% if inverse %}<p>تم تصحيح السند: <a class="text-link" href="{% url 'supplier-refund-receipt' branch_id inverse.id %}">{{ inverse.reference }}</a></p>{% endif %}</section>
+<section class="panel padded separated"><h2>حالة الفاتورة الحالية</h2><p>المسترد من المورد {{ position.refunded|floatformat:'2u' }} SAR</p><p>الرصيد المتبقي المستحق على المورد <strong><bdi class="money" dir="ltr">{{ position.supplier_receivable|floatformat:'2u' }} SAR</bdi></strong></p><p>المتبقي لسداد المورد {{ position.outstanding|floatformat:'2u' }} SAR</p></section>
+{% if correction_form %}<section class="panel padded separated"><h2>تصحيح الاسترداد</h2><p>يعكس المبلغ في الحسابات الأصلية ويعيد الرصيد المستحق على المورد. يلزم توفر رصيد الوجهة لتسجيل إعادة المبلغ، حتى لو تغير إعدادها الحالي.</p>
+<form class="supplier-form" method="post" action="{% url 'supplier-refund-correct' branch_id receipt.id %}">{% csrf_token %}{% include 'workspace/fields.html' with form=correction_form %}<button class="button button-danger" type="submit">اعتماد تصحيح الاسترداد</button></form></section>{% endif %}
+{% endblock %}

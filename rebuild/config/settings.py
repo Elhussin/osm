@@ -29,6 +29,9 @@ TENANT_APPS = (
     "django.contrib.messages", "workspace.apps.WorkspaceConfig",
     "clinical.apps.ClinicalConfig",
     "catalog.apps.CatalogConfig",
+    "suppliers.apps.SuppliersConfig",
+    "wholesale.apps.WholesaleConfig",
+    "purchasing.apps.PurchasingConfig",
     "inventory.apps.InventoryConfig",
     "finance.apps.FinanceConfig",
     "sales.apps.SalesConfig",
@@ -59,6 +62,8 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 FILE_UPLOAD_HANDLERS = ["clinical.images.BoundedUploadHandler", "django.core.files.uploadhandler.MemoryFileUploadHandler", "django.core.files.uploadhandler.TemporaryFileUploadHandler"]
 FILE_UPLOAD_MAX_MEMORY_SIZE = 512 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
+# Opening review: two bounded fields per500 variants plus intent/CSRF fields.
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 1100
 DATA_UPLOAD_MAX_NUMBER_FILES = 1
 MESSAGE_STORAGE = "django.contrib.messages.storage.session.SessionStorage"
 INVITE_DELIVERY = os.environ.get("OSM_REBUILD_INVITE_DELIVERY", "manual")
@@ -100,3 +105,9 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
+
+# Deployment-only public verification context; absent means unavailable.
+VERIFICATION_MANIFEST = os.environ.get("OSM_REBUILD_VERIFICATION_MANIFEST", "")
+VERIFICATION_MANIFEST_SHA256 = os.environ.get("OSM_REBUILD_VERIFICATION_MANIFEST_SHA256", "")
+SIGNING_KEY_ROOT = os.environ.get("OSM_REBUILD_SIGNING_KEY_ROOT", "")
+SIGNING_PASSWORD_ROOT = os.environ.get("OSM_REBUILD_SIGNING_PASSWORD_ROOT", "")

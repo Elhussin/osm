@@ -1,21 +1,134 @@
+from wholesale import views as trade_views
+from wholesale import order_views as trade_order_views
+from wholesale import credit_views as trade_credit_views
+from wholesale import invoice_review_views as trade_invoice_review_views
+from wholesale import invoice_views as trade_invoice_views
+from wholesale import refund_views as trade_refund_views
+from wholesale import collection_views as trade_collection_views
+from wholesale import statement_views as trade_statement_views
+from wholesale import delivery_views as trade_delivery_views
+from wholesale import return_review_views as trade_return_review_views
+from wholesale import return_views as trade_return_views
+from purchasing import refund_views
+from purchasing import return_views
 from django.urls import path
 from .views import live, ready
 from identity import views as identity
 from workspace import views as workspace
 from clinical import views as clinical
 from catalog import views as catalog
+from suppliers import views as suppliers
+from purchasing import views as purchases
+from purchasing import payment_source_views
+from purchasing import payment_review_views
+from purchasing import payment_views
 from inventory import views as inventory
 from inventory import reservation_views, operation_views, label_views, tracking_views
+from inventory import cost_views, opening_views
 from finance import views as finance
 from finance import setup_views as accounting
 from finance import journal_views as journals
 from finance import report_views as reports
 from sales import views as sales
 from sales import shift_views as shifts
+from sales import reconciliation_views as reconciliation
+from sales import delivery_views as deliveries
+from sales import return_views as returns
 from sales import tax_views as taxes
 from sales import order_views as orders
+from sales import billing_views as billing
+from sales import invoice_views as invoices
+from sales import payment_views as payments
+from sales import candidate_views as candidates
+from sales import document_views as documents
 
 urlpatterns = [
+    path('trade-customers/',trade_views.index,name='trade-customers'),
+    path('trade-customers/new/',trade_views.edit,name='trade-customer-new'),
+    path('trade-customers/<uuid:customer_id>/edit/',trade_views.edit,name='trade-customer-edit'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/',trade_views.detail,name='trade-customer'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/prices/',trade_views.prices,name='trade-prices'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/orders/',trade_order_views.index,name='trade-orders'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/orders/new/',trade_order_views.edit,name='trade-order-new'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/orders/<uuid:order_id>/',trade_order_views.detail,name='trade-order'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/orders/<uuid:order_id>/edit/',trade_order_views.edit,name='trade-order-edit'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/orders/<uuid:order_id>/cancel/',trade_order_views.cancel,name='trade-order-cancel'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/orders/<uuid:order_id>/credit/',trade_credit_views.review,name='trade-order-credit'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/orders/<uuid:order_id>/invoice-review/',trade_invoice_review_views.review,name='trade-invoice-review'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/orders/<uuid:order_id>/invoice-post/',trade_invoice_views.post,name='trade-invoice-post'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/invoices/<uuid:invoice_id>/',trade_invoice_views.detail,name='trade-invoice'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/invoices/<uuid:invoice_id>/reverse/',trade_invoice_views.reverse,name='trade-invoice-reverse'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/statement/',trade_statement_views.statement,name='trade-statement'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/invoices/<uuid:invoice_id>/deliver/<int:line_position>/',trade_delivery_views.create,name='trade-delivery-new'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/deliveries/<uuid:delivery_id>/',trade_delivery_views.detail,name='trade-delivery'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/deliveries/<uuid:delivery_id>/return-review/',trade_return_review_views.review,name='trade-return-review'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/deliveries/<uuid:delivery_id>/return/',trade_return_views.post,name='trade-return-post'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/returns/<uuid:return_id>/',trade_return_views.detail,name='trade-return'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/returns/<uuid:return_id>/reverse/',trade_return_views.reverse,name='trade-return-reverse'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/deliveries/<uuid:delivery_id>/reverse/',trade_delivery_views.reverse,name='trade-delivery-reverse'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/invoices/<uuid:invoice_id>/collect/<str:source_kind>/',trade_collection_views.collect,name='trade-collection-new'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/collections/<uuid:receipt_id>/',trade_collection_views.detail,name='trade-collection'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/collections/<uuid:receipt_id>/reverse/',trade_collection_views.reverse,name='trade-collection-reverse'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/invoices/<uuid:invoice_id>/refund/<str:source_kind>/',trade_refund_views.refund,name='trade-refund-new'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/refunds/<uuid:refund_id>/',trade_refund_views.detail,name='trade-refund'),
+    path('trade-customers/<uuid:branch_id>/<uuid:customer_id>/refunds/<uuid:refund_id>/reverse/',trade_refund_views.reverse,name='trade-refund-reverse'),
+
+    path('purchases/', purchases.index, name='purchases'),
+    path('purchases/<uuid:branch_id>/', purchases.listing, name='purchase-list'),
+    path('purchases/<uuid:branch_id>/new/', purchases.edit, name='purchase-new'),
+    path('purchases/<uuid:branch_id>/<uuid:draft_id>/', purchases.detail, name='purchase-detail'),
+    path('purchases/<uuid:branch_id>/<uuid:draft_id>/edit/', purchases.edit, name='purchase-edit'),
+    path('purchases/<uuid:branch_id>/<uuid:draft_id>/cancel/', purchases.cancel, name='purchase-cancel'),
+    path('purchases/<uuid:branch_id>/<uuid:draft_id>/preview/', purchases.preview, name='purchase-preview'),
+    path('purchases/<uuid:branch_id>/<uuid:draft_id>/post/', purchases.post_purchase, name='purchase-post'),
+    path('purchases/<uuid:branch_id>/invoices/<uuid:purchase_id>/', purchases.invoice_detail, name='purchase-invoice-detail'),
+    path('purchases/<uuid:branch_id>/invoices/<uuid:purchase_id>/payment/', payment_review_views.prepare, name='supplier-payment-prepare'),
+    path('purchases/<uuid:branch_id>/invoices/<uuid:purchase_id>/payment/confirm/', payment_views.confirm, name='supplier-payment-confirm'),
+    path('purchase-returns/<uuid:branch_id>/line/<uuid:line_id>/', return_views.prepare, name='purchase-return-prepare'),
+    path('purchase-returns/<uuid:branch_id>/line/<uuid:line_id>/confirm/', return_views.confirm, name='purchase-return-confirm'),
+    path('purchase-returns/<uuid:branch_id>/<uuid:return_id>/', return_views.receipt, name='purchase-return-receipt'),
+    path('purchase-returns/<uuid:branch_id>/<uuid:return_id>/correct/', return_views.correct, name='purchase-return-correct'),
+    path('supplier-refunds/<uuid:branch_id>/invoice/<uuid:purchase_id>/', refund_views.prepare, name='supplier-refund-prepare'),
+    path('supplier-refunds/<uuid:branch_id>/invoice/<uuid:purchase_id>/confirm/', refund_views.confirm, name='supplier-refund-confirm'),
+    path('supplier-refunds/<uuid:branch_id>/<uuid:refund_id>/', refund_views.receipt, name='supplier-refund-receipt'),
+    path('supplier-refunds/<uuid:branch_id>/<uuid:refund_id>/correct/', refund_views.correct, name='supplier-refund-correct'),
+    path('supplier-payments/<uuid:branch_id>/<uuid:payment_id>/', payment_views.receipt, name='supplier-payment-receipt'),
+    path('supplier-payments/<uuid:branch_id>/<uuid:payment_id>/correct/', payment_views.correct, name='supplier-payment-correct'),
+    path('purchases/<uuid:branch_id>/invoices/<uuid:purchase_id>/reverse/', purchases.reverse_purchase, name='purchase-reverse'),
+    path('inventory/cost-setup/<uuid:branch_id>/openings/', opening_views.history, name='cost-openings'),
+    path('inventory/cost-setup/<uuid:branch_id>/openings/review/', opening_views.review, name='cost-opening-review'),
+    path('inventory/cost-setup/<uuid:branch_id>/openings/approve/', opening_views.approve, name='cost-opening-approve'),
+    path('inventory/cost-setup/<uuid:branch_id>/openings/<uuid:opening_id>/', opening_views.detail, name='cost-opening-detail'),
+    path('inventory/cost-setup/<uuid:branch_id>/openings/<uuid:opening_id>/correct/', opening_views.correct, name='cost-opening-correct'),
+    path('inventory/cost-setup/', cost_views.index, name='cost-setup'),
+    path('inventory/cost-setup/<uuid:branch_id>/', cost_views.workspace, name='cost-setup-branch'),
+    path('suppliers/', suppliers.index, name='suppliers'),
+    path('supplier-payment-sources/', payment_source_views.index, name='supplier-payment-sources'),
+    path('supplier-payment-sources/<uuid:branch_id>/<str:source_kind>/', payment_source_views.setup, name='supplier-payment-source'),
+    path('suppliers/new/', suppliers.create, name='supplier-new'),
+    path('suppliers/<uuid:supplier_id>/', suppliers.detail, name='supplier'),
+    path('suppliers/<uuid:supplier_id>/edit/', suppliers.edit, name='supplier-edit'),
+    path('suppliers/<uuid:supplier_id>/invoices/', suppliers.invoices, name='supplier-invoices'),
+    path('sales/deliveries/<uuid:delivery_id>/returns/approve/', returns.approve, name='sales-return-approve'),
+    path('sales/invoices/<uuid:invoice_id>/returns/', returns.history, name='sales-returns'),
+    path('sales/returns/<uuid:return_id>/', returns.detail, name='sales-return'),
+    path('sales/returns/<uuid:return_id>/correct/', returns.correct, name='sales-return-correct'),
+    path('sales/deliveries/<uuid:delivery_id>/return-review/', returns.return_review, name='sales-return-review'),
+    path('sales/invoices/<uuid:invoice_id>/deliveries/', deliveries.deliveries, name='sales-deliveries'),
+    path('sales/deliveries/<uuid:delivery_id>/', deliveries.detail, name='sales-delivery'),
+    path('sales/deliveries/<uuid:delivery_id>/correct/', deliveries.correct, name='sales-delivery-correct'),
+    path("sales/billing/<uuid:order_id>/document/", documents.document_setup, name="sales-document"),
+    path("sales/invoices/", invoices.invoice_list, name="sales-invoices"),
+    path("sales/invoices/<uuid:invoice_id>/cash/", payments.cash_payments, name="sales-cash-payments"),
+    path("sales/payments/<uuid:payment_id>/", payments.cash_receipt, name="sales-cash-receipt"),
+    path("sales/payments/<uuid:payment_id>/refund/", payments.cash_receipt, {"refund": True}, name="sales-cash-refund-receipt"),
+    path("sales/payments/<uuid:payment_id>/reverse/", payments.cash_reverse, name="sales-cash-reverse"),
+    path("sales/invoices/<uuid:invoice_id>/candidates/", candidates.candidate_list, name="sales-candidates"),
+    path("sales/invoices/<uuid:invoice_id>/work/<uuid:reservation_id>/candidates/<uuid:candidate_id>/", candidates.candidate_detail, name="sales-candidate"),
+    path("sales/invoices/<uuid:invoice_id>/", invoices.invoice_detail, name="sales-invoice"),
+    path("sales/posting-setup/", billing.posting_setup, name="sales-posting-setup"),
+    path("sales/billing/", billing.billing_list, name="sales-billing-list"),
+    path("sales/billing/<uuid:order_id>/", billing.billing_detail, name="sales-billing"),
     path("sales/orders/", orders.order_list, name="sales-orders"),
     path("sales/orders/new/<uuid:quote_id>/", orders.order_save, name="sales-order-new"),
     path("sales/orders/<uuid:order_id>/review/<uuid:quote_id>/", orders.order_save, name="sales-order-save"),
@@ -29,6 +142,7 @@ urlpatterns = [
     path("sales/quotes/<uuid:quote_id>/", taxes.quote_detail, name="sales-quote"),
     path("sales/shifts/", shifts.shift_list, name="sales-shifts"),
     path("sales/shifts/new/", shifts.shift_new, name="sales-shift-new"),
+    path("sales/shifts/<uuid:shift_id>/reconciliation/", reconciliation.reconciliation, name="sales-shift-reconciliation"),
     path("sales/shifts/<uuid:shift_id>/", shifts.shift_detail, name="sales-shift"),
     path("sales/registers/", sales.registers, name="sales-registers"),
     path("sales/registers/new/", sales.register_new, name="sales-register-new"),
@@ -58,6 +172,7 @@ urlpatterns = [
     path("inventory/trace/", tracking_views.trace, name="stock-trace"),
     path("catalog/variants/<uuid:variant_id>/labels/", label_views.labels, name="variant-labels"),
     path("inventory/operations/", operation_views.operation_list, name="stock-operations"),
+    path('inventory/count-requests/<uuid:request_id>/', operation_views.count_request_detail, name='stock-count-request'),
     path("inventory/operations/new/<int:balance_id>/<str:kind>/", operation_views.operation_new, name="stock-operation-new"),
     path("inventory/operations/<uuid:operation_id>/", operation_views.operation_detail, name="stock-operation"),
     path("inventory/reservations/", reservation_views.reservations, name="stock-reservations"),

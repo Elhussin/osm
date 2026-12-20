@@ -39,8 +39,24 @@ def _valid_register(register):
 
 
 def expected_cash(shift):
-    # Opening custody is the only cash source until the payment module exists.
-    return shift.opening_cash
+    from django.db.models import Sum
+    from .models import CashPayment, CashPaymentReversal
+    received = CashPayment.objects.filter(shift=shift).aggregate(total=Sum('amount'))['total'] or 0
+    refunded = CashPaymentReversal.objects.filter(shift=shift).aggregate(total=Sum('payment__amount'))['total'] or 0
+    from django.db import connection
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT to_regclass(%s)",[connection.schema_name+'.sales_salereturn'])
+        has_returns=cursor.fetchone()[0] is not None
+    return_cash=0
+    if has_returns:
+        from .models import SaleReturn
+        outgoing=SaleReturn.objects.filter(shift=shift,reverses__isnull=True).aggregate(n=Sum('credit'))['n'] or 0
+        incoming=SaleReturn.objects.filter(shift=shift,reverses__isnull=False).aggregate(n=Sum('credit'))['n'] or 0
+        with localcontext() as ctx:
+            ctx.prec=50;return_cash=incoming-outgoing
+    with localcontext() as ctx:
+        ctx.prec = 50
+        return shift.opening_cash + received - refunded + return_cash
 
 
 def shift_snapshot(shift):

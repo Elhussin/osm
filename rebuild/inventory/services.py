@@ -10,6 +10,7 @@ from catalog.specifications import canonical_specs, stock_matrix_fields
 from .models import StockBalance, StockReceipt, StockMovement
 from .matrix import normalize_cells, digest
 from .tracking import position_for, change_position, TRACKED_KINDS
+from .receipt_boundary import require_unvalued_receipt_branch
 
 
 def receipts_for(actor_id):
@@ -97,6 +98,7 @@ def receive_matrix(actor_id, **values):
             raise ValidationError("مفتاح العملية مستخدم بطلب مختلف. أعد فتح المصفوفة لإضافة جديدة.")
         return previous
     # AccessLock is held: authorization cannot change through access services before commit.
+    require_unvalued_receipt_branch(payload["branch_id"])
     template, lines = _plan(actor_id, payload, authorized=True)
     new_variants = [line["variant"] for line in lines if line["new"]]
     if new_variants:
@@ -132,7 +134,13 @@ def receive_matrix(actor_id, **values):
 @transaction.atomic
 def reverse_receipt(actor_id, *, receipt_id, operation_key, reason):
     lock_access()
-    document = StockReceipt.objects.select_for_update().get(pk=receipt_id, kind="receipt")
+    # Posted headers are immutable; AccessLock serializes inverse requests and
+    # the reversal uniqueness constraint protects the source. Lock mutable stock below.
+    document = StockReceipt.objects.filter(
+        branch__in=visible_branches(actor_id, "stock.reverse")).filter(
+        branch__in=visible_branches(actor_id, "stock.read")).filter(pk=receipt_id, kind="receipt").first()
+    if document is None:
+        raise PermissionDenied
     require(actor_id, "stock.reverse", [document.branch_id])
     require(actor_id, "stock.read", [document.branch_id])
     reason = reason.strip()
@@ -148,6 +156,7 @@ def reverse_receipt(actor_id, *, receipt_id, operation_key, reason):
         if previous.payload_digest != fingerprint:
             raise ValidationError("مفتاح العملية مستخدم بطلب مختلف.")
         return previous
+    require_unvalued_receipt_branch(document.branch_id)
     existing = StockReceipt.objects.filter(reverses=document).first()
     if existing:
         raise ValidationError("عُكست هذه الإضافة مسبقًا. افتح مستند العكس الموجود.")

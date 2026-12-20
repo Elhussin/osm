@@ -97,6 +97,43 @@ class AccessPolicyTests(unittest.TestCase):
         self.assertTrue(permits(p, context, "invoice.read", resource, grants))
 
 
+    def test_supplier_directory_is_explicit_company_identity_permission(self):
+        principal=Principal('u','c',frozenset({'b'}))
+        context=CompanyContext('c',frozenset({'b'}))
+        resource=ResourceScope('c')
+        for name,role in ROLES.items():
+            grants=(Grant('u','c',name,'b' if role.scope=='branch' else None),)
+            for action in ('supplier.read','supplier.manage'):
+                expected=name=='owner' or name=='accountant' and action=='supplier.read'
+                self.assertEqual(permits(principal,context,action,resource,grants),expected,(name,action))
+
+
+    def test_cost_setup_read_is_financial_branch_scoped_and_configure_is_explicit(self):
+        principal=Principal('u','c',frozenset({'b'}))
+        context=CompanyContext('c',frozenset({'b'}))
+        branch=ResourceScope('c',frozenset({'b'}))
+        company=ResourceScope('c')
+        for name,role in ROLES.items():
+            grants=(Grant('u','c',name,'b' if role.scope=='branch' else None),)
+            self.assertEqual(permits(principal,context,'cost.read',branch,grants),name in ('owner','accountant'))
+            self.assertEqual(permits(principal,context,'cost.configure',company,grants),name=='owner')
+            self.assertFalse(permits(principal,context,'cost.read',company,grants))
+            withdrawn=Principal('u','c',frozenset())
+            self.assertFalse(permits(withdrawn,context,'cost.read',branch,grants))
+
+
+    def test_purchase_read_prepare_are_explicit_branch_permissions(self):
+        principal=Principal('u','c',frozenset({'b'}));context=CompanyContext('c',frozenset({'b'}))
+        scope=ResourceScope('c',frozenset({'b'}))
+        for name,role in ROLES.items():
+            grants=(Grant('u','c',name,'b' if role.scope=='branch' else None),)
+            self.assertEqual(permits(principal,context,'purchase.read',scope,grants),name in ('owner','accountant'))
+            self.assertEqual(permits(principal,context,'purchase.prepare',scope,grants),name=='owner')
+            for action in ('purchase.read','purchase.prepare'):
+                self.assertFalse(permits(principal,context,action,ResourceScope('c'),grants))
+                self.assertFalse(permits(Principal('u','c',frozenset()),context,action,scope,grants))
+
+
 def matrix_test(case):
     def test(self):
         principal, context, resource, grants = make_case(case)

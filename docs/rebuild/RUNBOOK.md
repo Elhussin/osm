@@ -1,5 +1,127 @@
 # تشغيل نسخة إعادة البناء
 
+2026-11-19 — ADR0097/T240: أضيف إعداد داخلي لأمر التحويل داخل معاملة الكاتب، من الإعداد المحفوظ وبأقفال الطرفين وإصدارات المخزون والتتبع الحالية. مخرجاته المالية خاصة بالخدمة، وليست واجهة أو نتيجة تُعرض لموظف المخزون. لا ينشئ مصدرًا أو حركة أو قيدًا أو يصحح عملية، وفحص أربعة أرقام للقيود محلي لا يثبت السعة المشتركة. الحاوية محدثة بالكود فقط على127.0.0.1:8100، مع inventory0026/finance0017 والمنح والحراس ووحدة التخزين السابقة. لم تُشغل أوامر ترحيل مخطط أو منح أو بيانات تشغيلية. الكاتب الذري ومصدر التحويل ما زالا قيد التنفيذ؛ التفعيل العام والرسمي مغلقان.
+
+2026-11-19 — ADR0096/T237/T238/T239: أضيفت بنية مصدر التحويل وطرفيه فقط، والجدولان للقراءة بدور التشغيل وكل الكتابات مغلقة بحارس قاعدة البيانات. لا شاشة أو مصدر تحويل مقيم أو تصحيح جديد من هذه البنية، ولا إسناد تكلفة للتحويلات القديمة. طبقت inventory0026/finance0017 والمنح؛ الحاوية سليمة على127.0.0.1:8100 بالبيانات ووحدة التخزين السابقة. تحققت الحراس الأربعة وبقاء حراس الإعداد والمخزون، دون أمر إعداد أو مصدر أو seed تشغيلي. الخطوة التالية transfer_cost_atomic_writer؛ parent transfer_cost_source مستمرة حتى اكتمال الطرفين والمخزون والقيمة والقيدين والتصحيح والذرية والتزامن والسعة.
+
+2026-11-19 — ADR0095/T235/T236: حُفظت بنية إعداد جاري الفروع الداخلية على مستوى الشركة بإصدارات ثابتة وصلاحية المالك، دون إنشاء حساب أو إعداد افتراضي. لا توجد شاشة أو مسار ترحيل تحويل جديد؛ حالة الإعداد تبقى missing حتى حفظه صراحةً. طبقت inventory0025 والمنح SELECT/INSERT والتنفيذ المحدد للحراس دون UPDATE/DELETE/TRUNCATE أو منح أعمدة تعديل. الحاوية سليمة على127.0.0.1:8100 ووحدة التخزين السابقة باقية، مع ستة حراس جديدة وحراس المخزون الثلاثة. يلزم استبدال الإعداد أو حظره قبل تعطيل حسابه؛ تاريخ الحساب والإعداد والافتتاح محفوظ. التالي transfer_cost_source للمصدر المزدوج والكاتب الذري والتصحيح؛ التفعيل العام والرسمي مغلقان.
+
+2026-11-19 — ADR0094/T232: المعاينة الداخلية للقيود المتوازنة لكل فرع متاحة كخدمة فقط، بلا شاشة أو إعداد محفوظ أو ترحيل تحويل. يُدخل المراجع رمز حساب جاري مقترحًا مستقلًا؛ لا يُنشأ الحساب أو يُعتمد تلقائيًا. الحاوية محدثة بالكود فقط وسليمة على127.0.0.1:8100؛ نجحت فحوص التشغيل وبيانات التعريف، وبقي مخطط inventory0024/finance0017 والمنح ووحدة التخزين السابقة. التالي حفظ إعداد التحويل بإصدارات وتاريخ مستقل قبل الكاتب؛ لم يُفعّل التشغيل المقيم العام أو الربط الرسمي.
+
+2026-11-19 — ADR0093: مراجعة تكلفة التحويل خدمة داخلية للقراءة فقط، وليست شاشة تحويل أو ترحيل. تحديث الكود فقط عبر بناء web وإعادة تشغيله مع الربط السابق؛ نجح verify-runtime وcontainer_smoke وفحص بيانات التعريف، والحاوية سليمة على127.0.0.1:8100. مخطط inventory0024/finance0017 والمنح ووحدة التخزين باقية؛1 شركة جاهزة، وحراس المخزون الثلاثة مفعلة، دون أي أمر بيانات تشغيلية أو seed أو ترحيل جديد. إسناد القيد بين الفروع يحتاج transfer_accounting_contract قبل الكاتب؛ التفعيل العام والرسمي مغلقان.
+
+2026-11-16 — نواة مسودة الشراء داخلية حاليًا؛ لا توجد بعد شاشة مشتريات. حُفظت قواعد الفاتورة والاستلام معًا، ووحدة الصنف دون تحويل، وتكلفة وحدة صريحة بست منازل دون الضريبة، وخصم مبلغ لكل بند وضريبة مبلغ من المورد ومعالجة مقترحة غير معتمدة. المعاينة لا تحفظ حركة/قيد/ذمة أو تحجز دفعة/رقمًا تسلسليًا؛ الرصيد القديم غير المقيم والضريبة غير المحسومة يمنعان اختراع قيمة متوقعة. الخطوة التالية واجهة المسودة. حاوية8100 محدثة وpurchasing0001/0002 مثبتتان دون بيانات شراء تشغيلية؛ لا ترفع إيقاف المخزون المقيم أو بوابات M05 من هذه النواة.
+
+2026-11-16 — واجهة الافتتاح متاحة: «إعداد حسابات التكلفة» ← «افتتاح التكلفة ومطابقته». المالك المخول يراجع جميع الأرصدة الموجبة بقيم إجمالية بالريال مثل125.00، وصفر مبرر لكل صنف، ثم يعاين ويؤكد إيقاف حركات الفرع قبل الاعتماد. صلاحية تأكيد جديد15 دقيقة؛ تغيّر المخزون/الإعداد يستلزم مراجعة جديدة. صفحة المصدر تعرض القيمة والقيود والمطابقة، والتصحيح الكامل بتأكيد مستقل يعكس القيمة والقيد ويستأنف المخزون غير المقيم إذا لم يوجد افتتاح أحدث. المحاسب يقرأ المصدر والدفتر؛ المخزون الحالي يتطلب stock.read. الحد500 صنف/2000 هوية و400000 حرف للتأكيد و1100 حقل للطلب؛ تجاوز الحد يرفض دون قطع البيانات. حاوية8100 محدثة دون افتتاح تشغيلي مزروع. لا تنقل فرعًا للتشغيل اليومي بالمخزون المقيم: محولات القيمة في M05 ما زالت مطلوبة.
+
+2026-11-16 — ADR0071: خدمة افتتاح التكلفة والتصحيح داخلية، ولا توجد بعد شاشة اعتماد افتتاح. لا تستخدمها لتشغيل فرع حقيقي: الافتتاح النافذ يوقف جميع حركات مخزون الفرع والحجز وتغيير إعداد الحسابات حتى تنفيذ محولات التكلفة. تعرض شاشة الإعداد الحالة والقيمة وتخفي النماذج؛ قيد الافتتاح لا يقبل العكس اليدوي. التصحيح من خدمة المصدر يعكس القيمة وقيدها معًا ويستأنف المسار غير المقيم؛ لا يحذف مستندًا. لم تُدخل قيم افتتاح تشغيلية. واجهة الموافقة والمطابقة هي الخطوة التالية، مع الإبقاء على بوابة التشغيل اليومي.
+
+2026-11-16 — افتتاح التكلفة ما زال غير متاح للاعتماد من الواجهة. خدمة المراجعة الداخلية ADR0070 تتطلب جميع الأرصدة الموجبة للفرع وقيم اقتناء صريحة بتاريخ اليوم، مع مبرر مستقل للصفر؛ لا تستخرج التكلفة من سعر البيع. حد المراجعة500 صنف موجب و2000 هوية تتبع؛ تجاوز الحد يرفض دون قطع البيانات. تغيّر الكمية أو الحجز أو الإعداد يستلزم لقطة جديدة. لا قيد أو تقييم من هذه المراجعة؛ احتفظ بفحص إعداد الحسابات من القائمة فقط حتى اكتمال الكاتب والشاشة.
+
+2026-11-16 — إعداد حسابات التكلفة: افتح «إعداد حسابات التكلفة» من القائمة واختر الفرع المخول. المالك يحفظ التاريخ وسبب الإعداد ورموز الحسابات، أو يحفظ حظرًا مستقلًا؛ المحاسب يقرأ فقط. تتطلب الحسابات والفترة صلاحيتها وقت الحفظ وتعرض الشاشة حالتها الحالية وسجل الإصدارات. استرجاع طلب قديم يعرض إيصال إصداره مع بقاء الحالة الحالية مستقلة. الإعداد غير مرحّل؛ لا تدخل قيم افتتاح أو تفعّل تقييمًا منه. الحاوية المحلية محدثة على8100؛ لا تُزرع حسابات أو قيم تجريبية في التشغيل.
+
+## إعداد تكلفة المخزون — نواة M03
+
+نواة الإعداد بإصدارات لكل فرع مثبتة في التطبيق، وشاشة الإعداد هي الخطوة التالية. الإعداد المخطط يشمل حساب المخزون وذمة الموردين وتكلفة المبيعات ومقابل الافتتاح والتقريب، مع حساب ضريبة مدخلات اختياري للتوثيق والمراجعة. لا تُنشأ حسابات افتراضية ولا تعني إضافة ربط ضريبة اعتماد استردادها.
+
+حالة «إعداد محفوظ» منفصلة عن تفعيل التقييم؛ يلزم بعدها اعتماد افتتاح حقيقي ومطابقة المصدر والمخزون والقيود وحماية مسارات المخزون المقيمة. تغيير حساب أو إغلاق فترة يستلزم المراجعة، والحظر أو الإصدار المؤجل لا يرجع إلى إعداد سابق. لا توجد قيمة مخزون أو COGS تشغيلية مضافة بهذه الخطوة، ولا إعدادات أو مبالغ تجريبية في قاعدة التشغيل.
+
+## الموردون — R11-M02
+
+من القائمة «الموردون» افتح «إضافة مورد» بحساب مالك الشركة. أدخل رمزًا إنجليزيًا ثابتًا واسم المورد وبيانات الاتصال الاختيارية وسبب الحفظ. يحفظ الرمز بأحرف كبيرة ولا يُعاد استخدامه بعد التعطيل. من الملف اختر «تعديل بيانات المورد»، وعدّل البيانات أو حالة النشاط مع السبب؛ تاريخ الإصدارات يبقى محفوظًا، والتعديل من صفحة قديمة يستلزم تحديثها.
+
+المحاسب يقرأ الهوية التجارية المشتركة للشركة فقط ولا يملك زر الحفظ؛ أدوار الفروع ومسؤول الشركة وعلامة superuser لا تمنح وصولًا تلقائيًا. الدليل لا يعرض حساب المورد أو مشتريات الفروع ولا ينشئ مخزونًا أو ذمة أو قيدًا. المرجع الضريبي نص للتوثيق ولا يثبت التسجيل أو استرداد الضريبة. الوصول هوية تجارية على مستوى الشركة؛ صلاحية مستندات الشراء في الفروع تُنفذ في مراحلها.
+
+## حدود تشغيل دورة البيع المحلية — T145
+
+اكتمل قبول R10 محليًا باختبارات مترابطة على PostgreSQL والمتصفح: تسعير وخصومات وطلب وحجز، ثم تحصيل وتسليم ومرتجع ورد نقد وجرد. لإنشاء المصدر المالي استخدم الاختبار نقطة تجهيز خاصة به فقط؛ لا يوجد زر أو مسار HTTP لإنشاء فاتورة متجاوزًا بوابة R13. لذلك لا يمكن حاليًا تنفيذ دورة بيع جديدة كاملة يدويًا من الواجهة إلى فاتورة صادرة. الشاشات اللاحقة تعمل على المستندات المالية الموجودة والمخوّلة، ولا تُضاف بيانات تجريبية إلى قاعدة التشغيل تلقائيًا.
+
+فحص يدوي متاح الآن: العميل والوصفة وصورتها الاختيارية، الكتالوج والمخزون والباركود، الصندوق والوردية، التسعير والخصومات والطلب والحجز ومراجعة القيد. على فاتورة مالية موجودة ومصرّح بها: التحصيل وسنده، التسليم وسجله، المرتجع ورد النقد وتصحيحه، ثم جرد ومطابقة الصندوق. هذه سجلات محلية وليست فاتورة أو إشعارًا ضريبيًا معتمدًا. اختيار أجهزة الطباعة والقارئ والتحقق الفعلي منها مؤجل.
+
+## اعتماد المرتجع ورد النقد وتصحيحه
+
+من تفاصيل التسليم الأصلي اختر «مراجعة مرتجع جزئي»، وحدد الكميات ثم «معاينة قيمة المرتجع». بعد مراجعة المبلغ، اختر وردية رد النقد في الصندوق الأصلي، وأكد صلاحية الأصناف وإعادتها ورد المبلغ معًا، واكتب السبب ثم «اعتماد المرتجع ورد النقد». المعاينة وحدها لا تغير الأرصدة؛ الاعتماد يحفظ المخزون والقيد والرد في معاملة واحدة. إذا تغيرت المرتجعات أو انتهت مدة المراجعة (15 دقيقة)، أعد المعاينة.
+
+النطاق الحالي فواتير نقدية مسددة بالكامل من صندوق واحد، مع وردية مفتوحة بعهدة المنفذ في الصندوق الأصلي ونقد كافٍ وفترة محاسبية مفتوحة. الأصناف الصالحة للبيع فقط؛ يمنع خلط صناديق التحصيل أو الاعتماد بعد رد جزء من التحصيل الأصلي. حساب التقريب من إعداد الأصل صراحة؛ لا يستنتج حسابًا عند فقده. السجل مالي محلي ولا يمثل إشعارًا ضريبيًا صادرًا أو تفعيلًا للهيئة.
+
+افتح «سجل المرتجعات والردود» من الفاتورة أو التسليم لعرض الأصل والتصحيح. من آخر مرتجع نافذ اختر «تصحيح المرتجع كاملًا»، وحدد وردية استلام النقد وأكد استلامه وسحب الأصناف مع السبب. يشترط بقاء المخزون متاحًا؛ لا يحذف الأصل ولا يعيد حجز الكمية. الروابط المحاسبية تظهر لصلاحية الدفتر فقط. إعادة إرسال الطلب الناجح نفسه تسترجع السجل المحفوظ حتى بعد إغلاق ورديته، مع إعادة فحص الصلاحيات ومنع تغيير محتوى الطلب.
+
+## فصل المعاينة عن الاعتماد
+
+من تفاصيل تسليم أصلي لم يُصحح، اختر «مراجعة مرتجع جزئي» بصلاحيات تأكيد الفاتورة وتصحيح المدفوعات مع القراءة في الفرع. حدد كمية من بنود عملية التسليم، ثم «معاينة قيمة المرتجع». تعرض النتيجة الصافي والضريبة والتقريب وقيمة المرتجع ورصيد العميل المبدئي القابل للرد أو ذمته بعد المقاصة؛ لا تتغير أي أرصدة بهذه المعاينة.
+
+المعاينة المتكررة لا تستهلك كمية أو تحجز مبلغًا. الاعتماد منفصل بتأكيد صريح بعد المعاينة، ويعيد فحص الصلاحيات والمصدر والكميات والأموال قبل التنفيذ. يقتصر حاليًا على الصالح للبيع؛ التالف مؤجل. لا يفتح هذا المسار إصدار أو إرسال إشعار ضريبي.
+
+## تسليم الطلب وتصحيحه
+
+من سجل الفواتير (`/sales/invoices/`) افتح المستند ثم «تسليم الطلب وسجله». تعرض الشاشة السداد والكميات والتتبع والسجل. بعد السداد الكامل، أدخل الكمية المراد تسليمها لكل بند وسبب التسليم؛ اترك البنود الأخرى فارغة أو صفرًا. تحتاج قراءة الفواتير والمدفوعات وصلاحية تأكيد الفاتورة في الفرع، ولا تلزم وردية جديدة للتسليم نفسه.
+
+من تفاصيل عملية التسليم، يستطيع المخول بتصحيح المدفوعات أيضًا اختيار «تصحيح التسليم كاملًا»، ومراجعة جميع بنود العملية وتأكيد إعادتها بسبب موثق. التصحيح يعيد المخزون إلى المتاح دون رد مبلغ أو إعادة حجز، ولا يفتح الكميات المصححة للتسليم مجددًا. راجع الأصل والتصحيح من السجل؛ المرتجع المالي الجزئي لا يزال قيد التنفيذ.
+
+هذه الشاشات تتطلب مستندًا ماليًا مرحّلًا موجودًا مسبقًا. إنشاء/إصدار الفواتير والإرسال الرسمي لا تزال مغلقة إلى استكمال R13، ولم تضف الاختبارات بيانات بيع تجريبية إلى قاعدة التشغيل.
+
+## مطابقة الصندوق والجرد
+
+من «الورديات والعهدة» افتح الوردية ثم «مطابقة حركات الصندوق». تعرض الشاشة العهدة الافتتاحية والمقبوضات والردود والمتوقع والجرد المحفوظ وتاريخ التسليم. تحتاج قراءة المدفوعات والفواتير في الفرع؛ تفاصيل مطابقة القيود تحتاج صلاحية قراءة الدفتر أيضًا. التسجيل واعتماد الفروق من «جرد الوردية ومراجعة الفروق»، ولا تنشأ تسوية دفتر تلقائية عند اعتماد فرق.
+
+رد مبلغ من وردية لاحقة يخفض نقد الوردية الجديدة ويحافظ على الجرد الأصلي. «حركات محاسبية أخرى» تخص حساب الصندوق والفرع خلال نافذة الوردية فقط، وتحتاج مراجعة مستقلة؛ لا تضاف تلقائيًا للمتوقع وليست مطابقة رصيد الحساب الكامل. تتوقف نافذة الوردية المغلقة أو قيد المراجعة عند وقت تسجيل الجرد، حتى لو اعتمد الفرق لاحقًا.
+
+شاشة التحصيل تتطلب مستندًا ماليًا مرحّلًا موجودًا مسبقًا. إنشاء/إصدار الفاتورة والإرسال الرسمي لا تزال مغلقة إلى استكمال R13؛ لا يوجد تجاوز للتفعيل من هذه الشاشات. اختبارات الدورة المحلية تستخدم مستندات صناعية في قواعد اختبار منفصلة، فلا تتوقع بيانات بيع اختبارية داخل بيانات التشغيل.
+
+## خادم PostgreSQL مستقل للاختبارات الثقيلة
+
+اكتشف التدقيق T114 أن حد Docker الافتراضي للذاكرة المشتركة64MB لا يكفي لتشغيل مجموعات PostgreSQL المتزامنة. إعداد db وaudit-db الآن512MB، ولا يعد ذلك إثباتًا لحل عيب داخل محرك PostgreSQL أو اختبار تعافٍ إنتاجي. audit-db خدمة اختيارية ضمن profile=test، على127.0.0.1:55433 وبـvolume مستقل؛ الاختبارات الثقيلة تستخدمها لفصل فشل خادم الاختبار عن خادم تشغيل التطبيق. لا تنسخ ملف البيئة أو SDK/المفاتيح إلى الصورة.
+
+من جذر المستودع:
+
+```powershell
+docker compose --env-file rebuild/.env -f rebuild/compose.yaml --profile test up -d --wait audit-db
+$previousTestDb = $env:OSM_REBUILD_DB_NAME
+$previousTestPort = $env:OSM_REBUILD_DB_PORT
+try {
+    $env:OSM_REBUILD_DB_PORT = '55433'
+    $env:OSM_REBUILD_DB_NAME = 'optics_rebuild_manual_audit'
+    pwsh -NoProfile -File rebuild/pdm.ps1 run test
+    if ($LASTEXITCODE -ne 0) { throw 'PostgreSQL verification failed; inspect the test output.' }
+} finally {
+    $env:OSM_REBUILD_DB_NAME = $previousTestDb
+    $env:OSM_REBUILD_DB_PORT = $previousTestPort
+}
+docker compose --env-file rebuild/.env -f rebuild/compose.yaml --profile test stop audit-db
+```
+
+المتطلبات المحلية لـSDK/Java/OpenSSL والمخططات والمحركات ما زالت لازمة حسب VALIDATION_AUDIT؛ غيابها عائق تحقق وليس نجاحًا أو سببًا لتجاوز الاختبارات. اسم optics_rebuild_manual_audit يولد قاعدة test_optics_rebuild_manual_audit المؤقتة التي يديرها Django؛ لا تستخدم قاعدة قديمة أو قاعدة التشغيل للتجربة. إبقاء Docker/الجهاز مستيقظًا مطلوب خلال التشغيل الطويل. ملف audit/2026-11-14-regression-shards.json يحفظ تقسيم التدقيق521 حالة على61 فئة لإعادة نفس التوزيع؛ لا يستخدم كقائمة ثابتة بديلة عن discovery بعد إضافة اختبارات مستقبلًا. لا down -v أو تنظيف volumes من هذا المسار.
+
+## Docker للتجربة المحلية — 2026-11-12
+
+إن كان8100 مشغولًا بخادم محلي، اضبط في الطرفية `$env:OSM_REBUILD_WEB_PORT = "8101"` قبل أوامر Compose وافتح نطاق الشركة على8101. الافتراضي يبقى8100، ومنفذ الحاوية الداخلي ثابت. لا توقف عملية أخرى لمجرد تعارض المنفذ. آخر تشغيل موثق في STATUS.json يبين المنفذ الفعلي.
+
+يتوفر تشغيل الويب وقاعدة PostgreSQL معًا دون Python/PDM مثبتين على Windows؛ الصورة تثبت PDM واعتماديات lock. يلزم Docker Desktop بوضع Linux وملف rebuild/.env المستقل الموجود. إن لم يوجد الملف أنشئه مرة باستخدام init_local.py كما في المتطلبات؛ لا تنسخ ملف legacy. الخدمة تطويرية وليست نشر إنتاج. لا تشغل runserver المحلي على8100 بالتوازي.
+
+من جذر المستودع:
+
+```powershell
+docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web
+docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run migrate-all
+docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run configure-runtime
+docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait web
+docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run verify-runtime
+docker compose --env-file rebuild/.env -f rebuild/compose.yaml exec -T web pdm run python -m scripts.container_smoke
+```
+
+web تعمل بدور runtime وبمستخدم نظام غير root على127.0.0.1:8100. admin خدمة أدوات بلا منفذ وبمنح deployment، تعمل فقط بأمر صريح؛ لا تنفذها كخدمة ويب. لا ملف .env في الصورة، وweb لا تحصل على كلمة مرور مالك DB. PostgreSQL على volume السابق نفسه؛ صور فحص النظر داخل قاعدة الشركة محفوظة معه. لا Java/SDK أو شهادة هيئة في الصورة.
+
+إن لم تكن أنشأت شركة، نفّذ الأمر التالي تفاعليًا مرة واحدة واحفظ مفتاح العملية نفسه لإعادة المحاولة عند الفشل؛ سيطلب كلمة مرورك دون عرضها، ولا تكتبها في أمر shell أو المحادثة:
+
+```powershell
+$companySetupKey = [guid]::NewGuid().ToString()
+docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run manage-migration provision_company --name "Trial" --domain tenant-a.localhost --owner owner --operation-key $companySetupKey
+```
+
+افتح http://tenant-a.localhost:8100/auth/login/ باسم owner وكلمة المرور المختارة. عدم وجود شركة لهذا النطاق يعطي404؛ صفحة الصحة ليست شاشة ERP ولا تنشئ شركة تلقائيًا. smoke يبلغ صراحة إن لم توجد شركة جاهزة، ولا يعد ذلك اختبار دخول ناجحًا. لا يضيف التشغيل بيانات منتجات أو مخزون أو إعدادات مالية جاهزة.
+
+إعادة التشغيل بعد ذلك: docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait web. بعد تغيير الكود أعد build ثم up، وبعد تغيير migrations نفذ migrate-all وconfigure-runtime أولًا. إيقاف الويب فقط: docker compose --env-file rebuild/.env -f rebuild/compose.yaml stop web. لا تستخدم down -v؛ وحدة PostgreSQL تحتوي بياناتك. يعرض ps حالة الخدمات، ولا تشارك config أو inspect كاملًا لأنها قد تعرض متغيرات حساسة. الإعداد والحدود في ADR0029، ونتيجة التحقق الفعلية في TEST_LOG.
+
 ## طلبات البيع R10-M04
 
 من ملف العميل اختر «تسعير طلب بيع»؛ لا يلزم معرف خارجي للعميل. احفظ معاينة M03 ثم «إنشاء طلب من المعاينة»، واختر ورديتك وإصدار الفحص إن لزم، وهوية التتبع للسلع المتتبعة، ثم احفظ المسودة. الصورة اختيارية دائمًا؛ عدسة التصنيع تحتاج قياسات فعلية. مراجعة تاريخ الفحص تحتاج دورًا يملك prescription.read، ولا تمنحه صلاحية الكاشير تلقائيًا.
@@ -53,7 +175,7 @@ pdm run dev
 طبّق الترحيلات الجديدة أولًا: `pdm run migrate-all` ثم `pdm run configure-runtime` لتحديث منح الشركات الموجودة. لإنشاء شركة استخدم أمر deployment فقط، بمفتاح UUID ثابت تحفظه لإعادة المحاولة:
 
 ```powershell
-pdm run manage-migration provision_company --name "شركة تجريبية" --domain tenant-a.localhost --owner owner --operation-key <UUID>
+pdm run manage-migration provision_company --name "trial" --domain tenant1-a.localhost --owner owner --operation-key <UUID>
 ```
 
 استبدل <UUID> بمعرف تولده مرة واحدة؛ الأمر يطلب كلمة مرور المالك عبر getpass ولا يقبلها في arguments. أضف النطاق إلى OSM_REBUILD_ALLOWED_HOSTS المحلي قبل زيارته. ينشأ schema داخلي ومالك ودور owner وفرع MAIN، ويحدث منح runtime قبل إعلان ready. إذا فشل الإنشاء لا تحذف schema؛ أصلح السبب وأعد الأمر بنفس مفتاح العملية والنطاق واسم المالك. لا تعاد كلمة مرور مالك جاهز بمجرد إعادة الأمر.
@@ -187,3 +309,130 @@ Chromium معزول، والصور الصناعية في rebuild/.tools/ui-artif
 
 ## الورديات والعهدة R10-M02
 /sales/shifts/ للقراءة ضمن payment.read، وفتح وردية للنفس وجرد/تسليم مع payment.record. فرق الجرد يدخل review حتى اعتماد مشرف payment.reverse؛ لا يسوى الدفتر تلقائيًا. عند تعطيل الحائز يلغي المشرف الطلب المعلق ثم يقدم الجرد بحسابه. لا تحصيل بيع بعد، والمتوقع العهدة الافتتاحية فقط. طبق migrate-all ثم configure-runtime وverify-runtime؛ تحقق الجزء: pdm run test -k ShiftWorkflowTests -k ShiftHttpTests، ثم pdm run test-browser -k CashShiftBrowserTests. لا تعطيل لصندوق ذي وردية غير مغلقة.
+# تحقق المستند وSDK المحلي
+
+ADR0032: sales.generation_reservations مسار داخلي لوحدات test فقط. reserve_generation_work يحفظ حجز عمل ومطالبة أولى دون ICV/PIH؛ بعده لا يمكن إلغاء التحضير أو بناء مرشح بقيم تسلسل يدوية. resume_generation_work يحتاج expected_version وينشئ مطالبة جديدة عند الاستعادة؛ لا تحذف الحجز أو تعيد عدادًا أو تنشئ واحدًا آخر بسبب timeout. مطالبة معادة قد تكون تاريخية ومتجاوزة؛ check_generation_claim تمهيدي فقط، وSQL fence لازم داخل معاملة حفظ artifact مستقبلية. لا عامل توليد/تثبيت/توقيع أو HTTP في هذه المرحلة ولا حجز إنتاج. بعد sales0017/0018 أعد configure-runtime. القيد الحالي يمنع حجزًا ثانيًا للوحدة حتى تنفيذ lifecycle الإكمال الحقيقي بمهاجرة مدروسة، لا بحذف بيانات.
+
+ADR0031: خدمات sales.fiscal_preparations داخلية فقط. prepare_fiscal_document يحفظ هوية مستقلة من فاتورة ثابتة ووحدة إعداد بالفرع والملف الضريبي الحالي نفسيهما؛ يحتاج provider.configure وinvoice.read/create. abandon_fiscal_preparation بإضافة invoice.confirm يلغي التحضير قبل التوليد فقط، مع إبقاء الأصل وسجل الحدث، ويمكن إنشاء خلف مرتبط. ليس عكسًا ماليًا أو رفض هيئة، ولا يقبل بيانات استجابة مزود. fiscal_preparation_xml_candidate مرشح غير موقع بلا كتابة/تسلسل؛ عداده وPIH تشخيصيان فقط. لا شاشة أو HTTP جديد، ولا حفظ XML نهائي أو CSID أو QR. بعد sales0015/0016 أعد configure-runtime؛ اقرأ ADR0031 قبل إضافة أي محرك تخصيص ICV ليمنع الإلغاء بعد بدء التوليد المثبت.
+
+سجل إعداد EGS الداخلي وفق ADR0030 في sales.egs_registry؛ لا شاشة أو API تشغيل جديدة. القراءة provider.configure وinvoice.read في الفرع، والحفظ يضيف company.manage وإصدار ملف ضريبي مسجل متوقع. سجل production هنا إعداد فقط، لا شهادة أو تفعيل. بعد ترحيلات sales0013/0014 أعد configure-runtime. تصحيح هوية يكون بسجل جديد ولا تعدل أو تحذف القديم؛ لا عداد أو PIH ضمن هذه الخدمة.
+
+لتجنب تصادم اختبارين على قاعدة الاختبار المشتركة، من الجذر شغّل عبر PDM: run python scripts/run_isolated_tests.py --database test_optics_rebuild_egs_registry sales_tests.test_egs_registry. يرفض helper أسماء التطوير/legacy والاسم المشترك، وينشئ Django قاعدة الاختبار المخصصة ويحذفها عند النهاية؛ لا تشغّل عمليتين بالاسم المخصص نفسه. لا تستعمل هذا الأمر مع بيانات أعمال أو بوصفه تعويضًا عن كامل CI.
+
+عقد EGS في sales.egs_contract خالص وغير موصول بالإصدار: new_egs_identity وplan_fiscal_generation لا يسجلان وحدة أو سلسلة أو شهادة. لا تستخدمهما كصلاحية actor أو إعداد endpoint أو دليل امتثال. قبل تطوير سجل الوحدة والتوليد اقرأ ADR0028 وzatca/EGS_CONTRACT.md؛ يجب أن يملك التوليد الإلكتروني UUID مستقلًا وألا يعاد كتابة المرفوض أو يكرر قيد Invoice. لا تضع مفاتيح التوقيع في .env أو حقول هذا العقد.
+
+داخل صفحة المستند المالي تجد «تاريخ الفحص المحلي». افتح «تفاصيل المحتوى المفحوص» لعرض معرف المحاولة وبصمة وحجم XML ورموز ملاحظاته؛ التنقل يعرض عشر محاولات لكل صفحة. اجتياز الفحص المحلي لا يعني اعتماد الهيئة، ولا تتوفر أزرار تشغيل الأداة أو إصدار/إرسال. الفراغ يعني عدم وجود محاولات محفوظة، لا نجاحًا أو فشلًا ضمنيًا (ADR0027).
+
+ADR0026: الخدمة الداخلية record_invoice_validation تولد وتحفظ محاولة بنفسها، ولا تقبل JSON أو XML مستوردًا. القراءة validation_attempts_for تحتاج نطاق الفاتورة الحي، والحفظ يضيف invoice.create. أعد configure-runtime بعد ترحيل sales0011/0012. المفتاح نفسه يعيد المحاولة السابقة بعد التفويض؛ فحص جديد يحتاج مفتاحًا جديدًا. السجل تشخيص فقط، وcan_issue_invoice=false دائمًا؛ لا تشغيل EGS أو أداة شبكة من الواجهة.
+
+خدمة sales.document_validation.verify_invoice_candidate داخلية فقط لتقرير مرتبط ببصمة مرشح الفاتورة المخزنة. تحتاج هوية مفوضة وسياق EGS صريحًا ومسارات الأدوات، وترفض المعاملة المفتوحة. status=passed محلي لا يفتح الإصدار؛ blocked يخفي رسائل الأداة الخام. لا واجهة استيراد/رفع تقارير أو XML، ولا اعتماد مخزن من هذا الجزء (ADR0025).
+
+من معاينة الطلب المؤكد افتح «بيانات الفاتورة والمشتري»، ثم اختر الأفراد أو المنشأة المسجلة صراحة. إعداد البيانات ليس إصدار فاتورة أو تحصيلًا. أمر التطوير verify_fiscal_xml ومساراته ونتائجه المتعذرة موثقة في zatca/SDK_COMPATIBILITY.md؛ لا تستخدم مفاتيح عينات الحزمة. flag التوافق خاص بعينة QA ولا يغير XML القياسي أو يجيز تشغيل الإصدار.
+
+## إعداد سياق التحقق العام — ADR0047
+
+المسار الداخلي للعامل record_configured_artifact_proof يختار إعداداته من OSM_REBUILD_VERIFICATION_MANIFEST وOSM_REBUILD_VERIFICATION_MANIFEST_SHA256 الممررين من النشر، دون HTTP أو قيم شهادة/ملف تحقق من المستخدم. غيابهما يبقيه غير متاح؛ لا يفعل إعداد Docker الحالي manifest أو مفتاحًا. وصف الحقول والحدود في [VERIFICATION_CONTEXT](zatca/VERIFICATION_CONTEXT.md). ملف عام read-only مثبت البصمة وشجرة مخططات ومحرك موثوقان متطلبات تشغيل؛ لا تضع مفتاحًا خاصًا أو كلمة مرور في manifest. عند تدوير النشر جدد مطالبة العمل لمنع العامل القديم، ولا تعد الملف سجل إبطال حيًا أو مخزن مفاتيح. جميع بوابات الاعتماد والإصدار مغلقة.
+
+## مزود مادة التوقيع التجريبي — ADR0048
+
+SIGNING_KEY_ROOT وSIGNING_PASSWORD_ROOT (ببادئة OSM_REBUILD_) يحددهما النشر فقط كجذرين منفصلين غير متداخلين خارج الكود، دون تفعيل افتراضي أو mounts في Compose. صيغة الملفات والقيود في [PROTECTED_SIGNING](zatca/PROTECTED_SIGNING.md). يلزم مفتاح PKCS8 مشفر وكلمة مرور bytes حرفية، وصلاحيات قراءة خاصة بالعامل وملفات read-only؛ لا تضع المفتاح/كلمة المرور في manifest أو .env أو الأوامر/السجلات. probe_signing_material يختبر التوافق بتحد ثابت لا بتوقيع فاتورة، ويعيد فحص الصلاحية والمطالبة قبل النتيجة. هذه واجهة داخلية دون HTTP/CLI؛ لم ينشأ مفتاح فعلي أو إجراء onboarding للهيئة. النشر المسؤول عن ACL/العزل وتجديد المطالبة عند تدوير السياق؛ backend الملفات ليس HSM/KMS.
+
+## عامل المرشح الموقع التجريبي — ADR0049
+
+stage_protected_signed_candidate واجهة عامل داخلية فقط من source_candidate_id/reservation_id/claim_id/actor ومفتاح عملية وسبب. يبني من unsigned_xml المحفوظ، يختار إعدادات النشر والمفتاح المشفر، ويوقع SignedInfo الحقيقي ويعيد فحص الملف قبل حفظ مرشح ودليل محلي معًا. لا XML أو digest أو مفتاح/مسار من HTTP، ولا HTTP/CLI جديد. إعادة العملية بالهوية نفسها لا تعيد التوقيع؛ تجدد المطالبة عند تدوير النشر. تفاصيل [SIGNED_CANDIDATE_WORKER](zatca/SIGNED_CANDIDATE_WORKER.md). المرشح يبقى unverified، والبوابات الرسمية مغلقة ولا ICV/PIH جديد أو artifact نهائي. لم تهيأ إعدادات/مفاتيح حقيقية للتشغيل المحلي.
+
+## قراءة جاهزية المرشح والتعافي — ADR0050
+
+candidate_readiness_for خدمة داخلية فقط تأخذ actor/reservation/claim/candidate، وتقرأ الأدلة المحفوظة تحت المطالبة الحالية. ترجع حالات local الحالية/التاريخية/الناقصة وSDK وأكواد إجراءات مقترحة دون تشغيلها أو قراءة ملفات إعداد/مفاتيح أو كتابة سجل. بعد resume استخدم المطالبة الجديدة؛ تاريخ الأدلة يبقى محفوظًا ولا يمنح سلطة نشر. التفاصيل في [CANDIDATE_READINESS](zatca/CANDIDATE_READINESS.md). جميع البوابات مغلقة حتى مع نجاح التشخيص. لا شاشة أو HTTP/CLI جديد في هذه النقطة، ولا إعادة توقيع/استئناف/حذف تلقائي.
+
+## واجهة ملفات الفحص التشخيصي — ADR0051
+
+من سجل الفواتير افتح الفاتورة ثم «ملفات الفحص التشخيصي»؛ الرابط يظهر لمن لديه provider.configure وinvoice.read/confirm في الفرع. تظهر فقط مرشحات العمل التجريبي ذات التحضير والملف الضريبي الحاليين؛ لن تنشئ الشاشة ملفات أو تحضيرًا أو مفاتيح تلقائيًا. اختر «عرض الجاهزية والتاريخ» لقراءة الأدلة المحلية والفحوص بصفحات10، مع تمييز ما قبل الاستئناف عن جلسة المعالجة الحالية؛ الخادم يختار المطالبة ولا يقرأ claim_id من الرابط. تفاصيل البصمة native details وتعمل دون JS. لا أزرار تنفيذ/رفع/XML أو POST، والنجاح المحلي لا يعني اعتمادًا أو إرسالًا؛ صلاحيات/حالة مصدر غير متاحة تمنع العرض، ودليل غير صالح يعطي409 منقحًا. حاوية8101 محدثة، ولم تزرع بيانات صناعية/مفاتيح في قاعدة التشغيل.
+
+## التحصيل النقدي والسند — ADR0057
+
+من سجل الفواتير افتح مستندًا ماليًا مرحّلًا موجودًا، ثم «التحصيل وسجل الدفعات». اختر وردية صندوق مفتوحة بعهدتك في الفرع دون تسليم معلق، وأدخل المبلغ والسبب. بعد الحفظ يفتح سند القبض؛ يعيد إرسال الطلب نفسه السند السابق دون تحصيل جديد. عرض القيد مستقل بصلاحية ledger.read.
+
+لصاحب payment.reverse يظهر «عكس التحصيل» ثم تأكيد الرد الكامل من الصندوق الأصلي في وردية مفتوحة بعهدته وبنقد كافٍ. سند الرد له هوية مستقلة، ويبقى سند القبض بمبلغه الأصلي وحالة العكس. السند قابل للقراءة دون JavaScript؛ زر الطباعة متاح عند تشغيله، وإلا استخدم أمر الطباعة في المتصفح. معاينة CSS اختبرت، لا طابعة/برنامج تشغيل فعلي.
+
+هذه الخطوة لا تنشئ فواتير أو بيانات تجريبية في قاعدة التشغيل ولا تفتح الإصدار الضريبي. إذا كان سجل المستندات المالية فارغًا فلن يوجد مصدر للتحصيل؛ لا تتجاوز البوابة بعمليات SQL أو أعلام تشغيل. القبول الآلي يستعمل قواعد PostgreSQL منفصلة ومصادر مالية صناعية، وتبقى مطابقة الصندوق خطوة M06 التالية والتفعيل الرسمي في R13.
+
+
+## 2026-11-17 — مسودات المشتريات
+من القائمة «مسودات المشتريات» اختر الفرع. للمالك إنشاء مسودة بمورد ومرجع فاتورة وتاريخ استحقاق وتكلفة شراء صريحة دون الضريبة؛ أضف البنود من زر الإضافة حتى دون JavaScript. المورد ثابت بعد الإنشاء. تعرض التفاصيل الإصدارات السابقة والإلغاء المؤكد؛ المحاسب يقرأ السجل حسب الفرع. المعاينة وإعادة فحصها خلال15 دقيقة للمقارنة فقط، وقد تتغير مع الرصيد والإعداد. لا استلام أو ذمة أو قيد من هذه الشاشة، والضريبة مقترحة وغير معتمدة. المرحلة التالية M05؛ لا ترفع إيقاف الفرع الافتتاحي. حاوية8100 محدثة دون بيانات شراء تجريبية تشغيلية أو تغيير وحدة التخزين.
+
+
+## 2026-11-17 — ADR0082
+
+inventory0016 adds typed delivery references and reserved CostDeliveryAllocation storage only. Deploy with `docker compose --env-file rebuild/.env -f rebuild/compose.yaml build web`, then `docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run migrate-all` and `docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run configure-runtime` before refreshing web with the existing port/volume. Re-run verify-runtime/container_smoke. Allocation storage must remain SELECT-only for runtime; owner SQL writes also remain gated. Do not populate old unvalued deliveries or remove the gates to start valuation. No source/posting CLI, endpoint or operational data is introduced. A downgrade refuses retained delivery source/allocation history rather than delete it.
+
+
+## 2026-11-17 — ADR0083
+
+ADR0083 adds inventory0017/0018 and finance0015. Build web, run `docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run migrate-all`, then `docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run configure-runtime` before refreshing web while preserving port/volume. Verify-runtime and container_smoke remain mandatory. Allocation runtime INSERT is now allowed only through full typed source guards; UPDATE/DELETE remain denied, pool balance_version is completion-only and public-schema storage remains absent. Do not call private costed-delivery functions on user data or remove stock fences to activate daily valuation. Current native source tests are not a public POS cutover. Old admission/retirement remains limited after stock daily versions; lifecycle is the next task. No new posting CLI or user-data seed is deployed.
+
+
+## 2026-11-17 — ADR0084
+
+inventory0019 is additive protected-function replacement, not data posting/backfill. Build web, run `docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run migrate-all`, then `docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run configure-runtime` BEFORE refreshing web. Preserve the existing process port binding and volume; do not reset the database. Run verify-runtime/container_smoke and metadata-only migration/helper/grant/public-absence checks. T196 deployment passed on existing127.0.0.1:8100 and1 ready tenant; no private source/stock/financial command or seed on user data.
+
+Current protected private delivery history can now admit unrelated genuine-zero variants and retire cost coverage after all deliveries are corrected at saved costs. Retirement consumes ORIGINAL initial opening/empty lines at current pool versions, leaves physical stock unchanged and uses only the existing opening inverse JE. Outstanding source, drift or insufficient inverse headroom fails closed. Any delivery-linked event/allocation or later-version retirement refuses0019 downgrade BEFORE guard removal. Do not disable triggers, delete history, reset versions or fabricate zero costs to obtain downgrade/retirement/capacity. Opening-only safe roundtrip is separately tested.
+
+This is NOT public valued POS/stock cutover: remaining reservation/receipt/issue/transfer/count/return/old-unvalued adapters, combined purchase posting/UI and production capacity/composed verification remain required. Current500-pool/2000-event/80000-line limits are private-stage bounds, not sufficient operational sizing; increasing them requires aligned source/read/constraint/headroom and load/recovery evidence. Default fiscal/provider gates remain closed. Next private reservation coverage is quantity-neutral, not a new manual financial command.
+
+
+## 2026-11-18 — ADR0085
+
+inventory0020 adds nullable actual ReservationEvent links/saved coverage snapshot/source XORs, deferred source FKs, pending index, source-owned audit lookup index and native guards; no source backfill/stock/GL posting. Build web, run `docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run migrate-all`, then `docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run configure-runtime` BEFORE refreshing web. Preserve current binding and volume; verify-runtime/container_smoke and metadata-only source/index/FK/grant/public-absence checks required. T199/T200 deployed healthy127.0.0.1:8100 with prior volume;1 ready tenant, six helpers, two valid indexes, two deferred source FKs/two enabled permanent guards verified. No private reserve/release/delivery/stock/financial command or user-data seed was run.
+
+Private actual reserve/release source advances only reserved/versions; quantity/value unchanged and no movement/JE/counter. Holds reserve capacity for future full release and existing delivery corrections/retirement. History remains immutable even after retirement, including denial of attaching a late movement. Safe opening-only downgrade restores previous guards/index state; protected reservation/delivery/allocation/current-version retirement history refuses BEFORE guard removal. Never disable triggers/reset versions/delete history/fabricate costs to obtain capacity or downgrade. New snapshot/source columns remain immutable at runtime.
+
+No new public valued reservation/order/stock/financial action is activated. Remaining cancel/owning-order coupling, all receipt/issue/transfer/count/return/old-unvalued adapters, combined purchase posting/UI and capacity/composed cutover remain mandatory.500/2000/80000 are staged bounds; indexing and local pass do not establish production scale, hosted CI or official fiscal/insurance compliance. Public/provider gates remain closed.
+
+
+## 2026-11-18 — Private owning-order coverage (ADR0086)
+
+inventory0021 adds nullable typed owner-event/hold links, paired/unique constraints, two deferred native completion triggers and permanent owner event/hold/revision/quote guards. No historic source ownership backfill or stock/GL posting. Build web, run `docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run migrate-all`, then `docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run configure-runtime` BEFORE refreshing web; preserve current binding/volume. Refresh grants for six new SECURITY INVOKER helpers (no PUBLIC EXECUTE), not mutable owner-column grants. verify-runtime/container_smoke and metadata-only helper/FK/constraint/trigger/grant/public-absence checks passed for1 ready tenant, healthy127.0.0.1:8100. No private order/reservation/delivery/stock/financial commands or user-data seeds ran.
+
+Do not activate private valued order routing with a flag or edit old source ownership. Public original behavior remains; valued cutover is still closed. Safe opening/empty-only reverse restores earlier guards, while operating reservation/delivery/allocation/current-version retirement history refuses before protection changes. Never delete posted history, disable guards or reset versions to downgrade. Next saved-cost return review writes no stock/refund/JE; remaining writers, full adapter/capacity cutover and fiscal/provider/hosted/device gates remain mandatory. T203/T204 are local PostgreSQL acceptance, not production-size or official verification.
+
+
+## 2026-11-18 — Readonly return-cost review (ADR0087)
+
+No migration, model or grant change. Build web; preserve the actual existing OSM_REBUILD_WEB_PORT/binding and volume when running `docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web`. Run `exec -T web pdm run verify-runtime` and `exec -T web pdm run python -m scripts.container_smoke`. T206 code refreshed healthy127.0.0.1:8100 with prior volume; migrations-check reports No changes detected. No user-runtime private source, financial/stock command, seed or new UI route. Review is not a posting command or physical/cash/period readiness promise. Business readiness always has false can_return/can_post/stock_effects/journal_effects.
+
+Financial review uses cost.read/ledger.read/invoice.read/payment.read in the active branch; business readiness uses existing return-source permissions. Accountant reads saved source costs without current stock/catalog; native original-journal helper EXECUTE remains required (existing grant, no new function). Never grant stock/ledger writes to enable review, invent missing original cost or accept quantity alone as restored-cost consumption. Active uncosted stock-return history is rejected. Next actual valued return writer must prove saved partial/cumulative consumption and atomic refund/stock/sales-VAT/inventory-COGS/correction before enabling that history; generic/public valued cutover and official gates stay closed.
+
+
+## 2026-11-18 — Gated typed return-cost storage (ADR0088)
+
+Build web; run `docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run migrate-all`, then `run --rm admin pdm run configure-runtime` BEFORE refreshing web. Preserve existing actual OSM_REBUILD_WEB_PORT/binding and volume with `up -d --wait --no-deps web`; run `exec -T web pdm run verify-runtime` and `exec -T web pdm run python -m scripts.container_smoke`. inventory0022 adds nullable actual return links/snapshot/source XORs and gated allocation storage, no backfill or operational post. Refresh invoker helper EXECUTE (no PUBLIC) and SELECT-only allocation access, never INSERT/UPDATE/DELETE/TRUNCATE or mutable source columns.
+
+T207 deployed healthy127.0.0.1:8100/prior volume, metadata-only1 ready tenant/six deferred FKs/three enabled gates/allocation check/runtime ACL/public absence verified. No private source/stock/refund/financial/seed command on user runtime. Safe opening/empty and earlier unvalued-return-only reverse preserves records; any return source/snapshot/line/allocation or typed operating history refuses before guard removal. Never disable guards/delete history to downgrade. Owner-only corruption tests were isolated disposable fixtures, not an operating recipe. Atomic return writer and composed public valued cutover remain unimplemented/closed; provider/fiscal/hosted/device gates remain.
+
+
+## 2026-11-18 — Private atomic valued return (ADR0089)
+
+Build web; run `docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run migrate-all` then `run --rm admin pdm run configure-runtime` BEFORE web refresh. finance0016 adds a separate immutable cost_return journal source/operation; inventory0023 installs native typed return/physical/value/journal/parent completion and shared delivery/hold/return capacity guards. Reversible uniquely marked edits preserve the exact installed prior guard body; unexpected prior definitions fail migration atomically. No source backfill. Restore current actual OSM_REBUILD_WEB_PORT/binding and volume with `up -d --wait --no-deps web`; verify-runtime/container_smoke and metadata-only migration/ACL/trigger/helper/public absence checks required. T213 healthy127.0.0.1:8100/prior volume,1 ready tenant, eight invoker helpers/no PUBLIC EXECUTE, deferred parent and cost-return journal FK, three permanent gates and constrained runtime INSERT verified.
+
+Existing return business permissions authorize only the private source flow: full cash/same register/current custody/cash floor, source version and LIFO correction remain mandatory. No new cashier financial permission, public writer/flag or fiscal document activation. Original public forms remain unvalued/fenced. Financial entry labels return COGS and hides generic reverse; correct through owning return only. Source recovery reauthorizes live scope then validates immutable receipt without obsolete readiness. Financial local Decimal context preserves exactness. Return stock and original cost must remain available for correction; settle later consuming sources first, never reprice or delete posted documents.
+
+Never grant UPDATE/DELETE/TRUNCATE on saved allocations/source columns or disable guards. Any retained return/financial/delivery/reservation/current-version retirement history refuses downgrade before protection removal; safe opening-only roundtrip retains prior rules. All source/stock/refund/COGS commands, privileged failure fixtures and concurrency probes ran only on disposable PostgreSQL. User runtime received schema/grants/code/health metadata only, no seed/private source command. Remaining standalone issue/receipt/transfer/count/purchase adapters, production history capacity/composed cutover and provider/fiscal/hosted/device gates remain mandatory.
+
+
+## 2026-11-19 — Private standalone issue source (ADR0091)
+
+Build web, then `docker compose --env-file rebuild/.env -f rebuild/compose.yaml run --rm admin pdm run migrate-all`, then `run --rm admin pdm run configure-runtime` BEFORE web refresh. finance0017 adds immutable typed cost_issue journal/operation; inventory0024 extends existing typed reservation-event source dispatch, exact issue/correction plan and physical/value/journal/native completion and history. Eight new invoker helpers have no PUBLIC EXECUTE, runtime explicit EXECUTE; existing source/value/financial columns remain immutable. Guard patching checks exact installed predicates (delivery2/return3 pending-budget slots), reversible only without issue/financial history. No backfill/new stock source. Existing500/2000/80000 private bounds are not production sizing.
+
+Keep actual existing OSM_REBUILD_WEB_PORT binding and volume, `up -d --wait --no-deps web`, then verify-runtime/container_smoke and metadata-only applied migration/helper/ACL/FK/dispatch/shared-capacity/public-absence checks. User8100 received code/schema/grants/health metadata only, no issue/correction/stock/financial/private seed command. Actual operational tests/owner corruption probes used disposable PostgreSQL only. Public valued routes stay frozen pending all remaining receipt/transfer/count/purchase/UI/composed acceptance.
+
+Issue requires original live stock.read/catalog.read/stock.issue, correction stock.reverse. Current branch/action checks precede source and historical recovery; no broad cost/ledger grant for clerk. Owning sales holds use delivery, and old unvalued issues cannot be adopted or re-costed. Corrections restore saved original amount and reverse original JE snapshots; stock tracking/serial and inverse capacity must remain valid, current maps/open period required. If an attempted older downgrade safely removes the issue-only layer (no issue/financial history) and then stops at protected0023 for older delivery/return history, verify that owning-stage data/gates remain intact, clean only disposable corruption fixtures, and reapply migrate-all/configure-runtime BEFORE using the current application. A multi-migration backward attempt is not one global transaction; never infer all latest layers remain applied from a refused older loss. Current issue history itself refuses0024 removal before its protection is touched.
+
+No model-save financial posting, current-average correction, generic COGS reversal, settings flag or network call under locks. Preserve outstanding inverse slots across holds/deliveries/returns; retirement requires settled issues. Never remove guards or delete posted history.
+
+
+## 2026-11-19 — Legacy receipt boundary (ADR0092)
+
+No schema/grant migration: build web, preserve actual existing OSM_REBUILD_WEB_PORT/binding/volume, `docker compose --env-file rebuild/.env -f rebuild/compose.yaml up -d --wait --no-deps web`, then `exec -T web pdm run verify-runtime` and `exec -T web pdm run python -m scripts.container_smoke`. No source/seed/business command on user runtime. Posted StockReceipt headers are immutable SELECT-only at runtime; do not grant UPDATE to satisfy row-lock errors. Reverse lookup is live stock.reverse+stock.read scoped before selecting the header. AccessLock and existing reversal uniqueness serialize the source; mutable balances/positions keep their row locks.
+
+Legacy item/matrix receive and inverse reject active CostOpening coverage before catalog/tracking/stock/document/audit effects, including variants without pools; exact previous request recovery may return history after current auth. Native fences remain independent and unchanged. Retiring a valid opening is not a receipt workaround; only a correctly retired book resumes unvalued behavior, and a new explicit forward opening fences again. Do not fabricate historical cost or treat R08 receipt as supplier invoice/payable; combined purchase posting remains mandatory. Review transfer branch journal attribution/maps/periods before its later writer; public valued cutover remains closed.

@@ -1,5 +1,17 @@
 # سجل مراجعة وحذف الملفات
 
+## R10-M05 — خادم تحقق النقل المحلي — 2026-11-14
+
+بعد T119، أثبت catalog غياب test_optics_rebuild_portable_linux بعد teardown المعتاد. أوقف فقط خادم optics-rebuild-portable-pg-20261114 بعد مطابقة Docker ID الكامل مع الذي أنشأته المهمة؛ --rm ينظف الحاوية وvolume الاختبار المجهول تلقائيًا. لا volumes تشغيل أو ملفات/ترحيلات/بيانات legacy حذفت. صورة QA والسياق المنتقى والسجلات بقيت محليًا متجاهلة لإعادة التحقق، ولا رفع لها. لا تغيير للحصر أو RefreshInventory؛ تعديلات المستخدم في RUNBOOK ليست تنظيفًا تابعًا لهذه المهمة.
+
+## R10-M05 — قواعد اختبار التدقيق المؤقتة — 2026-11-14
+
+لم تحذف ملفات أو migrations. حذفت فقط قاعدتا الاختبار اللتان أنشأهما هذا التدقيق: test_optics_rebuild_full_audit_20261114 بعد إيقاف التشغيل التسلسلي، وtest_optics_rebuild_audit_g3_20261114 بعد فشل التشغيل الأول وتعذر teardown أثناء تعافي PostgreSQL. فحص pg_database/pg_stat_activity أثبت قبل كل DROP الاسم المحدد ومالك optics_rebuild_owner وصفر اتصالات؛ لا FORCE أو إنهاء جلسات أخرى. سجلات التحقق محفوظة T112/T114. المجموعات الأصلية1/2/4 حذفت قواعدها عبر Django المعتاد. لا حذف لقواعد التشغيل أو القديمة أو volumes أو تجديد لحصر legacy.
+
+## R10-M05 — مفاتيح تجارب محلية مملوكة — 2026-11-11
+
+حذفت فقط `rebuild/.tools/fiscal-xml-qa/qa-key.pem` و`qa-key.txt`: مفتاح صناعي محلي أنشئ خلال probe التوقيع، وليس مفتاحًا من الحزمة أو للمزود. راجعت المراجع في helper المستبعد sign_fiscal_probe.py؛ ينشئهما من جديد ولا يعتمد عليهما التطبيق. أمر verify_fiscal_xml الدائم يولد مفتاح QA في TemporaryDirectory ويحذفه تلقائيًا، ونتيجة تشغيله محفوظة قبل التنظيف. لم تحذف شهادة عامة أو XML محفوظًا أو SDK خامًا أو بيانات/migrations/ملفات legacy، ولا تغيرت مراجعها أو حصرها؛ لا RefreshInventory مطلوبًا لملفات QA المستبعدة.
+
 ## السياسة
 نحذف بعد مراجعة المحتوى والمراجع وتسجيل السبب والاختبار المتأثر. لا نحذف بيانات أو migrations أو وحدات أعمال قبل توثيق مصيرها. لا نستعمل سكربتات حذف قواعد البيانات القديمة.
 
@@ -71,3 +83,12 @@
 2026-11-11 — R10-M01: لا حذف ملفات أو تغيير legacy. تطبيق sales وترحيله الأول جديدان في rebuild، دون نسخ بيانات/أسرار/وسائط/ترحيلات قديمة. إرجاع ترحيل sales في اختبار تاريخ معزول فقط ليس عملية تنظيف أو تعديل قاعدة legacy.
 
 2026-11-11 — R10-M02: لا حذف ملفات أو تغيير legacy. أضيف sales.0002/0003 مع حفظ0001 وتاريخه؛ الرجوع إلى0001 في اختبار مخطط صناعي خال من الورديات ثم إعادة التطبيق يثبت حفظ الصناديق وأحداثها، وليس تنظيفًا أو تغييرًا لقاعدة فعلية.
+
+
+2026-11-25 — ADR0104/ADR0105: consolidated duplicate PositionOperationForm logic into shared explicit OperationForm with server-selected tracked identity, after checking its references. No files, migrations, legacy/domain code, media or environment data deleted. All781 legacy inventory records/classifications match; no RefreshInventory used. Discovery boundary and affected PostgreSQL/HTTP checks recorded in TEST_LOG. Disposable QA test databases only were managed by Django test runner on verified synthetic engines; no legacy reset script or operational DB touched.
+
+
+2026-11-29 ADR0116: no files, existing migrations or legacy/domain data deleted. New dependency coordinators keep existing source constraints until atomic field replacement; no migration cleanup/removal. Test runner manages only its named disposable synthetic PostgreSQL database; source logs/screenshots retained in ignored rebuild/.tools. No inventory refresh or operational reset.
+
+
+2026-11-29 ADR0117: no files, existing migrations, legacy/environment/media/domain data deleted. Additive settlement fields preserve old rows; no migrations removed. Only known synthetic PostgreSQL test schemas/database were managed by Django test runner/MigrationExecutor; native guards stayed active and no production fallback was added. New role/action/event label placement corrected without removing any audit records. No inventory refresh or operational reset.

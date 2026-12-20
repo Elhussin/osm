@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<section class="panel padded"><h1 id="page-title" tabindex="-1">تعذر تسجيل السداد</h1><p role="alert">{{ error }}</p><a class="button button-primary" href="{% url 'supplier-payment-prepare' branch_id purchase_id %}">إعادة مراجعة الدفعة</a></section>{% endblock %}

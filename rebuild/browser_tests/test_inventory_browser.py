@@ -9,6 +9,7 @@ from django.db import connection
 from django.test import override_settings
 from django_tenants.utils import tenant_context
 from playwright.async_api import async_playwright, expect
+from .count_workflows import record_count, correct_count, verify_count_actors
 from access.models import Branch
 from access.services import create_member, assign_role, create_branch
 from directory.provisioning import provision_company
@@ -25,10 +26,15 @@ class InventoryBrowserTests(StaticLiveServerTestCase):
     def setUp(self):
         connection.set_schema_to_public()
         company = provision_company(name="شركة البصريات التجريبية", domain="localhost", username="owner", password=PASSWORD, operation_key=uuid.uuid4(), grant_runtime=False)
+        self.company = company
         with tenant_context(company):
             owner = get_user_model().objects.get(username="owner")
             self.branch_id = str(Branch.objects.get(code="MAIN").pk)
             other = create_branch(owner.pk, code="SECOND", name="الفرع الآخر التجريبي")
+            counter = create_member(owner.pk, username='counter', password=PASSWORD)
+            assign_role(owner.pk, user_id=counter.pk, role_code='catalog_reader')
+            for branch in (self.branch_id, other.pk):
+                assign_role(owner.pk, user_id=counter.pk, role_code='branch_manager', branch_id=branch)
             self.other_id = str(other.pk)
             for username, role in (("clerk", "inventory_clerk"), ("reader", "catalog_reader")):
                 member = create_member(owner.pk, username=username, password=PASSWORD)
@@ -184,12 +190,15 @@ class InventoryBrowserTests(StaticLiveServerTestCase):
             browser = await p.chromium.launch()
             page = await browser.new_page(viewport={"width": 1440, "height": 1000})
             await self.login(page)
+            counter_context = await browser.new_context(viewport={'width':1440, 'height':1000})
+            counter = await counter_context.new_page()
+            await self.login(counter, 'counter')
             await page.goto(self.live_server_url + "/inventory/operations/")
             await page.get_by_role("link", name="تحويل", exact=True).click()
             await page.get_by_label("الفرع الوجهة", exact=True).select_option(self.branch_id)
             await page.get_by_label("الكمية المحولة", exact=True).fill("3")
             await page.get_by_label("سبب العملية", exact=True).fill("تحويل تجريبي")
-            await page.get_by_role("button", name="اعتماد العملية", exact=True).click()
+            await page.get_by_role("button", name="مراجعة واعتماد العملية", exact=True).click()
             await expect(page.get_by_role("heading", name="تحويل مخزون", exact=True)).to_be_visible()
             rows = page.get_by_role("table", name="حركات العملية").locator("tbody tr")
             await expect(rows).to_have_count(2)
@@ -200,15 +209,12 @@ class InventoryBrowserTests(StaticLiveServerTestCase):
             await page.goto(self.live_server_url + "/inventory/operations/")
             row = page.get_by_role("table", name="أرصدة التحويل والجرد").locator("tbody tr").filter(has_text="الفرع الآخر التجريبي")
             await row.get_by_role("link", name="جرد", exact=True).click()
-            await page.get_by_label("الكمية الفعلية المعدودة", exact=True).fill("7")
-            await page.get_by_label("سبب العملية", exact=True).fill("جرد تجريبي")
-            await page.get_by_role("button", name="اعتماد العملية", exact=True).click()
+            await record_count(counter, page, page.url, 7, 'جرد تجريبي')
             await expect(page.get_by_role("heading", name="جرد مخزون", exact=True)).to_be_visible()
             await expect(page.get_by_role("table", name="حركات العملية").locator("tbody tr")).to_have_count(1)
             await page.screenshot(path=str(ARTIFACTS / "stock-count-desktop.png"), full_page=True)
-            await page.get_by_text("عكس العملية", exact=True).click()
-            await page.get_by_label("سبب العكس", exact=True).fill("تصحيح الجرد التجريبي")
-            await page.get_by_role("button", name="اعتماد العكس", exact=True).click()
+            await correct_count(counter, page, page.url, 'تصحيح الجرد التجريبي')
+            await verify_count_actors(self, self.company)
             await expect(page.get_by_role("heading", name="عكس عملية مخزون", exact=True)).to_be_visible()
             await browser.close()
 
@@ -218,15 +224,17 @@ class InventoryBrowserTests(StaticLiveServerTestCase):
             context = await browser.new_context(viewport={"width": 390, "height": 844}, java_script_enabled=False)
             page = await context.new_page()
             await self.login(page)
+            counter_context = await browser.new_context(viewport={'width':390, 'height':844}, java_script_enabled=False)
+            counter = await counter_context.new_page()
+            await self.login(counter, 'counter')
             await page.goto(self.live_server_url + "/inventory/lenses/")
             await expect(page.get_by_role("link", name="التحويل والجرد", exact=True)).to_be_visible()
             await expect(page.get_by_role("link", name="حجوزات المخزون والصرف", exact=True)).to_be_visible()
             await page.goto(self.live_server_url + "/inventory/operations/")
             await page.get_by_role("link", name="جرد", exact=True).click()
             count_url = page.url
-            await page.get_by_label("الكمية الفعلية المعدودة", exact=True).fill("0")
-            await page.get_by_label("سبب العملية", exact=True).fill("جرد صفري تجريبي")
-            await page.get_by_role("button", name="اعتماد العملية", exact=True).click()
+            await record_count(counter, page, count_url, 0, 'جرد صفري تجريبي')
+            await verify_count_actors(self, self.company)
             await expect(page.get_by_role("heading", name="جرد مخزون", exact=True)).to_be_visible()
             await expect(page.get_by_text("الكمية المسجلة: 0", exact=False)).to_be_visible()
             await page.screenshot(path=str(ARTIFACTS / "stock-count-mobile-nojs.png"), full_page=True)

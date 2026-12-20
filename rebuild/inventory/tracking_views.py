@@ -12,12 +12,11 @@ from access.policy import permits, ResourceScope
 from catalog.models import Variant
 from workspace.forms import StyledForm
 from workspace.views import secured, page, listing
-from .models import StockBalance, StockPosition, StockMovement
+from .models import StockBalance, StockPosition, StockMovement, CostEpoch
 from .tracking import STOCK_KINDS
 from .receiving import receive_stock
 from .reservations import reserve_stock
-from .operations import post_operation
-from .operation_views import OperationForm
+from .operation_views import operation_new
 from .reservation_views import attempt
 
 
@@ -57,16 +56,6 @@ class HoldForm(StyledForm):
     reference = forms.CharField(label="مرجع الطلب (اختياري)", max_length=100, required=False)
     reason = forms.CharField(label="سبب الحجز", max_length=300)
     operation_key = forms.UUIDField(widget=forms.HiddenInput)
-
-
-class PositionOperationForm(OperationForm):
-    expected_position_version = forms.IntegerField(widget=forms.HiddenInput, min_value=1)
-
-    def __init__(self, *args, position, **kwargs):
-        super().__init__(*args, **kwargs)
-        if position.serial:
-            self.fields["quantity"].validators.append(MaxValueValidator(1))
-            self.fields["quantity"].widget.attrs["max"] = 1
 
 
 @require_http_methods(["GET"])
@@ -123,13 +112,19 @@ def positions(request):
         raise PermissionDenied
     principal, context, grants = state
     today = timezone.localdate()
-    for position in result["page_obj"]:
+    page_positions = list(result['page_obj'])
+    valued = set(CostEpoch.objects.filter(opening__branch_id__in={p.branch_id for p in page_positions},
+        opening__correction__isnull=True, sealed=True).values_list('opening__branch_id', flat=True))
+    for position in page_positions:
         resource = ResourceScope(context.company_id, frozenset([str(position.branch_id)]))
         position.expired = bool(position.lot_id and position.lot.expires_on < today)
         position.usable_quantity = 0 if position.expired or not position.variant.active or not position.variant.product.active else position.available
         position.can_reserve = position.usable_quantity > 0 and permits(principal, context, "stock.reserve", resource, grants)
         position.can_transfer = permits(principal, context, "stock.transfer", resource, grants)
         position.can_count = permits(principal, context, "stock.count", resource, grants)
+        if position.branch_id in valued:
+            position.can_count = position.can_count and all(permits(principal, context, permission, resource, grants)
+                for permission in ('cost.read', 'ledger.read'))
     return page(request, "inventory/positions.html", title="الدفعات والوحدات التسلسلية", active_page="inventory", **result)
 
 
@@ -144,24 +139,14 @@ def position_action(request, position_id, action):
     if not allowed(request.user.pk, permission, [position.branch_id]):
         raise PermissionDenied
     balance = get_object_or_404(StockBalance, branch_id=position.branch_id, variant_id=position.variant_id)
-    initial = {"operation_key": uuid.uuid4(), "expected_version": balance.version, "expected_position_version": position.version}
-    if action == "reserve":
-        form = HoldForm(request.POST if request.method == "POST" else None, initial=initial)
-    else:
-        form = PositionOperationForm(request.POST if request.method == "POST" else None, actor_id=request.user.pk, balance=balance,
-            position=position, kind=action, initial=initial)
-    if request.method == "POST" and form.is_valid():
-        values = dict(form.cleaned_data)
-        if action == "reserve":
-            document = attempt(form, lambda: reserve_stock(request.user.pk, branch_id=position.branch_id, variant_id=position.variant_id, position_id=position.pk, **values))
-            if document:
-                return redirect("stock-reservation", reservation_id=document.reservation_id)
-        else:
-            destination = values.pop("destination_id", None)
-            document = attempt(form, lambda: post_operation(request.user.pk, source_balance_id=balance.pk, kind=action, position_id=position.pk,
-                destination_id=destination.pk if destination else None, **values))
-            if document:
-                return redirect("stock-operation", operation_id=document.pk)
+    if action != 'reserve':
+        return operation_new(request, balance_id=balance.pk, kind=action, position=position)
+    form = HoldForm(request.POST if request.method == 'POST' else None, initial={'operation_key': uuid.uuid4()})
+    if request.method == 'POST' and form.is_valid():
+        document = attempt(form, lambda: reserve_stock(request.user.pk, branch_id=position.branch_id,
+            variant_id=position.variant_id, position_id=position.pk, **form.cleaned_data))
+        if document:
+            return redirect('stock-reservation', reservation_id=document.reservation_id)
     return page(request, "inventory/position_form.html", title={"reserve": "حجز دفعة أو وحدة", "transfer": "تحويل دفعة أو وحدة", "count": "جرد دفعة أو وحدة"}[action],
         active_page="inventory", position=position, balance=balance, action=action, form=form)
 

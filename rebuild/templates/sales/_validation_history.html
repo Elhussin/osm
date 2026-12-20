@@ -1,0 +1,24 @@
+<section class="panel padded validation-history" id="validation-history" aria-labelledby="validation-history-title">
+  <h2 id="validation-history-title">تاريخ الفحص المحلي</h2>
+  <p class="notice">هذه نتائج تشخيصية لمحتوى محدد، وليست اعتمادًا ضريبيًا أو إثبات إرسال للهيئة. الإصدار والإرسال غير مفعلين.</p>
+  {% for attempt in validation_rows %}
+  <article class="separated validation-attempt">
+    <h3>{{ attempt.label }}</h3>
+    <p>وقت الحفظ: <time>{{ attempt.created_at|date:'Y-m-d H:i' }}</time> · نسخة أداة الفحص: <bdi>{{ attempt.sdk_version }}</bdi></p>
+    <details>
+      <summary>تفاصيل المحتوى المفحوص</summary>
+      <p>معرف المحاولة: <bdi class="diagnostic-hash">{{ attempt.id }}</bdi></p>
+      <p>بصمة XML — SHA256: <code class="diagnostic-hash" dir="ltr">{{ attempt.xml_sha256 }}</code></p>
+      <p>حجم المحتوى: <bdi>{{ attempt.xml_bytes }}</bdi> بايت</p>
+      {% if attempt.codes %}<p>رموز ملاحظات الفحص: {% for code in attempt.codes %}<bdi>{{ code }}</bdi>{% if not forloop.last %}، {% endif %}{% endfor %}</p>{% endif %}
+    </details>
+  </article>
+  {% empty %}<p>لا توجد محاولات فحص محلية محفوظة لهذا المستند.</p>{% endfor %}
+  {% if validation_history.has_other_pages %}
+  <nav class="pagination" aria-label="صفحات تاريخ الفحص المحلي">
+    {% if validation_history.has_previous %}<a href="?history_page={{ validation_history.previous_page_number }}#validation-history">المحاولات الأحدث</a>{% endif %}
+    <span>الصفحة {{ validation_history.number }} من {{ validation_history.paginator.num_pages }}</span>
+    {% if validation_history.has_next %}<a href="?history_page={{ validation_history.next_page_number }}#validation-history">المحاولات الأقدم</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>

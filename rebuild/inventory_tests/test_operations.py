@@ -8,7 +8,7 @@ from django.db.migrations.executor import MigrationExecutor
 from django.test import TransactionTestCase, Client, override_settings
 from django.test.utils import CaptureQueriesContext
 from django_tenants.utils import tenant_context
-from access.services import assign_role, revoke_role
+from access.services import assign_role, revoke_role, create_member
 from directory.db_roles import grant_tenant_runtime
 from inventory import services
 from inventory.models import StockBalance, StockOperation, StockMovement, StockReceipt
@@ -30,6 +30,9 @@ class OperationTests(TransactionTestCase):
         with tenant_context(self.a):
             services.receive_matrix(self.owner.pk, **self.values())
             self.balance = StockBalance.objects.get()
+            self.counter = create_member(self.owner.pk, username='count-recorder', password=fixtures.PASSWORD)
+            assign_role(self.owner.pk, user_id=self.counter.pk, role_code='catalog_reader')
+            assign_role(self.owner.pk, user_id=self.counter.pk, role_code='branch_manager', branch_id=self.main.pk)
 
     def tearDown(self):
         connection.set_schema_to_public()
@@ -39,6 +42,12 @@ class OperationTests(TransactionTestCase):
         values = dict(source_balance_id=self.balance.pk, destination_id=self.other.pk, kind="transfer", quantity=2,
             expected_version=self.balance.version, operation_key=uuid.uuid4(), reason="Synthetic transfer")
         values.update(changes)
+        if values['kind'] == 'count':
+            from inventory.physical_count_approval import request_physical_count
+            command = dict(values)
+            command.pop('kind'); command.pop('destination_id')
+            request = request_physical_count(self.counter.pk, **command)
+            values['request_id'] = request.pk
         return post_operation(self.owner.pk, **values)
 
     def count(self, **changes):
@@ -47,6 +56,11 @@ class OperationTests(TransactionTestCase):
     def inverse(self, document, **changes):
         values = dict(operation_id=document.pk, operation_key=uuid.uuid4(), reason="Synthetic inverse")
         values.update(changes)
+        if document.kind == 'count':
+            from inventory.physical_count_approval import request_physical_count
+            values['expected_source_version'] = document.after_values[str(document.source_id)]['version']
+            request = request_physical_count(self.counter.pk, **values)
+            values['request_id'] = request.pk
         return reverse_operation(self.owner.pk, **values)
 
     def hold(self, branch=None, quantity=1):
@@ -114,6 +128,28 @@ class OperationTests(TransactionTestCase):
                 self.assertEqual(doc.before_values[str(self.main.pk)]["on_hand"], before)
                 self.assertEqual(doc.after_values[str(self.main.pk)]["on_hand"], observed)
                 self.assertGreater(doc.after_values[str(self.main.pk)]["version"], doc.before_values[str(self.main.pk)]["version"])
+
+    def test_unvalued_count_cannot_bypass_independent_approval(self):
+        from inventory.physical_count_approval import request_physical_count
+        from inventory.count_approval import approve_count
+        from inventory.models import CountRequest
+        from access.authorization import allowed
+        with tenant_context(self.a):
+            self.assertFalse(allowed(self.counter.pk, 'cost.read', [self.main.pk]))
+            values = dict(source_balance_id=self.balance.pk, quantity=2, expected_version=self.balance.version,
+                          operation_key=uuid.uuid4(), reason='Synthetic independent physical count')
+            with self.assertRaises(ValidationError):
+                post_operation(self.owner.pk, kind='count', **values)
+            row = request_physical_count(self.counter.pk, **values)
+            with self.assertRaises(PermissionDenied):
+                approve_count(self.counter.pk, request_id=row.pk)
+            self.assertFalse(StockOperation.objects.exists())
+            op = approve_count(self.owner.pk, request_id=row.pk)
+            self.assertEqual(op.count_request_id, row.pk)
+            self.assertEqual(approve_count(self.owner.pk, request_id=row.pk).pk, op.pk)
+            self.assertEqual(request_physical_count(self.counter.pk, **values).pk, row.pk)
+            self.assertEqual(CountRequest.objects.count(), 1)
+            self.assert_balances(2)
 
     def test_count_rejects_below_reserved_and_old_snapshot_and_inverse_after_changes(self):
         with tenant_context(self.a):

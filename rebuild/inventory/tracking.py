@@ -19,12 +19,14 @@ def usable(position):
         raise ValidationError("انتهت صلاحية الدفعة؛ لا يمكن حجزها أو صرفها. يمكن جردها أو نقلها أو عكس أثر سابق.")
 
 
-def position_for(variant, branch_id, position_id, *, for_use=False):
+def position_for(variant, branch_id, position_id, *, for_use=False, lock=True):
     if variant.product.kind in TRACKED_KINDS:
         if not position_id:
             raise ValidationError("حدد دفعة اللاصقة أو الوحدة التسلسلية صراحةً.")
         try:
-            position = StockPosition.objects.select_for_update(of=("self",)).select_related("lot").get(pk=position_id, variant=variant, branch_id=branch_id)
+            query = StockPosition.objects.select_related("lot")
+            if lock: query = query.select_for_update(of=("self",))
+            position = query.get(pk=position_id, variant=variant, branch_id=branch_id)
         except StockPosition.DoesNotExist:
             raise ValidationError("هوية المخزون غير متاحة للصنف والفرع المحددين.") from None
         if (variant.product.kind == "contact_lens") != bool(position.lot_id) or (position.lot_id and position.lot.variant_id != variant.pk):

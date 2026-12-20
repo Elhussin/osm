@@ -1,0 +1,13 @@
+# Exact-byte local diagnostic bundle
+
+2026-11-13 — ADR0045. `sales.proof_bundle.verify_proof_bundle` coordinates existing whole-invoice schema/envelope, signature policy/references and independent financial-source/QR association on the same immutable input bytes. It snapshots mutable financial context, rejects atomic execution before engines, and requires explicit policy, certificate, curve, QR profile and pinned schema context.
+
+No supplied reports are accepted. A schema diagnostic must pass; then policy and QR/source verification freshly recompute their reference proofs. Every raw source SHA256 equals the bundle source, the reference proofs agree, and schema/QR profile metadata equal the caller context. A component failure, unavailable engine/cache, source mismatch or profile substitution produces no bundle. Errors retain their failed/blocked distinctions through component exceptions; no retry or alternate profile is chosen automatically.
+
+`local_checks_passed` means this limited local set passed. It does not cover all EN/KSA rules or imply full XAdES, approved QR encoding, approved policy, certificate issuer/path/revocation, EGS identity, official SDK acceptance, sandbox acceptance or production authorization. Bundle and component trust/finalization gates remain false. Existing T069/T091/T094 and QA representation constraints remain open.
+
+The helper has no HTTP/CLI, database writes, roles, migrations, keys or stock/financial effects. It does not select tenant records or recheck a generation claim. Next is an authorized persistent-evidence service: load exact immutable candidate/source, execute engines outside locks, then reauthorize/check source and fence the current claim inside the evidence-write transaction. The final artifact and chain lifecycle remain separate.
+
+Tests run a complete synthetic signed invoice with actual Docker xmllint schema/C14N and actual ECDSA/reference checks plus independent xmlsec1. QR references are placed in valid UBL document order before the business Signature. Real original-schema, wrong-policy and excluded-QR failures produce no bundle. Separate boundary stubs check proof stitching, unavailable schema, mutable buffers and atomic rejection; those stubs are not cryptographic/provider evidence. Actual commands/results and initial failed adapter attempt are retained in TEST_LOG.
+
+Update2026-11-13 ADR0046/T100: authorized persistence of locally successful bundles is implemented in sales.artifact_proofs with saved source/current-claim fencing and immutable bounded report. Failed/blocked verification raises without a success row. The pure bundle remains diagnostic; protected deployment context/signing and final artifact/chain lifecycle remain unfinished.
