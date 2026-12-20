@@ -30,3 +30,8 @@ Start at repo root with `python tools/agentkit/agent.py brief`. Read the active 
 Record each deletion and its reason in CLEANUP.md, check references first, and run affected checks. Keep unresolved domain code until reviewed. Never execute legacy reset/database-deletion scripts. Do not remove migrations as a cleanup operation. Existing tracked environment files must not be copied or printed; new secrets must be ignored by Git.
 
 No task is complete merely because its documentation or test file exists.
+
+## Hussam continuity and Lensetrack regression checks
+- For resumption read `docs/rebuild/lensetrack-audit/START_HERE.md` and the current sections required above. Use `python scripts/lt_handoff.py` at the root as a read-only index. Follow `docs/rebuild/EXECUTION_POLICY.md` for focused reading. The parent `docs/rebuild/STATUS.json` and applicable ADRs take precedence over historical summaries. Never restore a stale plan from an older tools branch.
+- Map changes in sales, stock, cost, access, lab, insurance or integrations to the affected LT cases in `docs/rebuild/lensetrack-audit/REGRESSION_MATRIX.md`. Add reproducible tests before fixes. Keep evidence in that folder consistent with project test records. Synthetic arithmetic examples, diagnostics and focused CI are not release evidence.
+- Never expose real customer data or send payments, claims, messages or fiscal submissions during these checks. Local DevKit tools are optional. Keep existing approval requirements for future pushes and activation.
