@@ -1,18 +1,11 @@
 {
-<<<<<<< HEAD
   "updated": "2026-12-19",
   "ai_phase0": {"status": "in_progress", "next": "Verify native skill selection in a fresh session and restore isolated local test infrastructure, then request approval."},
-  "current_task": "R10",
-  "next_task": "R10",
-  "blockers": [
-    "Hold R10-M05 until explicit AI Phase 0 approval. Native skill selection unverified; Docker pipe access denied to this session and PostgreSQL timed out on localhost:55432 before 282 Django and 38 browser tests.",
-=======
-  "updated": "2026-12-02",
   "current_task": "R11",
   "next_task": "R11",
   "blockers": [
+    "Hold R10-M05 until explicit AI Phase 0 approval. Native skill selection unverified; Docker pipe access denied to this session and PostgreSQL timed out on localhost:55432 before 282 Django and 38 browser tests.",
     "R11-M05: remaining retained dependency source-family coverage, native trusted ordered prefix publication, large-catalogue/long-history scale and composed production cutover remain open. M06 supplier settlement/returns/refunds, M07 commercial terms/pricing, M08 credit/sale and M09 combined purchase/commercial functional acceptance completed locally through ADR0130/T360. Parent R11 remains in_progress; no operational release or official fiscal activation.",
->>>>>>> codex/r03-foundation
     "R13: supplied Waseel v2 docs reviewed locally; resolve W01-W07 in docs/rebuild/waseel/REVIEW.md, including claims/customer endpoints, auth response and sandbox activation. Sample credentials have not been used or validated.",
     "R10: device choices Q03-Q04 deferred by user. Q05 register shifts, custody, handover and count review verified in M02; payment-derived cash/reconciliation now locally verified T133; delivery/returns and composed local cycle accepted in M07/T145; official fiscal activation still R13. First release is online-only.",
     "R10/R13 ZATCA: Z01-Z06 in docs/rebuild/zatca/REVIEW.md require official XML/data dictionary/API/SDK review, tax classification and provider-environment evidence before invoicing/integration activation; local fiscal profile does not prove compliance.",

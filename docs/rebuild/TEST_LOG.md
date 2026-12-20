@@ -1,6 +1,5 @@
 # سجل الاختبارات
 
-<<<<<<< HEAD
 ## تقرير المرحلة صفر — 2026-12-19 — تحقق جزئي
 
 الفرع codex/ai-phase0. لا يوجد معرّف مستقل لهذه المراجعة ضمن مهام ERP. بقي R10-M05 في الانتظار. لم تُستخدم بيانات إنتاج أو خدمات خارجية.
@@ -44,7 +43,7 @@ Python 3.12.14 يطابق قيد المشروع 3.12، وPDM 2.29.7 مطابق �
 - قبل تحديث الوثائق قارن measure عدد 27021 حرفًا في المراجع مع 1320 في الملخص، بانخفاض 95.1% في طول النص فقط. أظهر plan الحزمة الكاملة عند تغييرات غير مصنفة. نجح short واختبار حفظ رمز الفشل 7 واختصار المخرجات. لا تستخدمه مع الأسرار. لتقدير الوفر الحقيقي قارن التوكنات والزمن والإعادات ونجاح الفحوص لخمس مهام متقاربة قبل وبعد.
 - لا حاجة حالية إلى Serena MCP. يقيّم محليًا على مشروع تجريبي إذا أصبح تتبع الرموز عبر الوحدات مكلفًا. يؤجل Context7 MCP لأن التحقق الحالي لا يحتاج استعلامات توثيق خارجية. لم يُفعّل أي منهما.
 - صُححت إشارة الدليل إلى install.py portable لغياب المثبت. لم يُختبر النقل إلى مستودع آخر.
-=======
+
 ## T240 | passed
 Task: R11
 Step: R11-M05 transfer_cost_atomic_writer / transfer_command_preparation only, ADR0097
@@ -2586,7 +2585,6 @@ Command: pwsh -NoProfile -File rebuild/pdm.ps1 run python manage.py verify_fisca
 Both commands exited1. Strict mode status=blocked: seven ordinary standard examples passed XSD/EN/KSA/PIH; negative rounding failed BR-KSA-F-04; unsigned simplified failed as expected; signer could not sign canonical UTC-Z XML. Compatibility mode status=failed: 13 controls,12 expectations met, negative rounding still unmet. Its separately modified synthetic simplified specimen passed XSD/EN/KSA/QR/SIGNATURE/PIH using a freshly generated temporary self-signed certificate, not a ZATCA certificate. canonical_simplified_signature_verified=false, production_ready=false, can_issue_invoice=false, can_submit_to_zatca=false. Invalid schema, inconsistent totals, unsigned simplified and altered signature were rejected semantically despite Java exit0. No API/sandbox/clearance/reporting/onboarding verified.
 
 Actual sanitized reports copied unchanged to zatca/SDK_308_STRICT.json and SDK_308_CONTROLS.json; latter timestamp2026-11-11T16:15:15UTC. SDK3.0.8 CLI SHA256 e0a250bf8871d085ef616ad9865dae70a19c2d3a83d40517a8808561bf403bf2; component and XSD-tree hashes retained in the report. SDK_COMPATIBILITY.md compares the local20210819 rule with official2023 XML Standard sections. User confirms no newer local package and asks to continue documenting the gap. official_validation remains blocked, M05 in_progress, issuance/correction closed; compatibility specimen is not canonical-signature evidence. No passing-test count includes these incomplete SDK controls.
->>>>>>> codex/r03-foundation
 
 ## T061 | passed
 Task: R10
