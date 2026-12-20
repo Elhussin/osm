@@ -1,0 +1,31 @@
+{
+  "date": "2026-11-13",
+  "scope": "Controlled synthetic full-invoice XSD fixture only",
+  "profiles": [
+    {
+      "name": "original-sdk308-ubl21",
+      "files": 15,
+      "tree_sha256": "105440b9be6e3d817dfe8ba1bfba3fc968064c1c6cbb8841209b13dc1244db02",
+      "current_v2_fixture_result": "failed"
+    },
+    {
+      "name": "qa-ubl21-etsi201601-local-import",
+      "files": 15,
+      "tree_sha256": "b066b615332444c26e3e08912f99561a16c3c3afc48e57eccae464965be6a8b1",
+      "current_v2_fixture_result": "passed",
+      "official_sdk_release": false,
+      "changed_file": "xsds/UBL2.1/xsd/common/UBL-XAdESv132-2.1.xsd",
+      "original_file_sha256": "a4f726bcf8cc3f7d9ffa4dab99e005535a8e8b60dced1e5d94578d2e05afa96e",
+      "derived_file_sha256": "0321dfd6292be3116e164acbe231828faa551e93b0bb4d0b01dd2e8f940ecdc6",
+      "source_etsi_sha256": "5d491d4031fc98cdc2b515810c70578e9c52dfdc132f1ffa4a267a51084fcb68",
+      "import_rewrite": {
+        "from_uri": "http://www.w3.org/TR/2008/REC-xmldsig-core-20080610/xmldsig-core-schema.xsd",
+        "to_relative": "UBL-xmldsig-core-schema-2.1.xsd"
+      }
+    }
+  ],
+  "provider_profile_approved": false,
+  "certificate_trust_verified": false,
+  "can_finalize": false,
+  "production_ready": false
+}

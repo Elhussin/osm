@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<header class="page-heading"><div><h1 id="page-title" tabindex="-1">{% if receipt.reverses_id %}تصحيح مرتجع شراء{% else %}سند مرتجع شراء{% endif %}</h1><p><bdi>{{ receipt.reference }}</bdi> · {{ receipt.branch.name }} · {{ receipt.entry_date }}</p></div>
+<a class="text-link" href="{% url 'purchase-invoice-detail' branch_id invoice.id %}">فاتورة المصدر</a></header>
+<section class="panel padded"><h2>{{ invoice.data.supplier.name }} · {{ invoice.reference }}</h2>
+<p>بند الاستلام {{ line.line_number }} · <bdi>{{ receipt.snapshot.variant.sku }}</bdi> · الكمية {{ receipt.quantity }} {{ unit_label }}</p>
+{% if line.lot_code %}<p>الدفعة <bdi>{{ line.lot_code }}</bdi> · {{ line.expires_on }}</p>{% endif %}
+{% if line.serial %}<p>الرقم التسلسلي <bdi>{{ line.serial }}</bdi></p>{% endif %}
+<p>الصافي {{ receipt.subtotal|floatformat:'2u' }} · الضريبة {{ receipt.tax_amount|floatformat:'2u' }} · إجمالي السند <strong>{{ receipt.total|floatformat:'2u' }} SAR</strong></p>
+<p>تكلفة الاقتناء {{ receipt.acquisition|floatformat:'2u' }} · ضريبة المدخلات المستردة {{ receipt.recoverable_vat|floatformat:'2u' }}</p><p>{{ receipt.reason }}</p>
+{% if receipt.reverses_id %}<p>تصحيح محفوظ للسند <a class="text-link" href="{% url 'purchase-return-receipt' branch_id receipt.reverses_id %}">الأصلي</a></p>{% endif %}
+{% if corrected %}<p>تم التصحيح: <a class="text-link" href="{% url 'purchase-return-receipt' branch_id corrected.id %}">{{ corrected.reference }}</a></p>{% endif %}
+</section>
+<section class="panel padded separated"><h2>حالة الفاتورة الحالية</h2><p>المسترد من المورد {{ settlement.refunded|floatformat:'2u' }} · المسدد {{ settlement.paid|floatformat:'2u' }} · المرتجعات القائمة {{ settlement.returned|floatformat:'2u' }}</p>
+<p>المتبقي على الفاتورة <bdi>{{ settlement.outstanding|floatformat:'2u' }} SAR</bdi></p>
+<p>الرصيد المستحق على المورد <strong><bdi>{{ settlement.supplier_receivable|floatformat:'2u' }} SAR</bdi></strong></p>
+<p>الرصيد المستحق محفوظ حتى رده لاحقًا؛ هذا السند لا يسجل استردادًا إلى البنك أو الخزينة.</p></section>
+{% if correction_form %}<section class="panel padded separated"><h2>تصحيح السند</h2><p>يعيد كمية المرتجع وتكلفتها ويعكس أثر السند المالي. صحح المرتجعات الأحدث للبند أولًا.</p>
+<form class="supplier-form" method="post" action="{% url 'purchase-return-correct' branch_id receipt.id %}">{% csrf_token %}{% include 'workspace/fields.html' with form=correction_form %}<button class="button button-danger" type="submit">تصحيح مرتجع الشراء</button></form></section>{% endif %}
+{% endblock %}

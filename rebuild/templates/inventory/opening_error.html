@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% block content %}
+<h1 id="page-title" tabindex="-1">تعذّر إكمال افتتاح التكلفة</h1><p class="notice notice-error" role="alert">{{ message }}</p><a class="text-link" href="{% url 'cost-openings' branch_id %}">العودة لسجل الافتتاحات</a>
+{% endblock %}

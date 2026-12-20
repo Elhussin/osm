@@ -1,0 +1,174 @@
+{
+  "status": "blocked",
+  "cases": [
+    {
+      "case": "standard_basic",
+      "expected_pass": true,
+      "expectation_met": true,
+      "sdk_passed": true,
+      "xml_sha256": "7f39b6e4b94256fa3be542bc46044b159292082b961ad872fa2b22a369329890",
+      "exit_code": 0,
+      "global_result": "PASSED",
+      "stages": {
+        "XSD": "PASSED",
+        "EN": "PASSED",
+        "KSA": "PASSED",
+        "PIH": "PASSED"
+      },
+      "codes": [],
+      "protocol_valid": true
+    },
+    {
+      "case": "standard_line_and_document_discount",
+      "expected_pass": true,
+      "expectation_met": true,
+      "sdk_passed": true,
+      "xml_sha256": "281dbdfb1ae12dfa201fe1914c359c14489442fd22e47a12a14f625380ba3bbd",
+      "exit_code": 0,
+      "global_result": "PASSED",
+      "stages": {
+        "XSD": "PASSED",
+        "EN": "PASSED",
+        "KSA": "PASSED",
+        "PIH": "PASSED"
+      },
+      "codes": [],
+      "protocol_valid": true
+    },
+    {
+      "case": "standard_fractional_unit_pair",
+      "expected_pass": true,
+      "expectation_met": true,
+      "sdk_passed": true,
+      "xml_sha256": "c9774a35ac002dc6ad598c0211d8511d9208cc1f4bcf1f8b352ab6d008e45375",
+      "exit_code": 0,
+      "global_result": "PASSED",
+      "stages": {
+        "XSD": "PASSED",
+        "EN": "PASSED",
+        "KSA": "PASSED",
+        "PIH": "PASSED"
+      },
+      "codes": [],
+      "protocol_valid": true
+    },
+    {
+      "case": "standard_fractional_price_base_quantity",
+      "expected_pass": true,
+      "expectation_met": true,
+      "sdk_passed": true,
+      "xml_sha256": "eb9d03ed6b1353982d81f3667a02087b19644b42f06bee71b20a72af6cbbe6f4",
+      "exit_code": 0,
+      "global_result": "PASSED",
+      "stages": {
+        "XSD": "PASSED",
+        "EN": "PASSED",
+        "KSA": "PASSED",
+        "PIH": "PASSED"
+      },
+      "codes": [],
+      "protocol_valid": true
+    },
+    {
+      "case": "standard_positive_rounding",
+      "expected_pass": true,
+      "expectation_met": true,
+      "sdk_passed": true,
+      "xml_sha256": "8d4acaddaa2e6e3ed862a578ddf4ddcb30f5710ff5a5339e1a5a89b87fb94ae8",
+      "exit_code": 0,
+      "global_result": "PASSED",
+      "stages": {
+        "XSD": "PASSED",
+        "EN": "PASSED",
+        "KSA": "PASSED",
+        "PIH": "PASSED"
+      },
+      "codes": [],
+      "protocol_valid": true
+    },
+    {
+      "case": "standard_negative_rounding",
+      "expected_pass": true,
+      "expectation_met": false,
+      "sdk_passed": false,
+      "xml_sha256": "6636eafc50c50ef0e7c52324ceddd800e7d799079d96e5a546ea7ff4713bea5e",
+      "exit_code": 0,
+      "global_result": "FAILED",
+      "stages": {
+        "XSD": "PASSED",
+        "EN": "PASSED",
+        "KSA": "FAILED"
+      },
+      "codes": [
+        "BR-KSA-F-04"
+      ],
+      "protocol_valid": true
+    },
+    {
+      "case": "standard_category_Z",
+      "expected_pass": true,
+      "expectation_met": true,
+      "sdk_passed": true,
+      "xml_sha256": "1b752c5378d20bdc163c9dd869c29dd624701b06f4373a1170a57ff28af4c5bc",
+      "exit_code": 0,
+      "global_result": "PASSED",
+      "stages": {
+        "XSD": "PASSED",
+        "EN": "PASSED",
+        "KSA": "PASSED",
+        "PIH": "PASSED"
+      },
+      "codes": [],
+      "protocol_valid": true
+    },
+    {
+      "case": "standard_category_E",
+      "expected_pass": true,
+      "expectation_met": true,
+      "sdk_passed": true,
+      "xml_sha256": "06fadaddaabeaf20314d1bad5a23cec043f71a591e6795a97704b223b782d293",
+      "exit_code": 0,
+      "global_result": "PASSED",
+      "stages": {
+        "XSD": "PASSED",
+        "EN": "PASSED",
+        "KSA": "PASSED",
+        "PIH": "PASSED"
+      },
+      "codes": [],
+      "protocol_valid": true
+    },
+    {
+      "case": "unsigned_simplified_rejected",
+      "expected_pass": false,
+      "expectation_met": true,
+      "sdk_passed": false,
+      "xml_sha256": "80d9e8d26d608b5403861403f4b2e901facd2b28b522ba93caf3cbf736cdc388",
+      "exit_code": 0,
+      "global_result": "FAILED",
+      "stages": {
+        "XSD": "PASSED",
+        "EN": "PASSED",
+        "KSA": "FAILED"
+      },
+      "codes": [
+        "BR-KSA-60",
+        "BR-KSA-27"
+      ],
+      "protocol_valid": true
+    }
+  ],
+  "sdk": {
+    "version": "3.0.8",
+    "sha256": {
+      "cli": "e0a250bf8871d085ef616ad9865dae70a19c2d3a83d40517a8808561bf403bf2",
+      "xsd": "40fae8cb436f3a9506d7acce65ba162caef3b0bed4d5cbc0992b2153ded4edf4",
+      "en": "50e283515054c95ec5bd03a937e5dd3f5bf09c2a2e9fd1f4b330c6e4856aaec4",
+      "ksa": "e911003eba9ad2531789dc96cf15c616316fe8da3b54d16c84a4842cbdd828ff",
+      "usage": "7c387f579437e0daf93593ca3d770ab150eaca4f101274643669fc053d2c17da"
+    }
+  },
+  "can_issue_invoice": false,
+  "can_submit_to_zatca": false,
+  "production_ready": false
+}

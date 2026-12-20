@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block content %}
+<header class="page-heading"><div><h1>إعداد مسودة جملة</h1><p>{{ profile.data.name }}</p></div><a href="{% url 'trade-orders' branch_id customer_id %}">طلبات الجملة</a></header>
+<p class="notice">الأسعار تُقرأ من قواعد الجملة، والضريبة من التصنيف المراجع. الخصومات على المبلغ الشامل. حفظ المسودة لا يحجز ائتمانًا أو مخزونًا.</p>
+<form method="post" class="supplier-form">{% csrf_token %}{{ lines.management_form }}{{ lines.non_form_errors }}
+{% for line in lines %}<fieldset class="panel padded separated"><legend>البند {{ forloop.counter }}</legend>{{ line.as_p }}</fieldset>{% endfor %}
+<p><button class="button" type="submit" name="action" value="add" formnovalidate>إضافة بند</button></p>
+<section class="panel padded separated"><h2>خصم الإجمالي وسبب الحفظ</h2>{{ form.as_p }}<button class="button button-primary" type="submit" name="action" value="save">حفظ مسودة الجملة</button></section></form>
+{% endblock %}

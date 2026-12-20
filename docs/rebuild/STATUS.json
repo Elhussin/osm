@@ -1,24 +1,1743 @@
 {
-  "updated": "2026-11-09",
-  "current_task": "R01",
-  "next_task": "R01",
-  "blockers": ["Python launcher is unavailable; application runtime has not been verified.", "Advanced insurance implementation has not been located in the inspected checkout."],
+  "updated": "2026-12-02",
+  "current_task": "R11",
+  "next_task": "R11",
+  "blockers": [
+    "R11-M05: remaining retained dependency source-family coverage, native trusted ordered prefix publication, large-catalogue/long-history scale and composed production cutover remain open. M06 supplier settlement/returns/refunds, M07 commercial terms/pricing, M08 credit/sale and M09 combined purchase/commercial functional acceptance completed locally through ADR0130/T360. Parent R11 remains in_progress; no operational release or official fiscal activation.",
+    "R13: supplied Waseel v2 docs reviewed locally; resolve W01-W07 in docs/rebuild/waseel/REVIEW.md, including claims/customer endpoints, auth response and sandbox activation. Sample credentials have not been used or validated.",
+    "R10: device choices Q03-Q04 deferred by user. Q05 register shifts, custody, handover and count review verified in M02; payment-derived cash/reconciliation now locally verified T133; delivery/returns and composed local cycle accepted in M07/T145; official fiscal activation still R13. First release is online-only.",
+    "R10/R13 ZATCA: Z01-Z06 in docs/rebuild/zatca/REVIEW.md require official XML/data dictionary/API/SDK review, tax classification and provider-environment evidence before invoicing/integration activation; local fiscal profile does not prove compliance.",
+    "R10-M03 technical previews verified by T057/T058. Approve the real tax matrix and complete XML/SDK verification before invoicing activation; rounding differences beyond one halala remain outside the supported preview scope. Existing catalog prices remain tax-exclusive.",
+    "R13-M01 T069: real SDK3.0.8 controls executed; strict blocked and compatibility12/13 expectations met (overall failed). Negative rounding and canonical UTC-Z signing remain unverified. User confirms no newer local package. See zatca/SDK_COMPATIBILITY.md; no issuance/correction/submission enabled. Sandbox current contract, EGS and provider evidence remain R13 gates. T090 also reproduced legacy QA Type/DER encoding and SignedInfo-coverage incompatibility; SDK local pass alone is insufficient. See zatca/SIGNED_INFO.md. T105 now signs canonical UTC-Z locally with verified QA math; this does not establish SDK3.0.8/schema/provider compatibility or close T069.",
+    "R13-M01 EGS: prepared units/documents, immutable first test input/hash, candidates and SDK diagnostics exist through T088; T098/T100 add local same-byte proof coordination/persistence, T102 deployment public context, T104 encrypted-file probe, T105 protected SignedInfo/UBL/XAdES/QA QR composition and atomically paired candidate/local proof. These remain TEST-only/unverified candidates, not authoritative final artifacts, issuer trust, production reservations or completed ICV/PIH chain/next document. Test file backend is not HSM/KMS/non-exportability. Official profile/issuer/sandbox evidence and final lifecycle/chain completion remain required; all publication writes must use current-claim fence in their transaction.",
+    "Verification: local baseline T117 remains recorded; T119 validates portable resource/preflight tooling with8 new boundaries plus actual Windows and native Linux controls (60 distinct relevant cases including5 PostgreSQL). Not a new full-suite/CI result. User chose LOCAL checks for now; approved hosted resource delivery/full CI deferred to R14-M01, and prepared workflow explicitly blocks if resources absent. Never run concurrent suites on the same DB.",
+    "R14 operations: T114 exhausted Docker64MB shm, followed by PostgreSQL16.15 signal11/recovery. db/CI now512MB, heavy tests isolated on audit-db55433 and database cases passed. Production capacity, resource-exhaustion recovery and native engine fault handling are not proven by this change; retain load/restore/monitoring work and AccessLock throughput assessment.",
+    "R13-M01 T091 transform profile: supported verifier uses explicit W3C-relative exclusions. ZS03 example has leading //; actual XPath controls prove a different/empty-coverage result. Independent xmlsec1 math success alone is not business coverage or ZATCA acceptance; provider/official-profile resolution still required. See zatca/REFERENCE_VERIFICATION.md.",
+    "R13-M01 T094: original pinned SDK schema tree lacks current SigningCertificateV2 support in full signed invoice. Separate named QA UBL/ETSI201601 profile passed independently; original source remains unchanged. Provider acceptance of a selected schema/policy/transform profile is unverified; never silently fallback or claim a newer official SDK.",
+    "R13-M01 T096: qa-rawhash-raw64-spki-certsig-v1 is diagnostic only. Raw hash32bytes, XMLDSig SignatureValue association, DER SPKI and certificate.signature byte binding are not verified provider QR encoding/issuer trust. No automatic alternate encodings or claim that SignedInfo signature independently signs tag6. Official/provider representation and coverage evidence remains required."
+  ],
   "tasks": [
-    {"id":"R00","status":"done","depends_on":[],"evidence":["T000"]},
-    {"id":"R01","status":"pending","depends_on":["R00"],"evidence":[]},
-    {"id":"R02","status":"pending","depends_on":["R01"],"evidence":[]},
-    {"id":"R03","status":"pending","depends_on":["R02"],"evidence":[]},
-    {"id":"R04","status":"pending","depends_on":["R03"],"evidence":[]},
-    {"id":"R05","status":"pending","depends_on":["R04"],"evidence":[]},
-    {"id":"R06","status":"pending","depends_on":["R05"],"evidence":[]},
-    {"id":"R07","status":"pending","depends_on":["R06"],"evidence":[]},
-    {"id":"R08","status":"pending","depends_on":["R07"],"evidence":[]},
-    {"id":"R09","status":"pending","depends_on":["R08"],"evidence":[]},
-    {"id":"R10","status":"pending","depends_on":["R09"],"evidence":[]},
-    {"id":"R11","status":"pending","depends_on":["R10"],"evidence":[]},
-    {"id":"R12","status":"pending","depends_on":["R11"],"evidence":[]},
-    {"id":"R13","status":"pending","depends_on":["R12"],"evidence":[]},
-    {"id":"R14","status":"pending","depends_on":["R13"],"evidence":[]},
-    {"id":"R15","status":"pending","depends_on":["R14"],"evidence":[]}
-  ]
+    {
+      "id": "R00",
+      "status": "done",
+      "depends_on": [],
+      "evidence": [
+        "T000"
+      ]
+    },
+    {
+      "id": "R01",
+      "status": "done",
+      "depends_on": [
+        "R00"
+      ],
+      "evidence": [
+        "T001",
+        "T003",
+        "T004"
+      ]
+    },
+    {
+      "id": "R02",
+      "status": "done",
+      "depends_on": [
+        "R01"
+      ],
+      "evidence": [
+        "T005"
+      ]
+    },
+    {
+      "id": "R03",
+      "status": "done",
+      "depends_on": [
+        "R02"
+      ],
+      "evidence": [
+        "T007",
+        "T008"
+      ],
+      "ci_run": "https://github.com/Elhussin/osm/actions/runs/42575805281",
+      "verified_code_commit": "67a30e0299f73bead0d9bd5a430d907e1b2efac3"
+    },
+    {
+      "id": "R04",
+      "status": "done",
+      "depends_on": [
+        "R03"
+      ],
+      "evidence": [
+        "T009",
+        "T010"
+      ],
+      "ci_run": "https://github.com/Elhussin/osm/actions/runs/42594132931",
+      "verified_code_commit": "74553dc7647a7978d9fcf50347874fbe07a4d62d"
+    },
+    {
+      "id": "R05",
+      "status": "done",
+      "depends_on": [
+        "R04"
+      ],
+      "evidence": [
+        "T012",
+        "T013"
+      ],
+      "ci_run": "https://github.com/Elhussin/osm/actions/runs/42635412157",
+      "verified_code_commit": "fe41f3bffdbfceb5e1c2fdb2194bfdadf656a591"
+    },
+    {
+      "id": "R06",
+      "status": "done",
+      "depends_on": [
+        "R05"
+      ],
+      "evidence": [
+        "T015",
+        "T016"
+      ],
+      "ci_run": "https://github.com/Elhussin/osm/actions/runs/42648591494",
+      "verified_code_commit": "c4862029e9a6fa2803bbb9aa057fc00bf04bf93c"
+    },
+    {
+      "id": "R07",
+      "status": "done",
+      "depends_on": [
+        "R06"
+      ],
+      "evidence": [
+        "T017",
+        "T018"
+      ],
+      "ci_run": "https://github.com/Elhussin/osm/actions/runs/42654940007",
+      "verified_code_commit": "b2b550f08bae9ee0c482c9651c4fdc916dcb8a09"
+    },
+    {
+      "id": "R08",
+      "status": "done",
+      "depends_on": [
+        "R07"
+      ],
+      "evidence": [
+        "T020",
+        "T022",
+        "T024",
+        "T026",
+        "T028",
+        "T029",
+        "T030",
+        "T033",
+        "T035",
+        "T036"
+      ],
+      "steps": [
+        {
+          "id": "R08-M01",
+          "title": "Stock-lens matrices, receipts, balances and reversal",
+          "status": "done",
+          "evidence": [
+            "T020",
+            "T022"
+          ],
+          "ci_run": "https://github.com/Elhussin/osm/actions/runs/42673309187/attempts/2",
+          "ci_attempt": 2,
+          "verified_code_commit": "868263deea0839c0e3844a7f787c5eb16d23e403"
+        },
+        {
+          "id": "R08-M02",
+          "title": "Reservations, issue and release with concurrency",
+          "status": "done",
+          "evidence": [
+            "T024",
+            "T026"
+          ],
+          "ci_run": "https://github.com/Elhussin/osm/actions/runs/42681586976",
+          "verified_code_commit": "667a0bdd6a4b9afbd2f6c2cb5792ad4f96bbc900"
+        },
+        {
+          "id": "R08-M03",
+          "title": "Transfers and stock counts with reversals",
+          "status": "done",
+          "evidence": [
+            "T028",
+            "T029"
+          ],
+          "ci_run": "https://github.com/Elhussin/osm/actions/runs/42700119188",
+          "verified_code_commit": "af75ad92c8ff5f3abe1d65e5d33d4cf71f37fd5e"
+        },
+        {
+          "id": "R08-M04",
+          "title": "Batch/expiry and device serial tracking",
+          "status": "done",
+          "evidence": [
+            "T035",
+            "T036"
+          ],
+          "ci_run": "https://github.com/Elhussin/osm/actions/runs/42767528416",
+          "verified_code_commit": "1133eb8a608ef1f2b6d26aecf1f9215c5d1d48a2"
+        },
+        {
+          "id": "R08-M05",
+          "title": "Barcode label preview and browser printing",
+          "status": "done",
+          "depends_on_steps": [
+            "R08-M03"
+          ],
+          "evidence": [
+            "T030",
+            "T033"
+          ],
+          "ci_run": "https://github.com/Elhussin/osm/actions/runs/42750090649",
+          "verified_code_commit": "5881ae72eecbcb97442eda5efb9d65452724a287"
+        }
+      ],
+      "ci_run": "https://github.com/Elhussin/osm/actions/runs/42767528416",
+      "verified_code_commit": "1133eb8a608ef1f2b6d26aecf1f9215c5d1d48a2"
+    },
+    {
+      "id": "R09",
+      "status": "done",
+      "depends_on": [
+        "R08"
+      ],
+      "evidence": [
+        "T039",
+        "T040",
+        "T042",
+        "T043",
+        "T045",
+        "T046",
+        "T049",
+        "T050"
+      ],
+      "steps": [
+        {
+          "status": "done",
+          "title": "Fiscal seller profile and explicit ZATCA readiness gates",
+          "id": "R09-M01",
+          "evidence": [
+            "T039",
+            "T040"
+          ],
+          "ci_run": "https://github.com/Elhussin/osm/actions/runs/42805028665",
+          "verified_code_commit": "806b8147b69b30d063ced26168d3ebb1e526c2cb"
+        },
+        {
+          "status": "done",
+          "title": "Chart of accounts and accounting periods",
+          "id": "R09-M02",
+          "evidence": [
+            "T042",
+            "T043"
+          ],
+          "ci_run": "https://github.com/Elhussin/osm/actions/runs/42811623939",
+          "verified_code_commit": "23ca02b8f67be12a374f615a9abbefaf2f26b3cf"
+        },
+        {
+          "status": "done",
+          "title": "Atomic journal posting, reversal and unused-period correction guards",
+          "id": "R09-M03",
+          "evidence": [
+            "T045",
+            "T046"
+          ],
+          "ci_run": "https://github.com/Elhussin/osm/actions/runs/42863298461",
+          "verified_code_commit": "dbd459d045fcbef144cf1ef8ff1dd796f59cc289"
+        },
+        {
+          "status": "done",
+          "title": "Accounting workflows, trial balance and verification",
+          "id": "R09-M04",
+          "evidence": [
+            "T049",
+            "T050"
+          ],
+          "ci_run": "https://github.com/Elhussin/osm/actions/runs/42889136078",
+          "verified_code_commit": "707b0815b930170f6608f2efd16167d8ce5be9d7"
+        }
+      ],
+      "ci_run": "https://github.com/Elhussin/osm/actions/runs/42889136078",
+      "verified_code_commit": "707b0815b930170f6608f2efd16167d8ce5be9d7"
+    },
+    {
+      "id": "R10",
+      "status": "done",
+      "depends_on": [
+        "R09"
+      ],
+      "evidence": [
+        "T051",
+        "T052",
+        "T054",
+        "T055",
+        "T057",
+        "T058",
+        "T060",
+        "T061",
+        "T066",
+        "T128",
+        "T132",
+        "T133",
+        "T136",
+        "T137",
+        "T138",
+        "T142",
+        "T144",
+        "T145"
+      ],
+      "steps": [
+        {
+          "status": "done",
+          "title": "Cash register configuration and dedicated cash account",
+          "id": "R10-M01",
+          "evidence": [
+            "T051",
+            "T052"
+          ],
+          "ci_run": "https://github.com/Elhussin/osm/actions/runs/42955925012",
+          "verified_code_commit": "06e88e7b037e4d0059fa96e52caadb695dcfa1a1"
+        },
+        {
+          "status": "done",
+          "title": "Register shifts, custody, handover and cash counts",
+          "depends_on_steps": [
+            "R10-M01"
+          ],
+          "id": "R10-M02",
+          "evidence": [
+            "T054",
+            "T055"
+          ],
+          "ci_run": "https://github.com/Elhussin/osm/actions/runs/42962912458",
+          "verified_code_commit": "ae551f951bfad195ca7c6a609e71883c0987c996"
+        },
+        {
+          "status": "done",
+          "title": "Reviewed tax classification, amounts and invoice snapshots",
+          "depends_on_steps": [
+            "R10-M01"
+          ],
+          "id": "R10-M03",
+          "evidence": [
+            "T057",
+            "T058"
+          ],
+          "ci_run": "https://github.com/Elhussin/osm/actions/runs/42977551766",
+          "verified_code_commit": "c19ec3f0e1fc1fe26466c083fb1def0603d7625f"
+        },
+        {
+          "status": "done",
+          "title": "Cash orders, prescription snapshots, pricing and reservation",
+          "depends_on_steps": [
+            "R10-M02",
+            "R10-M03"
+          ],
+          "id": "R10-M04",
+          "evidence": [
+            "T060",
+            "T061"
+          ],
+          "ci_run": "https://github.com/Elhussin/osm/actions/runs/42997368170",
+          "verified_code_commit": "266bbebcd46114f605d84dd947a9ba2270ff14cd"
+        },
+        {
+          "status": "done",
+          "title": "Immutable internal invoices and atomic accounting posting (local acceptance)",
+          "depends_on_steps": [
+            "R10-M04"
+          ],
+          "id": "R10-M05",
+          "evidence": [
+            "T064",
+            "T066",
+            "T068",
+            "T070",
+            "T072",
+            "T074",
+            "T075",
+            "T076",
+            "T078",
+            "T079",
+            "T082",
+            "T084",
+            "T085",
+            "T086",
+            "T087",
+            "T088",
+            "T089",
+            "T090",
+            "T091",
+            "T093",
+            "T094",
+            "T095",
+            "T096",
+            "T098",
+            "T100",
+            "T102",
+            "T104",
+            "T105",
+            "T106",
+            "T110"
+          ],
+          "milestones": [
+            {
+              "status": "done",
+              "id": "posting_setup",
+              "evidence": [
+                "T064"
+              ]
+            },
+            {
+              "status": "done",
+              "id": "posting_preview",
+              "evidence": [
+                "T064"
+              ]
+            },
+            {
+              "status": "done",
+              "id": "immutable_invoice_and_posting",
+              "evidence": [
+                "T066"
+              ],
+              "scope": "Internal accounting core verified using an isolated fiscal activation boundary in tests; live issuance and correction remain closed. Not XML/SDK or compliance evidence."
+            },
+            {
+              "id": "document_contract",
+              "status": "done",
+              "evidence": [
+                "T068"
+              ],
+              "scope": "Internal document contract or unsigned deterministic XML only; SDK acceptance and live issuance remain blocked by T069."
+            },
+            {
+              "id": "xml_candidates",
+              "status": "done",
+              "evidence": [
+                "T068"
+              ],
+              "scope": "Internal document contract or unsigned deterministic XML only; SDK acceptance and live issuance remain blocked by T069."
+            },
+            {
+              "id": "document_validation_report",
+              "status": "done",
+              "scope": "Read-only authorized report bound to exact canonical XML bytes; no stored approval or issuance authority.",
+              "evidence": [
+                "T070"
+              ]
+            },
+            {
+              "id": "persisted_validation_attempts",
+              "status": "done",
+              "scope": "Service-owned immutable diagnostic attempts only; no production approval or EGS sequence allocation.",
+              "evidence": [
+                "T072"
+              ]
+            },
+            {
+              "id": "validation_history_ui",
+              "status": "done",
+              "scope": "Authorized paginated diagnostic history only, not approval or SDK execution over HTTP.",
+              "evidence": [
+                "T074"
+              ]
+            },
+            {
+              "id": "egs_generation_contract",
+              "status": "done",
+              "scope": "Reviewed identity/routing and distinct fiscal generation plan only; no persisted EGS, sequence allocation, signing or production binding.",
+              "evidence": [
+                "T075"
+              ]
+            },
+            {
+              "id": "development_container",
+              "status": "done",
+              "scope": "User-requested local Docker runtime support; not R14 production deployment.",
+              "evidence": [
+                "T076"
+              ]
+            },
+            {
+              "id": "egs_preparation_registry",
+              "status": "done",
+              "scope": "Tenant-local immutable preparation identities only; no onboarding, credentials, active state or sequence allocation.",
+              "evidence": [
+                "T078"
+              ]
+            },
+            {
+              "id": "fiscal_document_preparations",
+              "status": "done",
+              "scope": "Immutable independent electronic preparations, pre-generation abandonment and linked successor; no actual generation/counter/signature/provider outcome.",
+              "evidence": [
+                "T079"
+              ]
+            },
+            {
+              "id": "generation_reservation_fencing",
+              "status": "done",
+              "scope": "Test-only persistent exclusive work reservations and versioned recovery claims; no ICV/PIH consumption or finalization.",
+              "evidence": [
+                "T082"
+              ]
+            },
+            {
+              "id": "canonical_invoice_hash",
+              "status": "done",
+              "scope": "Bounded C14N1.1 exclusion/hash engine and real independent SDK controls, no signing/chain/finalization.",
+              "evidence": [
+                "T084"
+              ]
+            },
+            {
+              "id": "immutable_generation_input",
+              "status": "done",
+              "scope": "Test-only first-document input allocation and exact unsigned XML, no completion/next document/signing.",
+              "evidence": [
+                "T085"
+              ]
+            },
+            {
+              "id": "persisted_generation_hash",
+              "status": "done",
+              "scope": "Immutable canonical result for stored test input, live claim fence after outside-transaction engine execution.",
+              "evidence": [
+                "T086"
+              ]
+            },
+            {
+              "id": "staged_artifact_candidates",
+              "status": "done",
+              "scope": "Immutable exact candidate bytes bound by canonical hash; unverified signature/schema/QR, no finalization or chain release.",
+              "evidence": [
+                "T087"
+              ]
+            },
+            {
+              "id": "exact_artifact_validation",
+              "status": "done",
+              "scope": "Persist local SDK diagnostic against exact candidate bytes, no trust/finalization authority.",
+              "evidence": [
+                "T088"
+              ]
+            },
+            {
+              "id": "detached_stamp_crypto",
+              "status": "done",
+              "scope": "Restricted ECDSA/SHA256 digest primitive and key/certificate preflight; not XAdES/trust or issuance.",
+              "evidence": [
+                "T089"
+              ]
+            },
+            {
+              "id": "signed_info_verification",
+              "status": "done",
+              "scope": "Strict SignedInfo canonicalization and signature verification boundary; reference digest/trust/complete XAdES still unverified.",
+              "evidence": [
+                "T090"
+              ]
+            },
+            {
+              "id": "reference_digest_verification",
+              "status": "done",
+              "scope": "Restricted standards-explicit reference transforms/digests plus leaf certificate/time binding, no full XAdES trust/QR/issuance.",
+              "evidence": [
+                "T091"
+              ]
+            },
+            {
+              "id": "signature_policy_data_format",
+              "status": "done",
+              "scope": "Explicit policy identifier/digest and data-object binding; independent SignedProperties XSD controls only, not full invoice schema/trust.",
+              "evidence": [
+                "T093"
+              ]
+            },
+            {
+              "id": "ubl_envelope_schema",
+              "status": "done",
+              "scope": "Restricted UBL signature envelope and pinned offline whole-invoice XSD diagnostics; explicit profile/source versions, not provider approval.",
+              "evidence": [
+                "T094"
+              ]
+            },
+            {
+              "id": "qr_tlv_binding",
+              "status": "done",
+              "depends_on_milestones": [
+                "ubl_envelope_schema"
+              ],
+              "scope": "Bounded explicit TLV transport and trusted expected-byte binding only; no cryptographic representation inference or QR approval.",
+              "evidence": [
+                "T095"
+              ]
+            },
+            {
+              "id": "qr_source_signature_binding",
+              "status": "done",
+              "depends_on_milestones": [
+                "qr_tlv_binding",
+                "reference_digest_verification"
+              ],
+              "scope": "Explicit QA representation and independently regenerated immutable financial source plus freshly recomputed signature/reference proofs; not provider QR approval.",
+              "evidence": [
+                "T096"
+              ]
+            },
+            {
+              "id": "exact_byte_proof_orchestration",
+              "status": "done",
+              "depends_on_milestones": [
+                "qr_source_signature_binding",
+                "signature_policy_data_format",
+                "ubl_envelope_schema"
+              ],
+              "scope": "Fresh same-byte policy/schema/QR diagnostic aggregation only; no persisted approval or live-claim integration.",
+              "evidence": [
+                "T098"
+              ]
+            },
+            {
+              "id": "persisted_bundle_evidence",
+              "status": "done",
+              "depends_on_milestones": [
+                "exact_byte_proof_orchestration"
+              ],
+              "scope": "Immutable locally successful diagnostic evidence with authorized saved source/current-claim fencing; failed/blocked verification raises without an evidence row, no issuance approval.",
+              "evidence": [
+                "T100"
+              ]
+            },
+            {
+              "id": "deployment_verification_context",
+              "status": "done",
+              "depends_on_milestones": [
+                "persisted_bundle_evidence"
+              ],
+              "scope": "Pinned deployment-owned public verification context selection bound to tenant/test EGS and configured evidence worker; no private signing material or issuer trust.",
+              "evidence": [
+                "T102"
+              ]
+            },
+            {
+              "id": "protected_signing_material_boundary",
+              "status": "done",
+              "depends_on_milestones": [
+                "deployment_verification_context"
+              ],
+              "scope": "Test-only encrypted external-file signing material provider and fixed-domain current-claim probe; no arbitrary caller digest or invoice signing/finalization.",
+              "evidence": [
+                "T104"
+              ]
+            },
+            {
+              "id": "protected_signed_candidate_worker",
+              "status": "done",
+              "depends_on_milestones": [
+                "protected_signing_material_boundary",
+                "exact_byte_proof_orchestration",
+                "persisted_bundle_evidence"
+              ],
+              "scope": "Restricted test-only UBL/XAdES/QR composition and protected SignedInfo signing; verified candidate/local evidence atomically staged under live claim, no final artifact/chain/provider approval.",
+              "evidence": [
+                "T105"
+              ]
+            },
+            {
+              "id": "signed_candidate_readiness_projection",
+              "status": "done",
+              "depends_on_milestones": [
+                "protected_signed_candidate_worker"
+              ],
+              "scope": "Authorized read-only current-claim local/SDK evidence and recovery projection with permanently closed finalization/chain/provider gates; no tool/secret execution or state transition.",
+              "evidence": [
+                "T106"
+              ]
+            },
+            {
+              "id": "candidate_diagnostics_ui",
+              "status": "done",
+              "depends_on_milestones": [
+                "signed_candidate_readiness_projection"
+              ],
+              "scope": "GET-only authorized current-test-work candidate list/readiness and paged redacted proof/SDK history; no claims supplied by client, tools/secrets/actions or activation.",
+              "evidence": [
+                "T110"
+              ]
+            },
+            {
+              "id": "consolidated_validation_audit",
+              "status": "done",
+              "depends_on_milestones": [
+                "candidate_diagnostics_ui"
+              ],
+              "scope": "User-requested full PostgreSQL/policy/browser regression and focused tenancy/financial/stock/fiscal review; fix findings and define explicit M05 closure vs R13 gates. No push or activation.",
+              "evidence": [
+                "T111",
+                "T116",
+                "T117"
+              ],
+              "verification": "LOCAL521-case latest-pass coverage reconciled T117:518 full-shard passes plus3 unchanged-timeout retries T116 after standby. All399 database-enabled cases passed on dedicated audit-db55433/shm512MB; full retry logs T115 remain failed, uninterrupted_green_run=false. Browser46/policy48 passed T111. T112 incomplete/T113 setup failures/T114 memory/native-crash failure retained. Runtime db512MB volume retained and runtime/smoke passed. CI portability, official gates and production capacity/recovery remain open; M05 not closed."
+            },
+            {
+              "id": "regression_verification_portability",
+              "status": "done",
+              "depends_on_milestones": [
+                "consolidated_validation_audit"
+              ],
+              "scope": "User selected LOCAL verification for now: portable pinned resource/tool resolver and preflight, actual Windows/compose and native Linux engine/SDK/PostgreSQL regressions. No skip/mock substitution or sensitive SDK distribution. Hosted delivery/full clean-runner CI deferred to R14-M01; no CI-success claim.",
+              "evidence": [
+                "T119"
+              ],
+              "verification": "ADR0052 user-scoped LOCAL completion:60 distinct affected cases passed (55 native Linux incl8 new boundary tests,5 PostgreSQL integration), plus repeated Windows8+5 compatibility executions. Actual pinned resources and real preflights on both transports, actual negative CLI exit1. No full current suite/browser or hosted CI claim. R14-M01 retains approved delivery/full hosted verification; no upload or keys activated."
+            },
+            {
+              "id": "final_artifact_lifecycle_contract",
+              "status": "done",
+              "depends_on_milestones": [
+                "regression_verification_portability"
+              ],
+              "scope": "Define and test explicit final-artifact/source/current-claim/chain transition and recovery contract, separating test-only mathematical evidence from official profile/trust prerequisites. No authority from local preflight/proofs and no issuance/production bypass; preserve T069/T091/T094/QR gates before implementation of authoritative completion.",
+              "evidence": [
+                "T120"
+              ],
+              "verification": "ADR0053 pure contract30 distinct cases passed on Windows/Linux (14new+16 EGS/XML regressions). Stable intent separate from moving-head CAS, exact binding/live-claim consistency, lost-response replay after later/exhausted head, unfinished blocking and no implicit repair/reset; hypothetical successor XML only. Standalone contract imports no Django. No DB/permission/concurrency/final artifact or actual second-slot proof; all authority flags false and kind checkpoint unresolved."
+            },
+            {
+              "id": "final_artifact_storage_foundation",
+              "status": "done",
+              "depends_on_milestones": [
+                "final_artifact_lifecycle_contract"
+              ],
+              "scope": "Additive test-scope PostgreSQL archive/head/completion storage foundation and authorized saved-source binding, immutable membership/claim/sequence guards and runtime grants. Prove migration preservation, permissions, failure/rollback and concurrency in PostgreSQL. Keep official checkpoint gates closed and do not release existing reservation or claim real second-slot progression before an atomic completion service is tested.",
+              "evidence": [
+                "T123"
+              ],
+              "verification": "ADR0054:44 distinct cases passed:11 new PostgreSQL (190.044s) and33 regressions (56.638s,3 PostgreSQL/30 pure). New cases cover genesis idempotency/concurrency/atomic audit, branch/tenant/revoked-role authorization, saved-source/public-context/live-claim binding, closed owner archive INSERT and restricted runtime grants, additive migration/source preservation/public absence. Applied0031 forward AccessLock repair preserving already-applied0030; runtime8100 healthy. No stored final archive, receipt reader, slot release, actual next document or compliance proof."
+            },
+            {
+              "id": "final_artifact_checkpoint_policy",
+              "status": "done",
+              "depends_on_milestones": [
+                "final_artifact_storage_foundation"
+              ],
+              "scope": "Review pinned official generation/clearance/reporting/rejection checkpoints and implement tested pure requirements and outcome planning, with explicit denial of runtime authority. Separate immutable generation sequence from buyer release and provider responses; identify unresolved current API/trust/303/duplicate handling. No writer or slot release from this policy.",
+              "evidence": [
+                "T124"
+              ],
+              "verification": "ADR0055/T124:40 distinct pure cases passed on Windows/Linux (10 new+30 lifecycle/EGS/XML regressions); generation vs buyer checkpoints, elapsed UTC24h deadline, preserved identity on unknown/rejection, correction date distinction, closed success/303 and invalid raw codes/warnings. Fresh official ZS08 pinned and selected pages reviewed. Requirements are not trusted evidence or DB authorization; SQL/grants unchanged and no writer/receipt reader/second slot implemented."
+            }
+          ],
+          "acceptance_boundary": "ADR0056/user2026-11-15: local financial core only (T066 and retained regressions). Deferred official_validation and final_artifact_atomic_completion moved intact to R13-M01. This is not fiscal issuance, official trust or production acceptance."
+        },
+        {
+          "status": "done",
+          "title": "Payments, register reconciliation and receipts",
+          "depends_on_steps": [
+            "R10-M05"
+          ],
+          "id": "R10-M06",
+          "evidence": [
+            "T126",
+            "T127",
+            "T128",
+            "T132",
+            "T133"
+          ],
+          "depends_on_milestones": [
+            "immutable_invoice_and_posting"
+          ],
+          "local_scope": "User approved2026-11-15: local payment/accounting/shift verification proceeds after local M05 acceptance using T066; unfinished official portions are deferred to R13 without enabling fiscal activation. Runtime issuance/submission/correction remain closed; R13 official evidence remains a release gate.",
+          "milestones": [
+            {
+              "id": "cash_collection_and_reversal",
+              "status": "done",
+              "evidence": [
+                "T126",
+                "T127",
+                "T128"
+              ],
+              "verification": "ADR0056:14 new distinct PostgreSQL cases (12 core148.182s +1 ledger HTTP +1 closed refund-period SQL),49 invoice/shift/manual-journal regressions643.032s and2 repeated HTTP regressions64.411s group.63 distinct cases passed, including creation-time closed refund-period denial in service and SQL (0034/T128). Explicit JE source, partial/full/no overpay, atomic full reversal, custody/cash/capacity, authorization before replay, collection/refund concurrency, rollback/counter, raw SQL late-line/orphan/immutability/runtime grants and additive preservation. Internal core only; UI/receipts/reconciliation and fiscal activation remain separate/pending.",
+              "scope": "Atomic cash collection and full auditable reversal linked to invoice/shift/JE, no overpayment, authorization/idempotency/concurrency/rollback/SQL/runtime/migration evidence."
+            },
+            {
+              "id": "cash_payment_ui_and_receipts",
+              "status": "done",
+              "depends_on_milestones": [
+                "cash_collection_and_reversal"
+              ],
+              "evidence": [
+                "T132"
+              ],
+              "verification": "ADR0057/T132:14 distinct accepted cases (10 PostgreSQL HTTP:8 new+2 regressions;4 Chromium/PostgreSQL:2 new+2 regressions). Final HTTP10/114.348s, browser4/35.301s and final affected2/25.744s. Authorized collection/refund/replay/CSRF, scoped/redacted GET receipts and history, reversed invoice zero collectible balance, mobile390 no-JS/desktop1440/print/HTMX scope;7 screenshots visually inspected. Failed fixture attempts T129-T131 retained. No schema/fiscal gate change, actual printer or real-data/manual acceptance; reconciliation remains pending.",
+              "scope": "Dedicated authorized collection/refund screens and redacted receipts, HTTP/CSRF and mobile/desktop browser acceptance; no fiscal activation bypass."
+            },
+            {
+              "id": "register_payment_reconciliation",
+              "status": "done",
+              "depends_on_milestones": [
+                "cash_collection_and_reversal"
+              ],
+              "evidence": [
+                "T133"
+              ],
+              "scope": "Payment-derived custody handover/count/variance review, ledger/cash matching and complete M06 workflow acceptance.",
+              "verification": "ADR0058/T133:12 new PostgreSQL cases +34 payment/shift regressions and4 Chromium/PostgreSQL cases (2 new+2 existing) passed:50 distinct,14 new/36 regressions. Real cash/JE posting, read/payment and close/payment concurrency, redacted GET-only/no writes, no ledger queries for cashier, branch/tenant/revocation/superuser denial, linked two-line/source matching, frozen count/variance approval cutoff, later-shift refund, other same-branch entries excluded from expected,21-record movement/history/other entries with20/page, desktop1440 and phone390 no-JS actual count/close/approval. Screenshots visually inspected; web8100 runtime/smoke passed. No schema/fiscal activation, whole-account/bank reconciliation or automatic variance JE."
+            }
+          ]
+        },
+        {
+          "status": "done",
+          "title": "Delivery, returns and complete cash-sale verification",
+          "depends_on_steps": [
+            "R10-M06"
+          ],
+          "id": "R10-M07",
+          "evidence": [
+            "T136",
+            "T137",
+            "T138",
+            "T142",
+            "T144",
+            "T145"
+          ],
+          "milestones": [
+            {
+              "id": "delivery_core",
+              "status": "done",
+              "evidence": [
+                "T136"
+              ],
+              "scope": "Atomic partial/full delivery of frozen order lines, linked stock issues, full auditable delivery correction and PostgreSQL enforcement."
+            },
+            {
+              "id": "delivery_ui",
+              "status": "done",
+              "evidence": [
+                "T137"
+              ],
+              "depends_on_milestones": [
+                "delivery_core"
+              ],
+              "verification": "ADR0060/T137:16 distinct relevant cases passed (10 new HTTP PostgreSQL+2 invoice regressions and2 new Chromium flows+2 invoice regressions). Final HTTP12/175.416s, browser4/74.264s; initial10/168.814s and2/52.764s repeated, not additive. Real full-payment then partial/full stock delivery, mixed service/no fake stock, explicit full correction/history and no redelivery after correction; safe operation recovery after exhaustion/refund/financial reversal. Live scope before aggregation, branch withdrawal/superuser/tenant/unknown denial, readonly forms, redaction/materialized21/20 history, strict input/no writes, GET-only detail, CSRF denial and valid writes. Desktop1440/phone390 no-JS, six screenshots visually reviewed after scoped checkbox alignment. Web8100 runtime/smoke passed; no schema/grant/fiscal activation or partial-financial-return claim."
+            },
+            {
+              "id": "return_review",
+              "status": "done",
+              "evidence": [
+                "T138"
+              ],
+              "depends_on_milestones": [
+                "delivery_ui"
+              ],
+              "scope": "Concrete scoped partial-return selection and discounted/tax/rounding valuation preview; no posting/refund. Reused by later atomic writer."
+            },
+            {
+              "id": "return_posting_core",
+              "status": "done",
+              "evidence": [
+                "T142"
+              ],
+              "depends_on_milestones": [
+                "return_review"
+              ],
+              "scope": "Atomic resalable stock return plus source-valued sales/VAT reversal and same-register cash refund, with auditable last-return correction and PostgreSQL enforcement."
+            },
+            {
+              "id": "return_posting_ui",
+              "status": "done",
+              "evidence": [
+                "T144"
+              ],
+              "depends_on_milestones": [
+                "return_posting_core"
+              ],
+              "scope": "Explicit approve+refund and last-return correction screens, scoped register/shift selection, persisted return detail/history, HTTP/CSRF/mobile acceptance."
+            },
+            {
+              "id": "linked_partial_returns",
+              "status": "done",
+              "evidence": [
+                "T138",
+                "T142",
+                "T144"
+              ],
+              "depends_on_milestones": [
+                "delivery_core",
+                "return_review",
+                "return_posting_core",
+                "return_posting_ui"
+              ],
+              "scope": "Accepted review plus atomic immutable stock/financial return and combined cash refund, full auditable correction and scoped approve/correct UI. Fully paid single-register cash invoices, resalable goods only; no fiscal credit-note authority.",
+              "policy": "User confirmed2026-11-15: approve return and refund together atomically, resalable goods only; damaged goods deferred."
+            },
+            {
+              "id": "complete_local_cash_sale",
+              "status": "done",
+              "evidence": [
+                "T145"
+              ],
+              "depends_on_milestones": [
+                "delivery_ui",
+                "linked_partial_returns"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R11",
+      "status": "in_progress",
+      "depends_on": [
+        "R10"
+      ],
+      "evidence": [],
+      "steps": [
+        {
+          "id": "R11-M01",
+          "title": "Source review, domain boundaries and staged acceptance plan",
+          "status": "done",
+          "depends_on_steps": [],
+          "evidence": [
+            "T146"
+          ]
+        },
+        {
+          "id": "R11-M02",
+          "title": "Supplier directory, immutable permission templates and scoped workspace",
+          "status": "done",
+          "depends_on_steps": [
+            "R11-M01"
+          ],
+          "evidence": [
+            "T150"
+          ]
+        },
+        {
+          "id": "R11-M03",
+          "title": "Inventory valuation, opening-cost and purchase posting policy",
+          "status": "done",
+          "depends_on_steps": [
+            "R11-M02"
+          ],
+          "evidence": [
+            "T151",
+            "T152",
+            "T155",
+            "T157",
+            "T160",
+            "T162"
+          ],
+          "milestones": [
+            {
+              "id": "cost_policy_contract",
+              "status": "done",
+              "evidence": [
+                "T151"
+              ],
+              "scope": "Resolve valuation method and define value conservation, physical tracking independence, opening/reversal boundaries; pure arithmetic evidence is not database/posting acceptance."
+            },
+            {
+              "id": "purchase_cost_setup_core",
+              "status": "done",
+              "evidence": [
+                "T152"
+              ],
+              "depends_on_milestones": [
+                "cost_policy_contract"
+              ]
+            },
+            {
+              "id": "purchase_cost_setup_ui",
+              "status": "done",
+              "evidence": [
+                "T155"
+              ],
+              "depends_on_milestones": [
+                "purchase_cost_setup_core"
+              ]
+            },
+            {
+              "id": "opening_cost_review",
+              "status": "done",
+              "evidence": [
+                "T157"
+              ],
+              "depends_on_milestones": [
+                "purchase_cost_setup_ui"
+              ]
+            },
+            {
+              "id": "opening_cost_posting",
+              "status": "done",
+              "evidence": [
+                "T160"
+              ],
+              "depends_on_milestones": [
+                "opening_cost_review"
+              ]
+            },
+            {
+              "id": "opening_cost_ui_and_reconciliation",
+              "status": "done",
+              "evidence": [
+                "T162"
+              ],
+              "depends_on_milestones": [
+                "opening_cost_posting"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R11-M04",
+          "title": "Purchase draft, valuation preview and tracked input validation",
+          "status": "done",
+          "depends_on_steps": [
+            "R11-M03"
+          ],
+          "evidence": [
+            "T163",
+            "T164"
+          ],
+          "milestones": [
+            {
+              "id": "purchase_draft_core",
+              "status": "done",
+              "evidence": [
+                "T163"
+              ]
+            },
+            {
+              "id": "purchase_draft_ui_and_preview",
+              "status": "done",
+              "evidence": [
+                "T164"
+              ],
+              "depends_on_milestones": [
+                "purchase_draft_core"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R11-M05",
+          "title": "Atomic combined supplier invoice, goods receipt and payable posting",
+          "status": "in_progress",
+          "depends_on_steps": [
+            "R11-M04"
+          ],
+          "evidence": [],
+          "scope": "Before any daily valued cutover: source-aware operating value book and all R08/R10 receipt/issue/transfer/count/reversal/delivery/return/COGS paths, old-unvalued handling, SQL/runtime/concurrency/reconciliation/readiness labels. Never bypass frozen opening with settings/env flags, zero-fill or rewritten historic costs.",
+          "milestones": [
+            {
+              "id": "operating_cost_contract",
+              "status": "done",
+              "depends_on_steps": [
+                "R11-M04"
+              ],
+              "evidence": [
+                "T165"
+              ],
+              "scope": "Source-aware operating book/cutover contract and pure exact transfer/count/reversal arithmetic; never database or activation acceptance."
+            },
+            {
+              "id": "operating_value_book",
+              "status": "done",
+              "depends_on_milestones": [
+                "operating_cost_contract"
+              ],
+              "evidence": [
+                "T170",
+                "T196",
+                "T256"
+              ],
+              "milestones": [
+                {
+                  "id": "opening_epoch_seed",
+                  "status": "done",
+                  "evidence": [
+                    "T170"
+                  ]
+                },
+                {
+                  "id": "operating_value_events",
+                  "status": "done",
+                  "depends_on_milestones": [
+                    "opening_epoch_seed"
+                  ],
+                  "evidence": [
+                    "T171",
+                    "T176",
+                    "T191",
+                    "T213",
+                    "T225",
+                    "T251",
+                    "T256"
+                  ],
+                  "scope": "Typed opening source events tracked separately as opening_source_value_events; non-opening movement sources/partial consumption/current transitions/empty coverage and full physical/value/journal completion completed across delivery, return, issue, transfer, and count."
+                },
+                {
+                  "id": "opening_source_value_events",
+                  "status": "done",
+                  "evidence": [
+                    "T171"
+                  ],
+                  "scope": "Typed immutable opening/retirement event ledger, source-once and version1→2 pool retirement atomically with actual opening correction, reconciliation and additive preserved-source backfill."
+                },
+                {
+                  "id": "empty_variant_coverage_review",
+                  "status": "done",
+                  "depends_on_milestones": [
+                    "opening_source_value_events"
+                  ],
+                  "evidence": [
+                    "T173"
+                  ],
+                  "scope": "Current authorized zero-balance/absence+tracked-identity proof and exact stale snapshot verification; readonly, not persisted empty pool/source or writer acceptance."
+                },
+                {
+                  "id": "empty_variant_coverage_source",
+                  "status": "done",
+                  "depends_on_milestones": [
+                    "empty_variant_coverage_review"
+                  ],
+                  "evidence": [
+                    "T176"
+                  ],
+                  "scope": "One typed persisted empty-admission source, existing shared CostPool/value ledger integration and atomic validated zero-row creation if absent; SQL/runtime/concurrency/rollback/current-scope evidence required, no parallel pool or positive-stock/freeze bypass."
+                },
+                {
+                  "id": "sale_delivery_cost_review",
+                  "status": "done",
+                  "depends_on_milestones": [
+                    "empty_variant_coverage_source"
+                  ],
+                  "evidence": [
+                    "T178"
+                  ],
+                  "scope": "Real paid invoice/held stock/current known pool source plan with exact per-variant issue/line residual allocation and COGS/account/period snapshot; readonly, no delivery/stock/JE authority."
+                },
+                {
+                  "id": "business_delivery_cost_plan",
+                  "status": "done",
+                  "depends_on_milestones": [
+                    "sale_delivery_cost_review"
+                  ],
+                  "evidence": [
+                    "T180"
+                  ],
+                  "scope": "Shared private exact plan under current invoice delivery business authorization; financial review keeps cost permissions, business readiness returns no costs. No persisted source or freeze release."
+                },
+                {
+                  "id": "sale_delivery_cost_source",
+                  "status": "done",
+                  "depends_on_milestones": [
+                    "sale_delivery_cost_review",
+                    "business_delivery_cost_plan"
+                  ],
+                  "evidence": [
+                    "T191",
+                    "T192"
+                  ],
+                  "scope": "Accepted private actual typed delivery/line allocations + physical/pool/COGS source completion and saved-cost full correction under business authorization; no public valued cutover or partial-return adapter. Native SQL/runtime/ACL/rollback/concurrency/history evidence T191/T192. Current-book lifecycle and remaining adapters retain separate acceptance."
+                },
+                {
+                  "id": "operating_book_lifecycle",
+                  "status": "done",
+                  "depends_on_milestones": [
+                    "sale_delivery_cost_source",
+                    "empty_variant_coverage_source"
+                  ],
+                  "evidence": [
+                    "T196"
+                  ],
+                  "scope": "Accepted ADR0084/T196 private current saved-source/physical-version admission and exact retirement after full daily corrections; initial-source consumption and saved allocations/JEs preserved. Native SQL/runtime/ACL/rollback/concurrency/migration/version headroom verified within hard500-pool/2000-event/80000-line private-stage bounds. Production history capacity/load remains a composed cutover gate, not proved here. No unknown-positive-to-zero fallback, settings flag or public activation."
+                },
+                {
+                  "id": "reservation_coverage_source",
+                  "status": "done",
+                  "depends_on_milestones": [
+                    "operating_book_lifecycle"
+                  ],
+                  "evidence": [
+                    "T199",
+                    "T200"
+                  ],
+                  "scope": "Accepted ADR0085/T199/T200 PRIVATE actual typed reserve/release coverage, source-bound physical/pool held/reserved/version synchronization with zero value delta/no JE/movement/counter; live business auth before replay and no cost disclosure. PostgreSQL native/runtime/ACL/rollback/concurrency/archive/inverse headroom/upgrade-source preservation verified; immutable source and no late movement even after retirement. Only legitimate earlier unvalued holds may release against current known coverage without relabelling old events. Cancel and owning sales-order flows remain a separate dependent integration; generic/public valued routes and other source adapters stay frozen. Bounds500/2000/80000 are staged, not production scale."
+                },
+                {
+                  "id": "reservation_workflow_coverage",
+                  "status": "done",
+                  "depends_on_milestones": [
+                    "reservation_coverage_source"
+                  ],
+                  "evidence": [
+                    "T203",
+                    "T204"
+                  ],
+                  "scope": "Remaining existing ADR0075 R08/R10 quantity-neutral cancellation (including zero-held) and owning sales-order reserve/revision/cancellation integration. Bind actual owning documents, actor/current branch, reservation events and pool/physical versions atomically, without broad stock/cost/ledger grants for cashier, zero value delta/JE and no cost disclosure. Require native source/parent completion, replay, SQL/runtime/rollback/concurrency and unchanged old unvalued behavior. No generic issue/receipt/return or public valued cutover; those remain separately required."
+                },
+                {
+                  "id": "sale_return_cost_review",
+                  "status": "done",
+                  "depends_on_milestones": [
+                    "sale_delivery_cost_source",
+                    "reservation_workflow_coverage"
+                  ],
+                  "evidence": [
+                    "T206"
+                  ],
+                  "scope": "Next existing ADR0075 R10-return requirement: readonly actual sold/delivered/previously-returned source eligibility and exact remaining saved delivery-allocation cost, including partial/cumulative residuals and tracked identities. Current actor/tenant/branch/customer authority before review/replay, no selling-price/current-average substitution, no historic unvalued cost fabrication or double recovery, no cost disclosure to cashier. Require meaningful PostgreSQL SQL-role/permissions/old-unvalued/source-change and retained return/delivery/workflow controls. Review only: no stock, refund, journal, fiscal or provider write/activation. ADR0087 first stock-return cost and exact remaining residual projection; actual service-return consumption/correction uses saved documents. Active stock returns lacking typed restored-cost lineage fail closed; pure prefix arithmetic is not persisted cumulative valued-return acceptance. Actual valued return source/posting remains separately required."
+                },
+                {
+                  "id": "sale_return_cost_source",
+                  "status": "done",
+                  "depends_on_milestones": [
+                    "sale_return_cost_review"
+                  ],
+                  "evidence": [
+                    "T213"
+                  ],
+                  "scope": "Existing ADR0075 return writer: actual typed sale-return/line cost restoration and correction from original delivery allocations, cumulative/partial exact consumption and exhausted-source limits. Integrate existing approve+resalable stock+cash refund/revenue-VAT posting atomically with inventory/COGS, current business scope and native SQL/runtime/concurrency/rollback/history/reconciliation. No current-average substitution, old-unvalued retrospective costs, settings bypass or broad financial/stock grants to cashier. Update review for actual typed prior stock returns only with passing saved-source consumption proof. Keep public valued routing and provider/fiscal activation closed pending full composed cutover."
+                },
+                {
+                  "id": "return_cost_storage",
+                  "status": "done",
+                  "depends_on_milestones": [
+                    "sale_return_cost_review"
+                  ],
+                  "evidence": [
+                    "T207"
+                  ],
+                  "scope": "Additive typed actual return/line/original delivery-allocation/value-line/correction storage and source XORs, immutable runtime ACL and unconditional native gate until full atomic writer. PostgreSQL additive/safe/lossy migration, direct SQL/runtime forged-source denial and retained actual return/delivery/workflow history proof; no posting activation."
+                },
+                {
+                  "id": "return_cost_atomic_writer",
+                  "status": "done",
+                  "depends_on_milestones": [
+                    "return_cost_storage"
+                  ],
+                  "evidence": [
+                    "T213"
+                  ],
+                  "scope": "Complete parent sale_return_cost_source acceptance: native exact source/stock/pool/refund/COGS completion, actual cumulative saved-cost allocation/correction, business authorization/replay, capacity/concurrency/rollback/runtime/history/reconciliation and review integration. Storage acceptance alone cannot close parent or enable valued stock returns."
+                },
+                {
+                  "id": "standalone_issue_cost_review",
+                  "status": "done",
+                  "depends_on_milestones": [
+                    "sale_return_cost_source"
+                  ],
+                  "evidence": [
+                    "T216"
+                  ],
+                  "scope": "ADR0075 standalone issue prerequisite: readonly current standalone reservation quantity/tracking and known pool moving-average cost/COGS projection, exact scope-bound stale snapshot and redacted stock-clerk readiness; no source/stock/journal write or historic unvalued issue correction. PostgreSQL live ACL/SQL-role/strict inputs/stock-version/tracking/current-account-period/zero/residual and original hold/issue denial controls required. Parent standalone_issue_cost_source remains pending full atomic writer/native/capacity/history/concurrency acceptance."
+                },
+                {
+                  "id": "standalone_issue_cost_source",
+                  "status": "done",
+                  "depends_on_milestones": [
+                    "standalone_issue_cost_review"
+                  ],
+                  "evidence": [
+                    "T222",
+                    "T224",
+                    "T225"
+                  ],
+                  "scope": "Next existing ADR0075 R08 reservation issue/reverse source requirement: actual typed standalone issue/StockMovement and current known moving-average cost/COGS source, exact saved-source full correction and source consumption. Reuse current stock business scope before recovery, no current-average correction or historic unvalued cost fabrication, no broad cost/ledger grants to clerk. Require full native physical/value/journal/lifecycle and shared return/delivery/hold inverse headroom, runtime/ACL/SQL/rollback/independent concurrency/archive/migration and affected original paths. Public generic issue and remaining receipt/transfer/count/purchase adapters remain frozen pending composed cutover."
+                },
+                {
+                  "id": "standalone_receipt_boundary",
+                  "status": "done",
+                  "depends_on_milestones": [
+                    "standalone_issue_cost_source"
+                  ],
+                  "evidence": [
+                    "T228"
+                  ],
+                  "scope": "Existing ADR0075 receipt compatibility obligation: actual old R08 receipts/matrix receive and full reversals remain non-invoice sources; prove explicit denial in active valued epochs, mixed branches/variants/tracking and old-source history preservation, including retirement/new epoch boundaries. No retrospective costs, supplier invoice/payable invention or public freeze bypass. Combined purchase source remains required for new supplier valuation. PostgreSQL service/native/runtime/ACL/rollback/source-preservation acceptance before closure. Remaining transfer/count/purchase adapters and production/composed cutover remain open."
+                },
+                {
+                  "id": "transfer_cost_review",
+                  "status": "done",
+                  "depends_on_milestones": [
+                    "standalone_receipt_boundary"
+                  ],
+                  "evidence": [
+                    "T229",
+                    "T230"
+                  ],
+                  "scope": "Existing ADR0075 transfer adapter prerequisite: readonly actual current source/destination branch/variant/tracking pools and epochs under live stock transfer/read and confidential cost/ledger scope for BOTH branches. Exact current moving-average source issue and saved-value destination receipt, conservation and correction prerequisites, stale/source/unknown-coverage denial with redacted readiness and PostgreSQL permissions/native read proof. No stock/value/journal/source write or public activation. Review branch journal attribution/maps/period contract before later actual transfer writer; no implied interbranch accounting policy. Count/purchase/production capacity/composed cutover remain open."
+                },
+                {
+                  "id": "transfer_accounting_contract",
+                  "status": "done",
+                  "depends_on_milestones": [
+                    "transfer_cost_review"
+                  ],
+                  "evidence": [
+                    "T232"
+                  ],
+                  "scope": "Existing ADR0075 transfer prerequisite clarified by ADR0093: resolve explicit branch financial attribution for two value pools with current one-branch JournalEntry/no line branch dimension, same/different asset maps, open periods and zero/same-account treatment before writer. Do not invent interbranch clearing accounts or activate stock posting. Review business reporting requirements and record decision/acceptance before typed atomic source, inverse/native/runtime/concurrency/history implementation."
+                },
+                {
+                  "id": "transfer_accounting_setup",
+                  "status": "done",
+                  "depends_on_milestones": [
+                    "transfer_accounting_contract"
+                  ],
+                  "evidence": [
+                    "T235",
+                    "T236"
+                  ],
+                  "scope": "ADR0094 selected paired balanced branch journals: explicit immutable revisioned tenant-company dedicated asset/debit interbranch clearing configuration, separate from sealed CostSetupRevision/opening. Live owner cost.configure/financial scope, current active posting tree/role and cash separation across company, current version/idempotency/audit, historical mapping protection and constrained SQL/runtime/migration/concurrency/permissions/failure tests. No stock/value/JE source or public activation. Complete before typed paired transfer storage and full atomic writer/source-once correction."
+                },
+                {
+                  "id": "transfer_cost_source",
+                  "status": "done",
+                  "depends_on_milestones": [
+                    "transfer_accounting_setup"
+                  ],
+                  "evidence": [
+                    "T249",
+                    "T251"
+                  ],
+                  "scope": "Existing ADR0075/ADR0094 paired transfer writer requirement: actual typed immutable same-company transfer group links stock operation/source-destination balances/tracking, both epoch/value events/lines, configured clearing revision and two nonzero branch JEs or explicit zero/no-JE. Full exact company conservation/native paired completion, deterministic physical/value/financial locks and inverse capacity, current BOTH-branch business permissions before actor/intent recovery, no extra financial permissions/cost exposure to clerk. Atomic source/value/stock/paired JE/counters/audit, failures at either side roll back all, replay/conflict/concurrency/runtime/SQL/history/migration proof and saved-value two-sided correction/source-once eligibility. Do not close from schema storage alone; no old-unvalued cost invention or public cutover. Count/purchase/production/composed acceptance remain. Accepted PRIVATE ADR0098/T251: current16 writer cases plus3 retained corrected migration probes;59 distinct related PostgreSQL cases have successful individual evidence across T249/T250/T251 (T250 remains failed overall, corrected probes rerun). Actual paired native posting/saved inverse, business scope, runtime, source-once concurrency, rollback, permanent history and accountant archive without current stock/catalog access verified. inventory0028/finance0018 and constrained grants locally deployed8100/healthy with prior volume and no operational source/seed/config. Generic public valued cutover remains closed; count review/source, purchase, production/composed/provider/fiscal/hosted gates remain.",
+                  "milestones": [
+                    {
+                      "id": "transfer_cost_storage",
+                      "status": "done",
+                      "depends_on_milestones": [
+                        "transfer_accounting_setup"
+                      ],
+                      "evidence": [
+                        "T237",
+                        "T238",
+                        "T239"
+                      ],
+                      "scope": "Typed paired group/leg relational source storage with all writes natively gated; preserve existing source and fiscal/ledger schemas and refuse lossy downgrade. This is not full transfer source/writer acceptance."
+                    },
+                    {
+                      "id": "transfer_cost_atomic_writer",
+                      "status": "done",
+                      "depends_on_milestones": [
+                        "transfer_cost_storage"
+                      ],
+                      "evidence": [
+                        "T249",
+                        "T251"
+                      ],
+                      "scope": "Complete parent full source, paired native physical/value/journal completion, inverse/capacity/current scope/idempotency/concurrency/rollback/runtime/history acceptance before source closure. Storage alone cannot close parent or activate public transfers. Completed PRIVATE native paired writer/saved-value correction with actual PostgreSQL source/concurrency/runtime/history/shared last-slot and affected source preservation evidence. No public activation.",
+                      "milestones": [
+                        {
+                          "id": "transfer_command_preparation",
+                          "status": "done",
+                          "depends_on_milestones": [
+                            "transfer_cost_storage"
+                          ],
+                          "evidence": [
+                            "T240"
+                          ],
+                          "scope": "Private same-transaction business-authorized current saved-config transfer preparation, deterministic current epoch/pool/balance/tracking locks and exact caller versions, canonical private plan/current period/active accounts and paired counter headroom; no writes/JSON authority/native capacity or inverse acceptance. Full atomic writer remains open."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "count_cost_review",
+                  "status": "done",
+                  "depends_on_milestones": [
+                    "transfer_cost_source"
+                  ],
+                  "evidence": [
+                    "T253",
+                    "T254"
+                  ],
+                  "scope": "Next existing ADR0075 R08 count prerequisite, not a new domain: readonly actual branch/variant known pool, stock/tracking/held and strict physical/pool versions; loss at current moving average, found quantity with explicit acquisition total including explained approved zero, unchanged count cannot revalue. Current business authorization before source/key queries and confidential saved cost scope without clerk cost disclosure. Review explicit gain/loss accounting and approval policy before any writer; no COGS/sale-price/default-zero substitution, historic unvalued cost fabrication, posting or public cutover. PostgreSQL current scope/stale/unknown/source/correction eligibility and readonly effects proof required."
+                },
+                {
+                  "id": "count_cost_source",
+                  "status": "done",
+                  "depends_on_milestones": [
+                    "count_cost_review"
+                  ],
+                  "evidence": [
+                    "T256",
+                    "T257",
+                    "T266",
+                    "T268",
+                    "T269"
+                  ],
+                  "scope": "Existing ADR0075 actual typed count source/native atomic writer after reviewed gain/loss account and approval contract. Bind actual count/optional movement/known pool and strict saved pre/post versions; explicit found acquisition cost, exact saved loss/no-change and version-qualified correction, business scope/idempotency/audit/runtime/native/concurrency/rollback/shared inverse capacity/archive/migration proof. Never infer unknown cost or correct after intervening quantity/value version round trips; preserve old unvalued history. Historical ADR0100/T256/T257 evidence covers the private source only, not independent approval. ADR0105/T266/T268/T269 corrective evidence adds immutable requests, actual distinct authorized approvers for all variances including zero value, strict original post-count versions/current-period correction and native/SQL/runtime/concurrency/rollback/tracked-HTML controls. Parent public cutover/browser/capacity acceptance remains separate."
+                }
+              ]
+            },
+            {
+              "id": "valued_stock_and_sales_adapters",
+              "status": "done",
+              "depends_on_milestones": [
+                "operating_value_book"
+              ],
+              "evidence": [
+                "T258"
+              ],
+              "scope": "Unified domain adapters connecting public sales/inventory services (deliver_sale, reverse_delivery, post_sale_return, reverse_sale_return, reserve_stock, change_reservation, post_operation, reverse_operation) to their verified valued cost kernels under active CostEpoch, while preserving 100% transparent backwards compatibility and strict trigger fences for unvalued branches."
+            },
+            {
+              "id": "combined_purchase_posting",
+              "status": "done",
+              "depends_on_milestones": [
+                "valued_stock_and_sales_adapters"
+              ],
+              "evidence": [
+                "T259"
+              ],
+              "scope": "Atomic combined supplier invoice, stock receipt, and payable posting under ADR0102: immutable PurchaseInvoice and lines, lot/serial tracking, moving average cost pool update with automatic empty coverage admission, balanced double-entry financial journal (inventory asset, input VAT, supplier payable), and exact saved-cost reversal (reverse_combined_purchase) reconciling cost book."
+            },
+            {
+              "id": "purchase_posting_workspace",
+              "status": "done",
+              "depends_on_milestones": [
+                "combined_purchase_posting"
+              ],
+              "evidence": [
+                "T260"
+              ]
+            },
+            {
+              "id": "purchase_source_fence",
+              "status": "done",
+              "depends_on_milestones": [
+                "combined_purchase_posting",
+                "purchase_posting_workspace"
+              ],
+              "evidence": [
+                "T294"
+              ],
+              "scope": "ADR0110/T294: repaired reproduced historical purchase physical-write escape. Current top-transaction native immutable claim, exact pending-source physical matching and deferred whole-source completion.9 distinct relevant PG cases latest-pass, including limited runtime/nested/tracking/zero/saved correction/rollback/incomplete source/concurrency/genuine old-source migration and archived readonly/ACL. Main runtime not migrated; no production/capacity acceptance."
+            },
+            {
+              "id": "valued_cutover_acceptance",
+              "status": "in_progress",
+              "depends_on_milestones": [
+                "purchase_posting_workspace"
+              ],
+              "evidence": [
+                "T264",
+                "T265",
+                "T266",
+                "T268",
+                "T269",
+                "T270",
+                "T272",
+                "T273",
+                "T274",
+                "T276",
+                "T280",
+                "T282",
+                "T284",
+                "T286",
+                "T288",
+                "T291"
+              ],
+              "scope": "Public cutover NOT accepted. ADR0104/0105 corrective backend63 distinct PG/HTTP cases retained; T273/T274 provide6 specified passing browser journeys. T276 composes purchase/issue/independent count and live mixed-valued branch denial; T278 old-source subcase and T280 provide2 distinct passing sale/refund/epoch cases across runs, with T278/T279 fixture failures retained. T282 adds2 passing bounded workload/list-query cases with exact no-duplicate stock/value/JE reconciliation, independent worker connections, observed AccessLock wait and diagnostic timing/query counts; T281 capture incomplete. Current500-pool/2000-event/80000-line/native inverse-headroom limits and whole-history/company-lock scaling need explicit capacity/epoch-growth contract review. No production capacity, full uninterrupted module/full-suite/hosted CI, deployment or provider/fiscal approval inferred; parent M05/R11 remain in_progress. ADR0106/T284 selects linked history segments within a continuous epoch, native source-derived progress and separate atomic large-catalogue manifests for confirmed8-branch/50000-variant/560-daily-invoice upper profile. Architecture contract only; existing bounds and writers unchanged, no scale acceptance. ADR0107/T285-T286 closes only additive denied-write segment/order/progress storage (4 distinct latest-pass PG cases; failed whole T285 retained). No actual ordered event, trusted progress, source writer or capacity increase, and running app not migrated. Next readonly prefix verification. ADR0108/T288 adds initial readonly retained dependency inspection for opening/standalone reservation,8 final-source cases (5 PG+3 pure); no total historical order, trusted publication or capacity change. Other families incomplete; prefix verification remains in_progress. ADR0109/T290-T291 adds readonly purchase evidence (4 PG latest-pass cases across runs, failed whole T290 retained). Native physical mutation/forgery boundaries require actual probes after review; no existing guard hardening or public authority inferred.",
+              "milestones": [
+                {
+                  "id": "capacity_growth_contract",
+                  "status": "done",
+                  "depends_on_milestones": [],
+                  "evidence": [
+                    "T284"
+                  ],
+                  "scope": "Architecture/source review only, ADR0106/C01-C13; user workload profile confirmed,8 source-file anchors/hashes and arithmetic checked. No implementation, DB behavior or production scale claim. T283 review-tool syntax failure retained."
+                },
+                {
+                  "id": "capacity_segment_storage",
+                  "status": "done",
+                  "depends_on_milestones": [
+                    "capacity_growth_contract"
+                  ],
+                  "evidence": [
+                    "T286"
+                  ],
+                  "scope": "ADR0107:inventory0033 additive closed tenant tables, SELECT-only runtime/native mutation fences and conservative loss guard.4 distinct PG latest-pass cases across runs;3 inside failed T285, affected negative helper fixed and1 passed T286. No historical ordering/source or trusted prefix, source writer/capacity or operational deployment. Model/migration agreement passed. Storage C01/C03/C06/C10/C11 subset only.",
+                  "verification_logs": [
+                    "T285",
+                    "T286"
+                  ]
+                },
+                {
+                  "id": "capacity_prefix_verification",
+                  "status": "in_progress",
+                  "depends_on_milestones": [
+                    "capacity_segment_storage"
+                  ],
+                  "evidence": [
+                    "T288",
+                    "T291"
+                  ],
+                  "scope": "ADR0108/T288 and ADR0109/T290-T291 provide readonly opening/reservation/purchase diagnostic evidence only. ADR0110/T294 repairs confirmed native purchase source defect. Remaining source families and native trusted prefix publication/scale stay unfinished; standalone inspector expansion deferred while accepted purchase core/workspace/source fence enables M06 supplier settlement functions. No publication/order or capacity acceptance. M06–M09 daily supplier/commercial functions and combined acceptance completed ADR0130/T360; deferred source-family/prefix evidence work resumes next, with existing publication/scale gates unchanged."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R11-M06",
+          "title": "Supplier settlement, purchase returns and source reconciliation",
+          "status": "done",
+          "depends_on_steps": [
+            "R11-M02"
+          ],
+          "evidence": [
+            "T296",
+            "T298",
+            "T301",
+            "T303",
+            "T304",
+            "T308",
+            "T310",
+            "T311",
+            "T317",
+            "T318",
+            "T321",
+            "T322"
+          ],
+          "depends_on_milestones": [
+            "R11-M05/combined_purchase_posting",
+            "R11-M05/purchase_posting_workspace",
+            "R11-M05/purchase_source_fence"
+          ],
+          "scope": "ADR0110 approved functional progression after accepted purchase core/workspace/source fence. Q17 resolved: bank and independent treasury, separate from retail shifts; reviewed payment-source policy first, then dedicated settlement/allocation/reversal screens and original-cost purchase returns. M05 unfinished scale/prefix/cutover remains separately required before release; no production gate waiver. Initial per-invoice payment, per-original-line return, retained supplier credit and separate actual bank/treasury refund/saved correction completed locally ADR0117/T321-T322; no grouped allocations/advances/FX, official activation or production/capacity waiver.",
+          "milestones": [
+            {
+              "id": "supplier_settlement_policy",
+              "status": "done",
+              "depends_on_milestones": [],
+              "evidence": [
+                "T308",
+                "T310",
+                "T311"
+              ],
+              "scope": "ADR0114/Q19/Q20 approved and executable: both bank and treasury cannot disburse beyond recorded branch/account balance through today; authorized accountant direct voucher/audit, no independent approval or retail shift. Dedicated record/reverse permissions, source/account/outstanding checks and actual funded bank/treasury and saved correction proof. No unresolved policy question."
+            },
+            {
+              "id": "supplier_invoice_workspace",
+              "status": "done",
+              "depends_on_milestones": [],
+              "evidence": [
+                "T296",
+                "T298"
+              ],
+              "scope": "ADR0111: actual per-supplier/authorized-branch posted invoice workspace, exact full-filter totals, original/zero/saved correction, due filters and stable20-row pagination.4 PG/HTTP cases plus1 Chromium case covering desktop1440/phone390-noJS pass; T295 query failure retained and fixed without relaxing65 budget. GET-only, no settlement/unpaid-balance claim, source/stock/value/journal/audit unchanged; operational app not deployed."
+            },
+            {
+              "id": "payment_source_configuration",
+              "status": "done",
+              "depends_on_milestones": [
+                "supplier_invoice_workspace"
+              ],
+              "evidence": [
+                "T301"
+              ],
+              "scope": "ADR0112/T301: branch bank/independent treasury append-only configured/blocked revisions, owner-only dedicated configuration/accountant branch read, active debit leaf asset/tree/snapshot/version/idempotency/audit guards; bidirectional register/cost/sales/clearing account reservation and current-account disable protection.5 PG/HTTP cases plus1 desktop/phone-noJS Chromium case pass final source222.940s. Real source migration preservation/refused loss, independent concurrency/runtime/rollback/CSRF. Configuration only; no funds, custody, payment or operational deployment."
+            },
+            {
+              "id": "supplier_payment_preparation",
+              "status": "done",
+              "depends_on_milestones": [
+                "supplier_invoice_workspace",
+                "payment_source_configuration"
+              ],
+              "evidence": [
+                "T303",
+                "T304"
+              ],
+              "scope": "ADR0113: usable invoice-linked partial/full PROPOSED payment entry and readonly review; real original payable account, current designated bank/treasury account, exact branch/date book balance and proposed JE.3 PG/HTTP +1 desktop/phone-noJS browser case have final passing evidence; amount/date bidi presentation verified T304. No unpaid allocation claim, stored payment, reservation, authority or finalization. Q19/Q20 required policy answers pending."
+            },
+            {
+              "id": "supplier_settlement_workflow",
+              "status": "done",
+              "depends_on_milestones": [
+                "payment_source_configuration",
+                "supplier_payment_preparation"
+              ],
+              "evidence": [
+                "T308",
+                "T310",
+                "T311"
+              ],
+              "scope": "ADR0114 actual single-invoice allocated partial/full bank/treasury voucher, exact typed2-line JE/counter/audit atomic completion, no overdraft/overpay/reference duplication/stale confirmation, current scope-before-replay, saved inverse and paid purchase inverse fence.20 distinct new+retained relevant cases have latest passing evidence across T307/T308/T309/T310/T311; failed overall runs and exact stage limits preserved, no full-suite claim. Final desktop/phone-noJS confirmation/receipt/statement/corrections accepted; guarded additive migration preserves actual old purchase/funding/config and refuses retained payment loss. User-visible workflow complete in this initial per-invoice scope; supplier returns, group allocations and parent M06/M05 scale/cutover remain open. No runtime deployment."
+            },
+            {
+              "id": "purchase_return_workflow",
+              "status": "done",
+              "depends_on_milestones": [
+                "supplier_settlement_workflow"
+              ],
+              "evidence": [
+                "T317",
+                "T318",
+                "T321",
+                "T322"
+              ],
+              "scope": "Actual partial/full return with original receipt/tracking/cost; reduce original invoice outstanding, retain excess paid as invoice/supplier/branch-linked receivable until separate later refund; explicit authorization, immutable correction and source reconciliation. No automatic refund or cross-invoice offset.",
+              "progress": "Initial original-line partial/full return, original-cost/tracking/stock/JE/audit/saved correction and retained credit accepted ADR0116; actual separate bank/independent treasury refund/correction and refunded-credit native protection accepted ADR0117.11 distinct latest-pass new+retained refund/composed/HTTP/browser cases across T320-T322, with failed whole-run limits retained. Actual old pre-purpose payment preserved; final typed source/stock/AP/current-book/full purchase inverse reconciliation and voided-invoice balance0 pass. Initial per-invoice/per-original-line/SAR scope complete locally. Grouping/advances/FX optional later scope; M05 scale/cutover/provider/official/release gates remain open; no operational deployment."
+            }
+          ]
+        },
+        {
+          "id": "R11-M07",
+          "title": "Wholesale customer terms, prices and credit-exposure policy",
+          "status": "done",
+          "depends_on_steps": [
+            "R11-M02"
+          ],
+          "evidence": [
+            "T323",
+            "T325",
+            "T326"
+          ],
+          "scope": "ADR0118/Q18 resolved shared tenant-wide customer credit limit and hard block for exceeded credit/overdue. Implement independent commercial directory/explicit branch scope/versioned owner terms first, then commercial customer pricing adapter and complete M07 acceptance; M08 exposure writer stays separate.",
+          "progress": "Completed locally ADR0118: independent commercial directory/append-only owner terms and current scope/privacy T324-T325; typed commercial branch/wholesale-only rules plus shared priority/conflict/exact snapshot and dedicated create/preview/disable UI T326 (10 targeted new+retained PG/HTTP/browser cases pass). Existing clinical/retail payloads and old rules preserved, SQL typed constraints/limited runtime and refused lossy migration proven. Q18 tenant-wide limit and hard-block policy resolved; M08 must implement actual global exposure reservation/overdue approval/invoice transfer/collection. No operational deployment or compliance/scale/full-suite claim. Shared mobile menu requires JS; no-JS screen uses direct profile entry."
+        },
+        {
+          "id": "R11-M08",
+          "title": "Wholesale credit sale, due balances and allocated collection",
+          "status": "done",
+          "depends_on_steps": [
+            "R11-M06",
+            "R11-M07"
+          ],
+          "evidence": [
+            "T327",
+            "T328",
+            "T330",
+            "T331",
+            "T332",
+            "T337",
+            "T338",
+            "T339",
+            "T342",
+            "T343",
+            "T346",
+            "T347",
+            "T348",
+            "T350",
+            "T352",
+            "T354",
+            "T355",
+            "T358"
+          ],
+          "progress": "Completed locally ADR0119–0129/T358: revisioned commercial draft/pricing, tenant-wide credit commitment/release, actual local invoice/due/allocated bank-or-independent-treasury collection, branch statement, original-line valued delivery/return, retained customer credit and separate refund, all with immutable sources/native completion and saved inverses. Prior source/runtime/HTTP/rollback/idempotency/concurrency/zero/serial/rounding evidence retained in evidence array, ADRs and TEST_LOG. Final3 composed PG/desktop/phone-noJS cases reconcile original price/account/cost inverse chains, per-account baseline, source/book/pool/ledger/stock/statement/exposure; independent cross-branch competition after actual collection, isolated branch credit/debt and restored-over-limit denial. Initial scope: one original line per delivery/return voucher, resalable stock, no cross-invoice offset or external bank transfer. No clinical/retail shift coupling or official issuance. Historical incremental progress is preserved in ADR0119–0129 and TEST_LOG. M09 combined purchasing/commercial acceptance remains next; M05 scale/prefix/cutover, official/provider/hosted/operational gates remain open. Operational image/DB/grants were not updated."
+        },
+        {
+          "id": "R11-M09",
+          "title": "End-to-end purchase and wholesale acceptance",
+          "status": "done",
+          "depends_on_steps": [
+            "R11-M08"
+          ],
+          "evidence": [
+            "T359",
+            "T360"
+          ],
+          "progress": "ADR0130/T359–T360 locally accepts initial combined purchase/commercial flow: same actual variant/opening+receipt moving weighted average, supplier payment/return/refund, credit sale/invoice/collection/delivery/original-cost return/customer refund and saved inverse chains, per-account/branch ledger/bank/supplier-commercial statements/stock/book/pool baseline. Four distinct latest-pass targeted cases (two new PG, one desktop/phone-noJS combined browser, one retained purchase reversal), with one overlapping final period extension. Independent shared-stock race, audit rollback, restricted runtime/current role/branch/revocation/foreign tenant/replay, closed-period new-write refusal and no-write saved recovery. Fixed purchase-reversal replay ordering without widening authority or changing native schema/grants. M09 functional scope done; M05 remaining families/prefix publication/capacity/cutover and parent R11 remain open; official/hosted/operational gates not closed."
+        }
+      ]
+    },
+    {
+      "id": "R12",
+      "status": "pending",
+      "depends_on": [
+        "R11"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "R13",
+      "status": "pending",
+      "depends_on": [
+        "R12"
+      ],
+      "evidence": [],
+      "steps": [
+        {
+          "id": "R13-M01",
+          "title": "Official fiscal evidence and atomic generation lifecycle release gates",
+          "status": "in_progress",
+          "depends_on_steps": [],
+          "evidence": [],
+          "milestones": [
+            {
+              "status": "blocked",
+              "id": "official_validation",
+              "verification_log": "T069",
+              "reason": "Local SDK3.0.8 rejects negative payable rounding and cannot sign canonical UTC-Z issue time. User has no newer package and requests documenting gap. Compatibility QA specimen is not canonical verification; issuance remains disabled."
+            },
+            {
+              "id": "final_artifact_atomic_completion",
+              "status": "pending",
+              "depends_on_milestones": [
+                "final_artifact_checkpoint_policy"
+              ],
+              "scope": "Implement verified evidence authority under ADR0055 kind-specific checkpoints, an additive atomic archive/head/reservation/audit writer and authorized historical receipt replay with PostgreSQL failure/concurrency/recovery proof. Do not open runtime archive INSERT, release reservations or allocate a real next document from local QA/SDK flags; unresolved provider/profile/issuer gates must remain explicit.",
+              "evidence": []
+            },
+            {
+              "id": "matheel_sandbox_screening",
+              "status": "done",
+              "depends_on_milestones": [],
+              "evidence": [
+                "T277"
+              ],
+              "scope": "User-authorized standalone provider screening ahead of integration: pinned0.2.0 client,4 offline probe controls,3 live keyless shared-sandbox requests. Invalid422 and provider reported/cleared with UUID/SAR100+15=115 XML checks; no signature/trust/independent official acceptance, project-generated XML, device lifecycle/chain/idempotency, discounts/rounding/notes/PDF or ERP integration. No parent/gate closure. See zatca/MATHEEL_REVIEW.md."
+            }
+          ],
+          "scope": "Deferred from R10-M05 intact under ADR0056 and explicit user choice. Preserve all fiscal gates and existing failures. Complete official validation/profile/trust/current adapter/sandbox and atomic lifecycle before fiscal activation/release; local R10 acceptance does not certify compliance.",
+          "pre_evaluation": "2026-11-27 user-authorized isolated Matheel screening completed T277; no step dependencies. Parent R13 remains pending on unfinished R12. This pre-evaluation does not waive R12, implement integration or release fiscal gates. Main work resumes R11-M05."
+        }
+      ]
+    },
+    {
+      "id": "R14",
+      "status": "pending",
+      "depends_on": [
+        "R13"
+      ],
+      "evidence": [],
+      "steps": [
+        {
+          "id": "R14-M01",
+          "title": "Approved hosted verification resource delivery and full CI regression",
+          "status": "pending",
+          "depends_on_steps": [],
+          "evidence": [],
+          "scope": "User deferred hosted verification on2026-11-14 in favor of local checks. Provide approved private SDK/public pinned resources without raw samples/secrets, then execute full clean hosted regression. Current workflow preflight must fail explicitly for absent inputs; no upload/push or remote secrets authorized."
+        }
+      ]
+    },
+    {
+      "id": "R15",
+      "status": "pending",
+      "depends_on": [
+        "R14"
+      ],
+      "evidence": []
+    }
+  ],
+  "next_step": "R11-M05",
+  "next_work": "R11-M05/capacity_prefix_verification: resume remaining source-family retained dependency evidence beyond opening/reservation/purchase, including operating delivery/return/transfer/count and new commercial links, under ADR0106–0109; preserve read-only/no publication authority until complete native source-derived ordered prefix publication is implemented and tested. Then verified capacity for confirmed8-branch/50000-variant/560-daily-invoice upper profile and composed cutover. M06–M09 initial daily workflows locally complete through ADR0130/T360. No operational/fiscal/provider/hosted activation.",
+  "manual_testing": {
+    "checked_on": "2026-11-20",
+    "docker_web": "2026-11-20 ADR0098/T251: inventory0027/0028 and finance0018 additive migrations, exact runtime grants and current app applied to existing127.0.0.1:8100/volume. verify-runtime/container_smoke and metadata-only checks passed:1 ready tenant; paired source SELECT/INSERT with group sealed-only UPDATE, immutable legs/headers/late movement/financial-operation protections, existing setup/stock gates enabled. No operational seed/config/source command or authenticated UI acceptance. Private writer accepted; generic public valued and provider/fiscal activation still closed.",
+    "database": "existing independent PostgreSQL volume retained",
+    "tenant_login": "Ready tenant login page returned200 in container smoke. No authenticated user workflow or credentials claimed.",
+    "runbook": "docs/rebuild/RUNBOOK.md",
+    "latest_code_note": "2026-12-02 ADR0130/T359–T360: combined purchase/commercial cycle and purchase-reversal saved retry fix accepted only on isolated QA. Operational image/container/database/runtime grants not rebuilt/restarted/migrated; previous pending rebuild migrations/code/grants plus this service fix remain undeployed. M05 prefix/families/publication/capacity/cutover is next; official/hosted gates remain."
+  }
 }

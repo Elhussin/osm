@@ -1,0 +1,25 @@
+<nav class="navigation" aria-label="القائمة الرئيسية" hx-boost="true" hx-target="#app-shell" hx-select="#app-shell" hx-swap="outerHTML show:top"><p class="nav-label">مساحة العمل</p>
+<a href="{% url 'account-home' %}" {% if active_page == 'home' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-home"/></svg>نظرة عامة</a>
+{% if can_cost_setup %}<a href="{% url 'cost-setup' %}" {% if active_page == 'cost_setup' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-audit"/></svg>إعداد حسابات التكلفة</a>{% endif %}
+{% if can_purchases %}<a href="{% url 'purchases' %}" {% if active_page == 'purchases' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-branch"/></svg>مسودات المشتريات</a>{% endif %}
+{% if can_trade_customers %}<a href="{% url 'trade-customers' %}" {% if active_page == 'trade_customers' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-branch"/></svg>عملاء الجملة</a>{% endif %}
+{% if can_suppliers %}<a href="{% url 'suppliers' %}" {% if active_page == 'suppliers' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-branch"/></svg>الموردون</a>{% endif %}
+{% if can_customers %}<a href="{% url 'customers' %}" {% if active_page == 'customers' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-users"/></svg>العملاء والفحوص</a>{% endif %}
+{% if can_catalog %}<a href="{% url 'catalog-products' %}" {% if active_page == 'catalog' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-branch"/></svg>دليل المنتجات</a>{% endif %}
+{% if can_inventory %}<a href="{% url 'inventory-home' %}" {% if active_page == 'inventory' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-branch"/></svg>المخزون</a>{% endif %}
+{% if can_ledger %}<a href="{% url 'finance-accounts' %}" {% if active_page == 'ledger' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-audit"/></svg>المحاسبة</a>{% endif %}
+{% if can_registers %}<a href="{% url 'sales-registers' %}" {% if active_page == 'registers' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-audit"/></svg>صناديق البيع</a>{% endif %}
+{% if can_shifts %}<a href="{% url 'sales-shifts' %}" {% if active_page == 'shifts' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-audit"/></svg>الورديات والعهدة</a>{% endif %}
+{% if can_taxes %}<a href="{% url 'sales-treatments' %}" {% if active_page == 'taxes' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-audit"/></svg>تصنيف الأصناف الضريبي</a>{% endif %}
+{% if can_quotes %}<a href="{% url 'sales-quotes' %}" {% if active_page == 'quotes' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-audit"/></svg>معاينات مبالغ البيع</a>{% endif %}
+{% if can_orders %}<a href="{% url 'sales-orders' %}" {% if active_page == 'orders' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-audit"/></svg>طلبات البيع</a>{% endif %}
+{% if can_billing %}<a href="{% url 'sales-billing-list' %}" {% if active_page == 'billing' %}aria-current="page"{% endif %}>مراجعة الفوترة</a>{% endif %}
+{% if can_posting_setup %}<a href="{% url 'sales-posting-setup' %}" {% if active_page == 'posting_setup' %}aria-current="page"{% endif %}>إعداد ترحيل المبيعات</a>{% endif %}
+{% if can_members %}<a href="{% url 'members' %}" {% if active_page == 'members' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-users"/></svg>الأعضاء</a>{% endif %}
+<a href="{% url 'account-branches' %}" {% if active_page == 'branches' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-branch"/></svg>الفروع والمستودعات</a>
+{% if can_roles %}<a href="{% url 'roles' %}" {% if active_page == 'roles' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-shield"/></svg>الأدوار والصلاحيات</a>{% endif %}
+{% if can_audit %}<a href="{% url 'account-audit' %}" {% if active_page == 'audit' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-audit"/></svg>سجل التدقيق</a>{% endif %}
+{% if can_fiscal or can_ownership %}<p class="nav-label">إعدادات الشركة</p>{% endif %}
+{% if can_fiscal %}<a href="{% url 'fiscal-setup' %}" {% if active_page == 'fiscal' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-audit"/></svg>الملف الضريبي</a>{% endif %}
+{% if can_ownership %}<a href="{% url 'ownership' %}" {% if active_page == 'ownership' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-shield"/></svg>ملكية الشركة</a>{% endif %}
+</nav>

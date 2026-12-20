@@ -1,0 +1,20 @@
+{
+  "scope": "Lensetrack acceptance evidence only. Never select a rebuild task from this file.",
+  "resume_source": "../STATUS.json",
+  "as_of": "2026-12-19",
+  "evidence": "TEST_LOG.md",
+  "cases": {
+    "LT-01": ["PARTIAL","A","F"],
+    "LT-02": ["PARTIAL","B"],
+    "LT-03": ["PARTIAL","C"],
+    "LT-04": ["PARTIAL","E","I"],
+    "LT-05": ["PARTIAL","D"],
+    "LT-06": ["NOT_VERIFIED"],
+    "LT-07": ["PARTIAL","E","I"],
+    "LT-08": ["PARTIAL","E","I"],
+    "LT-09": ["NOT_VERIFIED"],
+    "LT-10": ["PARTIAL","G"],
+    "LT-11": ["PARTIAL","C","H"],
+    "LT-12": ["NOT_VERIFIED"]
+  }
+}

@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<section class="panel padded"><h1 id="page-title" tabindex="-1">تعذر اعتماد المرتجع</h1><p role="alert">{{ error }}</p><a class="text-link" href="{% url 'purchase-return-prepare' branch_id line_id %}">مراجعة المرتجع مجددًا</a></section>{% endblock %}

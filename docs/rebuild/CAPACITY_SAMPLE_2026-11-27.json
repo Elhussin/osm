@@ -1,0 +1,87 @@
+{
+  "actual_pg_lock_wait_observed": true,
+  "book_samples": [
+    {
+      "elapsed_ms": 44.566,
+      "events": 2,
+      "sql_queries": 40
+    },
+    {
+      "elapsed_ms": 47.955,
+      "events": 8,
+      "sql_queries": 46
+    },
+    {
+      "elapsed_ms": 58.168,
+      "events": 32,
+      "sql_queries": 46
+    },
+    {
+      "elapsed_ms": 55.867,
+      "events": 34,
+      "sql_queries": 46
+    }
+  ],
+  "phases": [
+    {
+      "access_lock_query_including_wait": {
+        "max_ms": 0.723,
+        "mean_ms": 0.218,
+        "n": 24,
+        "p95_ms": 0.363
+      },
+      "cycle_including_replays": {
+        "max_ms": 586.823,
+        "mean_ms": 515.336,
+        "n": 2,
+        "p95_ms": 586.823
+      },
+      "cycles": 2,
+      "cycles_per_second": 1.925,
+      "wall_seconds": 1.039,
+      "workers": 1
+    },
+    {
+      "access_lock_query_including_wait": {
+        "max_ms": 544.565,
+        "mean_ms": 139.309,
+        "n": 96,
+        "p95_ms": 503.625
+      },
+      "cycle_including_replays": {
+        "max_ms": 2417.287,
+        "mean_ms": 2258.959,
+        "n": 8,
+        "p95_ms": 2417.287
+      },
+      "cycles": 8,
+      "cycles_per_second": 1.739,
+      "wall_seconds": 4.599,
+      "workers": 4
+    }
+  ],
+  "production_capacity_proven": false,
+  "date": "2026-11-27",
+  "test_cases": 2,
+  "test_seconds": 95.321,
+  "container_exit_code": 0,
+  "image": "sha256:eb1855c0d15c1a37c84714f78feb2f6bd10911ab5525ac8d54b0beeb63cd443b",
+  "docker_host_cpus": 16,
+  "docker_host_memory_bytes": 8149164032,
+  "postgres_shm_bytes": 536870912,
+  "postgres_memory_limit_bytes": 0,
+  "postgres_cpu_limit": 0,
+  "worker_connections": [
+    1,
+    4
+  ],
+  "cycles": 10,
+  "service_calls_including_replay": 60,
+  "observations": [
+    "Migration-owner connection role; native guards left enabled; no restricted-role throughput claim.",
+    "Shared Docker Desktop, tiny sequential samples and growing history; not a controlled scaling benchmark.",
+    "Book SQL count covers epoch_detail; elapsed_ms also includes physical/pool assertion queries.",
+    "Lock query duration includes database roundtrip and waiting, not isolated lock-wait time.",
+    "Separate observed lock contention holds parent transaction for at least0.2s, excluded from phase timing."
+  ]
+}

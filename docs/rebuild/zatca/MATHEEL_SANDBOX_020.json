@@ -1,0 +1,54 @@
+{
+  "package_version": "0.2.0",
+  "wheel_sha256": "73823badd8e0c5b8a5d96e73d40ede750cce6912a535b187e1eeae3394dd02cd",
+  "environment": "sandbox",
+  "shared_test_taxpayer": true,
+  "cases": [
+    {
+      "case": "invalid_type",
+      "invoice_uuid": "c8dc1417-fc7b-44a8-a5fa-d90dd3849251",
+      "outcome": "passed",
+      "http_status": 422,
+      "code": "invalid"
+    },
+    {
+      "case": "simplified_inclusive",
+      "invoice_uuid": "07c88a08-d083-44c2-86fc-995569e2edd0",
+      "outcome": "passed",
+      "status": "reported",
+      "amounts": {
+        "net": "100.00",
+        "tax": "15.00",
+        "total": "115.00"
+      },
+      "uuid_matches": true,
+      "xml_bytes": 11986,
+      "xml_sha256": "18d500d04bcb9ca3f19cdf66df378959db99b5e802f2a0d8a27ba182aa9437bf",
+      "warning_count": 0,
+      "signature_verified": false,
+      "official_acceptance_independently_verified": false
+    },
+    {
+      "case": "standard",
+      "invoice_uuid": "834e1795-2275-432c-96a2-65c89cd048b1",
+      "outcome": "passed",
+      "status": "cleared",
+      "amounts": {
+        "net": "100.00",
+        "tax": "15.00",
+        "total": "115.00"
+      },
+      "uuid_matches": true,
+      "xml_bytes": 12802,
+      "xml_sha256": "38cd9a39107dbde54479b5b98dfc27b32a698f1e7a4675ecebf0715cf7e6bc49",
+      "warning_count": 0,
+      "signature_verified": false,
+      "official_acceptance_independently_verified": false
+    }
+  ],
+  "planned_cases": 3,
+  "outcome": "passed",
+  "production_ready": false,
+  "application_xml_verified": false,
+  "date": "2026-11-27"
+}

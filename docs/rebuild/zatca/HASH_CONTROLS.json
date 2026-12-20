@@ -1,0 +1,295 @@
+{
+  "date": "2026-11-12",
+  "controls": {
+    "status": "passed",
+    "cases": [
+      {
+        "case": "attributes_empty_element",
+        "expectation_met": true,
+        "source_sha256": "df836f7b261fb47a4dacce5e0272ee3fe3f5146f83eacc606376301bf2f79c13",
+        "canonical_sha256": "5c497b81d65cc111003ae018145c8e9c7eda17831de032452dab8810457cd678",
+        "invoice_hash": "XEl7gdZcwREAOuAYFFyOnH7aF4Md4DJFLauIEEV81ng=",
+        "canonical_size": 127,
+        "engine_version": "20914",
+        "engine_sha256": "865786391db69e1b71ff18c2e4ec2673f7418c642eca992e5bfabbb43edf9b88",
+        "algorithm": "http://www.w3.org/2006/12/xml-c14n11",
+        "production_ready": false
+      },
+      {
+        "case": "unicode_cdata_lineends",
+        "expectation_met": true,
+        "source_sha256": "3336a9058f6c18aa464182d834776295d7619dbfd2d864185882669e39490e7f",
+        "canonical_sha256": "57377a40f72789ea374e744ba15027214d0b9d2b332119805cd841a86f1b9f13",
+        "invoice_hash": "Vzd6QPcnieo3TnRLoVAnIU0LnSszIRmAXNhBqG8bnxM=",
+        "canonical_size": 118,
+        "engine_version": "20914",
+        "engine_sha256": "865786391db69e1b71ff18c2e4ec2673f7418c642eca992e5bfabbb43edf9b88",
+        "algorithm": "http://www.w3.org/2006/12/xml-c14n11",
+        "production_ready": false
+      },
+      {
+        "case": "comments_and_processing_instructions",
+        "expectation_met": true,
+        "source_sha256": "62564f72fc1c38405f9235c5ec7ff20553f62336e40d5e6f284e89748dfc6e74",
+        "canonical_sha256": "6fe0aa0a834b621767ce66beaa8727c657a7ec3bbb1bf91828a0945abaafe591",
+        "invoice_hash": "b+CqCoNLYhdnzma+qocnxlen7Du7G/kYKKCUWrqv5ZE=",
+        "canonical_size": 115,
+        "engine_version": "20914",
+        "engine_sha256": "865786391db69e1b71ff18c2e4ec2673f7418c642eca992e5bfabbb43edf9b88",
+        "algorithm": "http://www.w3.org/2006/12/xml-c14n11",
+        "production_ready": false
+      },
+      {
+        "case": "exclusions_preserve_whitespace_and_namespace_bindings",
+        "expectation_met": true,
+        "source_sha256": "6df8eda122510cd85c12d9cf9b85c7884f4a29b6dd24560c6cec89e17e586209",
+        "canonical_sha256": "64408572dfc39024065b45ab280f705250d1932ee88c6162ca852a6647c8b426",
+        "invoice_hash": "ZECFct/DkCQGW0WrKA9wUlDRky7ojGFiyoUqZkfItCY=",
+        "canonical_size": 354,
+        "engine_version": "20914",
+        "engine_sha256": "865786391db69e1b71ff18c2e4ec2673f7418c642eca992e5bfabbb43edf9b88",
+        "algorithm": "http://www.w3.org/2006/12/xml-c14n11",
+        "production_ready": false
+      },
+      {
+        "case": "pih_and_nonexact_qr_id_retained",
+        "expectation_met": true,
+        "source_sha256": "2f7bbe12ae148e65c9481bfc30e992c168789b9e7be327095d156b48f67fd646",
+        "canonical_sha256": "2f7bbe12ae148e65c9481bfc30e992c168789b9e7be327095d156b48f67fd646",
+        "invoice_hash": "L3u+Eq4UjmXJSBv8MOmSwWh4m5574ycJXRVrSPZ/1kY=",
+        "canonical_size": 486,
+        "engine_version": "20914",
+        "engine_sha256": "865786391db69e1b71ff18c2e4ec2673f7418c642eca992e5bfabbb43edf9b88",
+        "algorithm": "http://www.w3.org/2006/12/xml-c14n11",
+        "production_ready": false
+      },
+      {
+        "case": "qr_string_value_with_cdata",
+        "expectation_met": true,
+        "source_sha256": "5e9693d90654d5c26736fdd13ba6e59ee73ef7c20dcb1d739cc4d2f056d0e9ba",
+        "canonical_sha256": "620a23ae93a346baf282722fdc988754e464bc05ef75132e1149d29f4dec24d0",
+        "invoice_hash": "YgojrpOjRrrygnIv3JiHVORkvAXvdRMuEUnSn03sJNA=",
+        "canonical_size": 327,
+        "engine_version": "20914",
+        "engine_sha256": "865786391db69e1b71ff18c2e4ec2673f7418c642eca992e5bfabbb43edf9b88",
+        "algorithm": "http://www.w3.org/2006/12/xml-c14n11",
+        "production_ready": false
+      },
+      {
+        "case": "wrong_namespace_signature_retained",
+        "expectation_met": true,
+        "source_sha256": "9bd738d4d6d683a84b03838c46708cebedb9c6651c1f4965d786751c28992b2c",
+        "canonical_sha256": "9bd738d4d6d683a84b03838c46708cebedb9c6651c1f4965d786751c28992b2c",
+        "invoice_hash": "m9c41NbWg6hLA4OMRnCM6+25xmUcH0ll14Z1HCiZKyw=",
+        "canonical_size": 143,
+        "engine_version": "20914",
+        "engine_sha256": "865786391db69e1b71ff18c2e4ec2673f7418c642eca992e5bfabbb43edf9b88",
+        "algorithm": "http://www.w3.org/2006/12/xml-c14n11",
+        "production_ready": false
+      },
+      {
+        "case": "xml_attributes_retained",
+        "expectation_met": true,
+        "source_sha256": "a59b2f5662892b0e227c664cbcb3feda48656550e91a0a2d12ae8b7d635e0252",
+        "canonical_sha256": "bd9be3a57cd0de20775d6c8f453891207e348db2a83598c29ce17f3a0783808b",
+        "invoice_hash": "vZvjpXzQ3iB3XWyPRTiRIH40jbKoNZjCnOF/OgeDgIs=",
+        "canonical_size": 166,
+        "engine_version": "20914",
+        "engine_sha256": "865786391db69e1b71ff18c2e4ec2673f7418c642eca992e5bfabbb43edf9b88",
+        "algorithm": "http://www.w3.org/2006/12/xml-c14n11",
+        "production_ready": false
+      }
+    ],
+    "production_ready": false,
+    "limits": [
+      "Hash transform only, not schema/signature/provider verification",
+      "No counter allocation or issuance authority"
+    ]
+  },
+  "sdk": {
+    "version": "3.0.8",
+    "sha256": {
+      "cli": "e0a250bf8871d085ef616ad9865dae70a19c2d3a83d40517a8808561bf403bf2",
+      "xsd": "40fae8cb436f3a9506d7acce65ba162caef3b0bed4d5cbc0992b2153ded4edf4",
+      "en": "50e283515054c95ec5bd03a937e5dd3f5bf09c2a2e9fd1f4b330c6e4856aaec4",
+      "ksa": "e911003eba9ad2531789dc96cf15c616316fe8da3b54d16c84a4842cbdd828ff",
+      "usage": "7c387f579437e0daf93593ca3d770ab150eaca4f101274643669fc053d2c17da",
+      "xsd_tree": "105440b9be6e3d817dfe8ba1bfba3fc968064c1c6cbb8841209b13dc1244db02"
+    }
+  },
+  "comparisons": [
+    {
+      "case": "simplified",
+      "source_sha256": "80d9e8d26d608b5403861403f4b2e901facd2b28b522ba93caf3cbf736cdc388",
+      "engine": {
+        "status": "passed",
+        "source_sha256": "80d9e8d26d608b5403861403f4b2e901facd2b28b522ba93caf3cbf736cdc388",
+        "canonical_sha256": "7336d9e109fde8309c36b8cc788d2b450b0d7d5d7071b6855aa46349c1af994f",
+        "invoice_hash": "czbZ4Qn96DCcNrjMeI0rRQsNfV1wcbaFWqRjScGvmU8=",
+        "canonical_size": 3726,
+        "engine_version": "20914",
+        "engine_sha256": "865786391db69e1b71ff18c2e4ec2673f7418c642eca992e5bfabbb43edf9b88",
+        "algorithm": "http://www.w3.org/2006/12/xml-c14n11",
+        "production_ready": false,
+        "limits": [
+          "Hash transform only, not schema/signature/provider verification",
+          "No counter allocation or issuance authority"
+        ]
+      },
+      "sdk_hash": "czbZ4Qn96DCcNrjMeI0rRQsNfV1wcbaFWqRjScGvmU8=",
+      "match": true
+    },
+    {
+      "case": "standard",
+      "source_sha256": "7f39b6e4b94256fa3be542bc46044b159292082b961ad872fa2b22a369329890",
+      "engine": {
+        "status": "passed",
+        "source_sha256": "7f39b6e4b94256fa3be542bc46044b159292082b961ad872fa2b22a369329890",
+        "canonical_sha256": "dea1dd9a27611c7473c7a0985f222e9c743565598a32b1bc9c1977b2307b89a3",
+        "invoice_hash": "3qHdmidhHHRzx6CYXyIunHQ1ZVmKMrG8nBl3sjB7iaM=",
+        "canonical_size": 4650,
+        "engine_version": "20914",
+        "engine_sha256": "865786391db69e1b71ff18c2e4ec2673f7418c642eca992e5bfabbb43edf9b88",
+        "algorithm": "http://www.w3.org/2006/12/xml-c14n11",
+        "production_ready": false,
+        "limits": [
+          "Hash transform only, not schema/signature/provider verification",
+          "No counter allocation or issuance authority"
+        ]
+      },
+      "sdk_hash": "3qHdmidhHHRzx6CYXyIunHQ1ZVmKMrG8nBl3sjB7iaM=",
+      "match": true
+    },
+    {
+      "case": "discounts",
+      "source_sha256": "a657f80b1b89a527248898c3268adfba05d9e8cb4e890fb5fbedd93c0c4c4fa8",
+      "engine": {
+        "status": "passed",
+        "source_sha256": "a657f80b1b89a527248898c3268adfba05d9e8cb4e890fb5fbedd93c0c4c4fa8",
+        "canonical_sha256": "191e27930286ab851c8d72502f4ba050a47c65e4ea28fd7142ce577288d05e14",
+        "invoice_hash": "GR4nkwKGq4UcjXJQL0ugUKR8ZeTqKP1xQs5XcojQXhQ=",
+        "canonical_size": 4387,
+        "engine_version": "20914",
+        "engine_sha256": "865786391db69e1b71ff18c2e4ec2673f7418c642eca992e5bfabbb43edf9b88",
+        "algorithm": "http://www.w3.org/2006/12/xml-c14n11",
+        "production_ready": false,
+        "limits": [
+          "Hash transform only, not schema/signature/provider verification",
+          "No counter allocation or issuance authority"
+        ]
+      },
+      "sdk_hash": "GR4nkwKGq4UcjXJQL0ugUKR8ZeTqKP1xQs5XcojQXhQ=",
+      "match": true
+    },
+    {
+      "case": "fractional",
+      "source_sha256": "7351d15ee35e19f25ef767623f897561aa2c02e31101898463b0ddec29d31aa0",
+      "engine": {
+        "status": "passed",
+        "source_sha256": "7351d15ee35e19f25ef767623f897561aa2c02e31101898463b0ddec29d31aa0",
+        "canonical_sha256": "0ee68ed27323a47913b442ed8f348dabf5c8205b448be68492c759f89e282392",
+        "invoice_hash": "DuaO0nMjpHkTtELtjzSNq/XIIFtEi+aEksdZ+J4oI5I=",
+        "canonical_size": 3724,
+        "engine_version": "20914",
+        "engine_sha256": "865786391db69e1b71ff18c2e4ec2673f7418c642eca992e5bfabbb43edf9b88",
+        "algorithm": "http://www.w3.org/2006/12/xml-c14n11",
+        "production_ready": false,
+        "limits": [
+          "Hash transform only, not schema/signature/provider verification",
+          "No counter allocation or issuance authority"
+        ]
+      },
+      "sdk_hash": "DuaO0nMjpHkTtELtjzSNq/XIIFtEi+aEksdZ+J4oI5I=",
+      "match": true
+    },
+    {
+      "case": "rounding_positive",
+      "source_sha256": "494209a3c07d79cb9f03572855807ccc12b3f0b90c537158205a9fbdf5eeedd1",
+      "engine": {
+        "status": "passed",
+        "source_sha256": "494209a3c07d79cb9f03572855807ccc12b3f0b90c537158205a9fbdf5eeedd1",
+        "canonical_sha256": "522a47013bda6e359a8a98d72ea6c7d0811c372afc1d34e9ff42ba07e3ffdea7",
+        "invoice_hash": "UipHATvabjWaipjXLqbH0IEcNyr8HTTp/0K6B+P/3qc=",
+        "canonical_size": 3782,
+        "engine_version": "20914",
+        "engine_sha256": "865786391db69e1b71ff18c2e4ec2673f7418c642eca992e5bfabbb43edf9b88",
+        "algorithm": "http://www.w3.org/2006/12/xml-c14n11",
+        "production_ready": false,
+        "limits": [
+          "Hash transform only, not schema/signature/provider verification",
+          "No counter allocation or issuance authority"
+        ]
+      },
+      "sdk_hash": "UipHATvabjWaipjXLqbH0IEcNyr8HTTp/0K6B+P/3qc=",
+      "match": true
+    },
+    {
+      "case": "rounding_negative",
+      "source_sha256": "15ad35231e902fe7149d769947a3aee36727de7a1c4db3c32485ca66be47cecf",
+      "engine": {
+        "status": "passed",
+        "source_sha256": "15ad35231e902fe7149d769947a3aee36727de7a1c4db3c32485ca66be47cecf",
+        "canonical_sha256": "d1f63a655d962c5ee6dbff938745d3e3c3eeaf9fb5e863fa87f1d2818aa3a926",
+        "invoice_hash": "0fY6ZV2WLF7m2/+Th0XT48Pur5+16GP6h/HSgYqjqSY=",
+        "canonical_size": 4555,
+        "engine_version": "20914",
+        "engine_sha256": "865786391db69e1b71ff18c2e4ec2673f7418c642eca992e5bfabbb43edf9b88",
+        "algorithm": "http://www.w3.org/2006/12/xml-c14n11",
+        "production_ready": false,
+        "limits": [
+          "Hash transform only, not schema/signature/provider verification",
+          "No counter allocation or issuance authority"
+        ]
+      },
+      "sdk_hash": "0fY6ZV2WLF7m2/+Th0XT48Pur5+16GP6h/HSgYqjqSY=",
+      "match": true
+    },
+    {
+      "case": "zero_tax",
+      "source_sha256": "acb99ff41482d57b5f49673c59fe00a3b3991baafb6969a717b398759cab0b28",
+      "engine": {
+        "status": "passed",
+        "source_sha256": "acb99ff41482d57b5f49673c59fe00a3b3991baafb6969a717b398759cab0b28",
+        "canonical_sha256": "fdce68a5fc1aedf59bb0087b9f847702d4aa06f502e684739c23739a7b418ab5",
+        "invoice_hash": "/c5opfwa7fWbsAh7n4R3AtSqBvUC5oRznCNzmntBirU=",
+        "canonical_size": 3868,
+        "engine_version": "20914",
+        "engine_sha256": "865786391db69e1b71ff18c2e4ec2673f7418c642eca992e5bfabbb43edf9b88",
+        "algorithm": "http://www.w3.org/2006/12/xml-c14n11",
+        "production_ready": false,
+        "limits": [
+          "Hash transform only, not schema/signature/provider verification",
+          "No counter allocation or issuance authority"
+        ]
+      },
+      "sdk_hash": "/c5opfwa7fWbsAh7n4R3AtSqBvUC5oRznCNzmntBirU=",
+      "match": true
+    },
+    {
+      "case": "exempt",
+      "source_sha256": "07926bf12feaddb5338ea335ba09927d391d35d5d832936ad6b2170e3413715c",
+      "engine": {
+        "status": "passed",
+        "source_sha256": "07926bf12feaddb5338ea335ba09927d391d35d5d832936ad6b2170e3413715c",
+        "canonical_sha256": "5d7512ec0b9d4e63c5a19639134129a2b67f7f656883fcd77b2cd41102ffd24c",
+        "invoice_hash": "XXUS7AudTmPFoZY5E0EporZ/f2Vog/zXeyzUEQL/0kw=",
+        "canonical_size": 3902,
+        "engine_version": "20914",
+        "engine_sha256": "865786391db69e1b71ff18c2e4ec2673f7418c642eca992e5bfabbb43edf9b88",
+        "algorithm": "http://www.w3.org/2006/12/xml-c14n11",
+        "production_ready": false,
+        "limits": [
+          "Hash transform only, not schema/signature/provider verification",
+          "No counter allocation or issuance authority"
+        ]
+      },
+      "sdk_hash": "XXUS7AudTmPFoZY5E0EporZ/f2Vog/zXeyzUEQL/0kw=",
+      "match": true
+    }
+  ],
+  "production_ready": false,
+  "limits": [
+    "Synthetic original fixtures only; no schema/signature/sandbox acceptance",
+    "No ICV/PIH allocation or artifact finalization"
+  ]
+}

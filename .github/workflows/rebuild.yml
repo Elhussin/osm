@@ -1,0 +1,82 @@
+name: Rebuild foundation
+on:
+  push:
+    paths: ['rebuild/**', 'docs/rebuild/**', '.github/workflows/rebuild.yml']
+  pull_request:
+    paths: ['rebuild/**', 'docs/rebuild/**', '.github/workflows/rebuild.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: optics_rebuild_ci
+          POSTGRES_USER: optics_rebuild_owner
+          POSTGRES_PASSWORD: synthetic-ci-password-not-for-production
+        ports: ['5432:5432']
+        options: >-
+          --shm-size=512m
+          --health-cmd "pg_isready -U optics_rebuild_owner -d optics_rebuild_ci"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    defaults:
+      run:
+        working-directory: rebuild
+    env:
+      OSM_REBUILD_ENVIRONMENT: test
+      OSM_REBUILD_SECRET_KEY: synthetic-ci-only-key-at-least-fifty-characters-do-not-use-in-production
+      OSM_REBUILD_ALLOWED_HOSTS: localhost,127.0.0.1,testserver,a.example.test,b.example.test,unknown.example.test
+      OSM_REBUILD_DB_NAME: optics_rebuild_ci
+      OSM_REBUILD_DB_USER: optics_rebuild_owner
+      OSM_REBUILD_DB_PASSWORD: synthetic-ci-password-not-for-production
+      OSM_REBUILD_DB_HOST: 127.0.0.1
+      OSM_REBUILD_DB_PORT: '5432'
+      OSM_REBUILD_RUNTIME_DB_PASSWORD: synthetic-runtime-password-not-for-production
+      OSM_REBUILD_QA_ENGINE: native
+      OSM_REBUILD_QA_SDK_ROOT: ${{ github.workspace }}/rebuild/.tools/verification-resources/sdk
+      OSM_REBUILD_QA_REFERENCE_ROOT: ${{ github.workspace }}/rebuild/.tools/verification-resources/references
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+      - name: Install independent XML and crypto tools
+        run: sudo apt-get update && sudo apt-get install -y libxml2-utils xmlsec1 openssl
+      - name: Install tested PDM version
+        run: python -m pip install pdm==2.29.7
+      - name: Install only the committed lock
+        run: |
+          pdm use -f python
+          pdm lock --check
+          pdm sync --clean
+      # Required SDK/public inputs are ignored and must be provisioned by an
+      # approved delivery step. Missing inputs fail here, never skip tests.
+      - name: Verify pinned resources and actual engines
+        run: pdm run verify-resources
+      - name: Check configuration and migrations
+        run: |
+          pdm run check
+          pdm run migrations-check
+          pdm run migrate-shared
+          pdm run configure-runtime
+          pdm run verify-runtime
+      - name: Run PostgreSQL foundation and policy tests
+        run: |
+          pdm run test
+          pdm run test-policy
+      - name: Install isolated browser
+        run: pdm run python -m playwright install --with-deps chromium --only-shell
+      - name: Test desktop and mobile workflows
+        run: pdm run test-browser
+      - name: Check rebuild plan and legacy inventory
+        shell: pwsh
+        run: |
+          & ../scripts/check-rebuild.ps1
+          & ../scripts/check-discovery.ps1
