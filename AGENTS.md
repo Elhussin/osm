@@ -2,11 +2,17 @@
 
 This checkout is dedicated to the optics ERP rebuild. Do not push, change remotes, or use the legacy database without explicit authorization.
 
+## Every session
+
+1. Read [the startup guide](docs/rebuild/lensetrack-audit/START_HERE.md) and follow applicable nested instructions. Verify the checkout, branch, HEAD and local changes. Use current main as the integration baseline, never an old handoff branch. Protect uncommitted work.
+2. Match the user's intent. Questions and reviews are read-only by default. For "تابع" or "استكمل الخطة", resume the first eligible unfinished step from docs/rebuild/STATUS.json after checking dependencies, blockers and actual code. Continue through implementation and verification within scope. Never infer push, deployment or external submission permission.
+3. Before work, select and read applicable .agents/skills/<name>/SKILL.md files, apply their checks and report actual use. Follow the guide for missing tools and evidence. Never update task progress merely for opening a session, answering a question or editing instructions.
+
 Before every implementation task, read `docs/rebuild/README.md`, `docs/rebuild/PLAN.md`, `docs/rebuild/STATUS.json`, and the relevant architecture decision and acceptance criteria.
 
 Start at the repository root with `python tools/agentkit/agent.py brief` and review all blockers. This is an index only; read the required current sections, applicable checklist and ADRs above. For stale, missing or conflicting summaries and cross-cutting changes, inspect full source documents. See tools/agentkit/README.md. Targeted tests do not replace required gates. If optional DevKit .hussam/ tools or hussam-* skills are also installed, use osm-* for domain specifics and do not duplicate task records or run overlapping instructions twice.
 
-## Required workflow
+## Required workflow for implementation
 1. Select a task ID from STATUS.json; confirm its dependencies are done; mark it in_progress.
 2. Implement new application code in `rebuild/`. Treat `osmBack/` and `osmFront/` as reference code, not an implementation template. Do not copy secrets, media, generated assets, or legacy migrations.
 3. Add meaningful automated tests for every completed functional task. Include failure paths and permissions; use PostgreSQL for database behavior, never SQLite as proof of tenancy, constraints, or concurrency.
@@ -14,7 +20,7 @@ Start at the repository root with `python tools/agentkit/agent.py brief` and rev
 5. Mark a task done only with passing test evidence and its acceptance criteria met. Update PLAN.md, STATUS.json, CHANGELOG.md, and any changed decision in the same change.
 6. Run `pwsh -NoProfile -File scripts/check-rebuild.ps1` before reporting completion.
    Also run `pwsh -NoProfile -File scripts/check-discovery.ps1` after R01. If legacy files change, review their disposition and regenerate the inventory with `-RefreshInventory`; never refresh blindly to conceal unexplained deletions.
-7. End each work session by recording the next task and unresolved blockers in STATUS.json.
+7. End each implementation session by recording the next task and unresolved blockers in STATUS.json.
 
 ## Architecture
 - Modular Django application, PostgreSQL, server-rendered templates, HTMX, small Alpine.js interactions. Dedicated workflow screens rather than a universal schema-generated UI.
